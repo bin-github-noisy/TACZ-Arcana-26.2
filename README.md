@@ -21,7 +21,7 @@ The Comprehensive Develop Kits for Timeless and Classics Guns : Zero.
 - This source tracks Arcana **1.4.2 hotfix**, Forge **1.20.1**, with TacZ **1.2.0** and updated TacZ Addon refit compatibility.
 - 当前源码为 Arcana **1.4.2 hotfix / Forge 1.20.1**，使用 TacZ **1.2.0 正式版**，已更新 TacZ Addon 改装兼容。
 - The purpose of this fork is to provide support for the TacZ port version **26.2** for this module
-- 该分支的目标是为这一模组提供**26.2+**的TacZ移植版支持
+- 该分支的目标是为这一模组提供**26.2**的TacZ移植版支持
 - The public source version and its direct builds do not include the ability to load protected gunpacks and skill packs.
 - 公开源码版本及其直接构建版本不具备加载封装拓展资源包（Gunpack）与封装技能包（Expansion）的能力。
 - Therefore, the open-source build may be unable to properly load some public gunpacks and may lack certain functionality.
