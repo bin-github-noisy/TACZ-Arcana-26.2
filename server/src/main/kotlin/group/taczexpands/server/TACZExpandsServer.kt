@@ -57,13 +57,20 @@ class TACZExpandsServer {
 
     companion object {
         lateinit var INSTANCE: TACZExpandsServer
-        lateinit var LOGGER: Logger
+
+        val LOGGER: Logger get() = TACZExpandsCommon.LOGGER
 
         var _configPath: File? = null
         val configPath: File
             get() = _configPath!!
 
         val SCHEDULED_TASKS = mutableListOf<ScheduledTask>()
+
+        @JvmStatic
+        fun ensure(): TACZExpandsServer {
+            if (!::INSTANCE.isInitialized) TACZExpandsServer()
+            return INSTANCE
+        }
 
     }
 
@@ -72,7 +79,6 @@ class TACZExpandsServer {
 
     init {
         INSTANCE = this
-        LOGGER = TACZExpandsCommon.LOGGER
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ServerConfig.Server_CONFIG)
         Bus.FORGE.bus().get().register(PlayerListener)

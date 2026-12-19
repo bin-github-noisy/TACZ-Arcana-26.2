@@ -83,8 +83,6 @@
     "accessor.IAccessorCamera",
     "accessor.IAccessorEntityRenderer",
     "accessor.IAccessorGlStateManager",
-    "accessor.sbm.LegacyFirstPersonRenderHandlerInvoker",
-    "accessor.sbm.ModernFirstPersonRenderHandlerInvoker",
     "accessor.IAccessorKeyMapping",
     "accessor.IAccessorPostChain",
     "accessor.IAccessorRenderSystem",

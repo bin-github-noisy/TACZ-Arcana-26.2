@@ -44,6 +44,10 @@ class TACZExpandsCommon {
     companion object {
         const val MODID = "taczexpands"
         val LOGGER = LogUtils.getLogger()
+
+        @Volatile
+        private var constructed = false
+
         val ENTITYTYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID)
         val ENTITYTYPE_CUSTOM_DISPLAY = ENTITYTYPES.register("custom_display") {
             EntityType.Builder.of<CustomDisplayEntity>(
@@ -161,42 +165,47 @@ class TACZExpandsCommon {
     }
 
     init {
-        ENTITYTYPES.register(MOD_BUS)
-        ITEMS.register(MOD_BUS)
-        TABS.register(MOD_BUS)
-        MOD_BUS.addListener(::onAttributeCreate)
-        MOD_BUS.post(EntityAttributeCreationEvent())
-        CommonListener.register()
-        MinecraftForge.EVENT_BUS.register(CommonListener)
+        if (!constructed) {
+            constructed = true
+            ENTITYTYPES.register(MOD_BUS)
+            ITEMS.register(MOD_BUS)
+            TABS.register(MOD_BUS)
+            MOD_BUS.addListener(::onAttributeCreate)
+            MOD_BUS.post(EntityAttributeCreationEvent())
+            CommonListener.register()
+            MinecraftForge.EVENT_BUS.register(CommonListener)
 
-        try {
-            val clazz = Class.forName("group.taczexpands.server.TACZExpandsServer")
-            clazz.getDeclaredConstructor().newInstance()
-            LOGGER.info("Server init.")
-        } catch (e: ClassNotFoundException) {
-            LOGGER.debug("Server entry point is unavailable in this artifact", e)
-        }
+            try {
+                val clazz = Class.forName("group.taczexpands.server.TACZExpandsServer")
+                clazz.getMethod("ensure").invoke(null)
+                LOGGER.info("Server init.")
+            } catch (e: ClassNotFoundException) {
+                LOGGER.debug("Server entry point is unavailable in this artifact", e)
+            } catch (e: Throwable) {
+                LOGGER.error("Server init failed", e)
+            }
 
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT) {
-            Runnable {
-                try {
-                    val clazz = Class.forName("group.taczexpands.client.TACZExpandsClient")
-                    clazz.getDeclaredConstructor().newInstance()
-                    LOGGER.info("Client init.")
-                } catch (e: ClassNotFoundException) {
-                    LOGGER.debug("Client entry point is unavailable in this artifact", e)
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT) {
+                Runnable {
+                    try {
+                        val clazz = Class.forName("group.taczexpands.client.TACZExpandsClient")
+                        clazz.getDeclaredConstructor().newInstance()
+                        LOGGER.info("Client init.")
+                    } catch (e: ClassNotFoundException) {
+                        LOGGER.debug("Client entry point is unavailable in this artifact", e)
+                    }
                 }
             }
-        }
 
-        try {
-            val clazz = Class.forName("group.taczexpands.hybrid.TACZExpandsHybrid")
-            clazz.getDeclaredConstructor().newInstance()
-            LOGGER.info("Hybrid init.")
-        } catch (e: ClassNotFoundException) {
-            LOGGER.debug("Hybrid entry point is unavailable in this artifact", e)
+            try {
+                val clazz = Class.forName("group.taczexpands.hybrid.TACZExpandsHybrid")
+                clazz.getDeclaredConstructor().newInstance()
+                LOGGER.info("Hybrid init.")
+            } catch (e: ClassNotFoundException) {
+                LOGGER.debug("Hybrid entry point is unavailable in this artifact", e)
+            }
+            MinecraftForge.EVENT_BUS.post(AddReloadListenerEvent())
+            RotationNetwork.register()
         }
-        MinecraftForge.EVENT_BUS.post(AddReloadListenerEvent())
-        RotationNetwork.register()
     }
 }

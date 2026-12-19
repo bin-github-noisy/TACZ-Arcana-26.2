@@ -61,8 +61,8 @@ public final class TACZExpandsClientMixinPlugin implements IMixinConfigPlugin {
                             .anyMatch(
                                     method ->
                                             method.name.equals("onClientTick")
-                                                    && method.desc.equals(
-                                                            "(Lnet/minecraftforge/event/TickEvent$ClientTickEvent;)V"));
+                                                    && (method.desc.contains("class_310")
+                                                            || method.desc.contains("client/Minecraft")));
             sbmLayout =
                     hasLegacyMethod
                             ? SbmLayout.LEGACY

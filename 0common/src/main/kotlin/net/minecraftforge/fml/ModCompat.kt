@@ -85,7 +85,10 @@ object FMLPaths {
 }
 
 object ModLoadingContext {
-    private const val ACTIVE_MOD_ID = "taczexpands"
+    private val ACTIVE_MOD_ID: String by lazy {
+        listOf("taczexpands", "taczexpands-client", "taczexpands-server")
+            .firstOrNull { FabricLoader.getInstance().isModLoaded(it) } ?: "taczexpands"
+    }
 
     @JvmStatic
     fun get(): ModLoadingContext = this

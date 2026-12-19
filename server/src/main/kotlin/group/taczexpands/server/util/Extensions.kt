@@ -52,6 +52,7 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.registries.ForgeRegistries
+import org.slf4j.Logger
 import java.util.function.BiFunction
 import java.util.function.Function
 import java.util.function.Predicate
@@ -626,4 +627,4 @@ fun YamlScalar.infer(): Any {
     }
 }
 
-val LOGGER = TACZExpandsServer.LOGGER
+val LOGGER: Logger get() = TACZExpandsServer.LOGGER

@@ -138,68 +138,22 @@ def readVersion() {
     }
 }
 
-def addAndGetVersion() {
-    def versionPropsFile = file("version.properties")
-    def properties = new Properties()
-
-    if (versionPropsFile.canRead()) {
-        properties.load(new FileInputStream(versionPropsFile))
-        def increment = properties["VERSION_INCREMENT"].toInteger() + 1
-        properties["VERSION_INCREMENT"] = increment.toString()
-        properties.store(new FileOutputStream(versionPropsFile), null)
-
-        return properties["VERSION_NAME"] + "." + increment
-    }
-}
-
-gradle.taskGraph.whenReady { graph ->
-    if (graph.hasTask(":buildAll")) {
-        def newVersion = addAndGetVersion()
-        rootProject.version = newVersion
-        subprojects.each { it.version = newVersion }
-    }
-}
-
 tasks.register("buildAll", DefaultTask) {
     group = "build"
-    description = "build all artifacts"
+    description = "build the single unified artifact"
 
-    dependsOn project(":client").tasks.named("remapJar")
-    dependsOn project(":server").tasks.named("remapJar")
     dependsOn project(":zHybrid").tasks.named("jar")
-    dependsOn "buildClientJar", "buildServerJar", "buildHybridJar"
-}
-
-tasks.register("buildClientJar", Copy) {
-    dependsOn project(":client").tasks.named("remapJar")
-    from project(":client").tasks.named("remapJar").flatMap { it.archiveFile }
-    into layout.buildDirectory.dir("libs")
-    rename { "${mod_id}-${version}-client.jar" }
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    doFirst {
-        delete fileTree(layout.buildDirectory.dir("libs")) { include "${mod_id}-*-client.jar" }
-    }
-}
-
-tasks.register("buildServerJar", Copy) {
-    dependsOn project(":server").tasks.named("remapJar")
-    from project(":server").tasks.named("remapJar").flatMap { it.archiveFile }
-    into layout.buildDirectory.dir("libs")
-    rename { "${mod_id}-${version}-server.jar" }
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    doFirst {
-        delete fileTree(layout.buildDirectory.dir("libs")) { include "${mod_id}-*-server.jar" }
-    }
+    dependsOn "buildHybridJar"
 }
 
 tasks.register("buildHybridJar", Copy) {
     dependsOn project(":zHybrid").tasks.named("jar")
     from project(":zHybrid").tasks.named("jar").flatMap { it.archiveFile }
     into layout.buildDirectory.dir("libs")
-    rename { "${mod_id}-${version}-hybrid.jar" }
+    rename { "${mod_id}-${version}.jar" }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     doFirst {
-        delete fileTree(layout.buildDirectory.dir("libs")) { include "${mod_id}-*-hybrid.jar" }
+        delete fileTree(layout.buildDirectory.dir("libs")) { include "${mod_id}-*.jar" }
     }
 }
 
