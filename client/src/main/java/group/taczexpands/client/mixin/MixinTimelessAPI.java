@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(value = TimelessAPI.class, remap = false)
 public class MixinTimelessAPI {
-    @Redirect(method = "getGunDisplay(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunDisplayId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
+    @Redirect(method = "getGunDisplay(Lnet/minecraft/class_1799;)Ljava/util/Optional;", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunDisplayId(Lnet/minecraft/class_1799;)Lnet/minecraft/class_2960;"), remap = false)
     private static ResourceLocation hookGetGunDisplayId(IGun instance, ItemStack itemStack) {
         var location = instance.getGunDisplayId(itemStack);
         var underBarrel = GunExtras.INSTANCE.getUnderBarrel(itemStack);
@@ -28,4 +28,3 @@ public class MixinTimelessAPI {
         return location;
     }
 }
-

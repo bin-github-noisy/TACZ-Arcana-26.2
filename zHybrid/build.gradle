@@ -71,6 +71,39 @@ tasks.named("jar", Jar) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     exclude("META-INF/*.kotlin_module")
+
+    doLast {
+        def jarFile = archiveFile.get().asFile
+        def zip = new java.util.zip.ZipFile(jarFile)
+        try {
+            def declared = []
+            def entry = zip.getEntry("fabric.mod.json")
+            if (entry == null) {
+                throw new GradleException("fabric.mod.json missing from ${jarFile.name}")
+            }
+            def json = new groovy.json.JsonSlurper().parse(zip.getInputStream(entry))
+            json.jars?.each { declared << it.file }
+
+            def actual = []
+            zip.entries().each { e ->
+                if (e.name.startsWith("META-INF/jars/") && e.name.endsWith(".jar")) {
+                    actual << e.name
+                }
+            }
+
+            def missing = declared.findAll { !actual.contains(it) }
+            def undeclared = actual.findAll { !declared.contains(it) }
+            if (missing || undeclared) {
+                throw new GradleException(
+                        "fabric.mod.json jars mismatch\n" +
+                                "  declared but absent: ${missing}\n" +
+                                "  present but undeclared: ${undeclared}")
+            }
+            logger.lifecycle("jar-in-jar verified: ${actual.size()} nested jars declared and present")
+        } finally {
+            zip.close()
+        }
+    }
 }
 
 tasks.named("remapJar") {
