@@ -10,7 +10,6 @@ import com.tacz.guns.network.message.ServerMessageRefreshRefitScreen
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager
 import com.tacz.guns.resource.pojo.data.gun.Bolt
 import com.tacz.guns.resource.pojo.data.gun.GunData
-import com.tacz.guns.util.VirtualOemAttachment
 import group.taczexpands.common.accessor.IAccessorAttachmentData
 import group.taczexpands.common.accessor.IAccessorGunData
 import group.taczexpands.common.data.UnderBarrel
@@ -23,6 +22,7 @@ import group.taczexpands.common.nbt.GunExtras.getUsingUnderBarrel
 import group.taczexpands.common.nbt.GunExtras.setCurrentExtraAmmoId
 import group.taczexpands.common.nbt.GunExtras.setUsingUnderBarrel
 import group.taczexpands.common.network.s2c.S2CAction
+import group.taczexpands.server.compat.VirtualOemAttachmentCompat
 import group.taczexpands.server.context.AttachmentChangeContext
 import group.taczexpands.server.context.Context
 import group.taczexpands.server.network.NetworkManager.sendToPlayer
@@ -32,7 +32,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
-import net.minecraftforge.items.ItemHandlerHelper
+import cn.sh1rocu.tacz.util.itemhandler.ItemHandlerHelper
 import kotlin.jvm.optionals.getOrNull
 
 object GunManager {
@@ -254,7 +254,7 @@ object GunManager {
     }
 
     private fun isEphemeralAttachment(attachmentItem: ItemStack): Boolean {
-        return AttachmentExtras.getIsGenerated(attachmentItem) || VirtualOemAttachment.isMarked(attachmentItem)
+        return AttachmentExtras.getIsGenerated(attachmentItem) || VirtualOemAttachmentCompat.isMarked(attachmentItem)
     }
 
     private fun unloadAmmoForAttachmentChange(iGun: IGun, gunItem: ItemStack, player: ServerPlayer, gunData: GunData?, ammoId: ResourceLocation?) {

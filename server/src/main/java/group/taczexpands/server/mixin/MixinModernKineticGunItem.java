@@ -31,7 +31,7 @@ public abstract class MixinModernKineticGunItem {
     @Unique
     private static float taczexpands$lastDamage = 0.0f;
 
-    @Redirect(method = "doMelee", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/item/ModernKineticGunItem;doPerLivingHurt(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;FFLjava/util/List;)V"))
+    @Redirect(method = "doMelee", at = @At(value = "INVOKE", target = "doPerLivingHurt", remap = false))
     public void onMeleeDamage(LivingEntity user, LivingEntity living, float knockback, float realDamage, List<EffectData> effects) {
         if (user == living) return;
         var event = new MeleeHitEvent(user, living, realDamage);

@@ -181,14 +181,15 @@ class CustomDisplayEntity(type: EntityType<CustomDisplayEntity>, level: Level) :
         tag.put("data", renderData)
     }
 
-    override fun onRemovedFromWorld() {
-        super.onRemovedFromWorld()
-
-        if (this.level().isClientSide) {
-            clientRemoveDelegate?.invoke(this)
-        } else {
-            serverRemoveDelegate?.invoke(this)
+    override fun remove(reason: Entity.RemovalReason) {
+        if (!this.isRemoved) {
+            if (this.level().isClientSide) {
+                clientRemoveDelegate?.invoke(this)
+            } else {
+                serverRemoveDelegate?.invoke(this)
+            }
         }
+        super.remove(reason)
     }
 
     override fun tickDeath() {

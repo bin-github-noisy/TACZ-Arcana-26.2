@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.config.common.AmmoConfig;
-import com.tacz.guns.config.util.AmmoBlockConfigRead;
 import com.tacz.guns.config.sync.SyncConfig;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.particles.BulletHoleOption;
@@ -24,6 +23,7 @@ import group.taczexpands.server.accessor.IAccessorHitVec;
 import group.taczexpands.server.bullet.BulletManager;
 import group.taczexpands.server.bullet.BulletCollisionPass;
 import group.taczexpands.server.bullet.MissileManager;
+import group.taczexpands.server.compat.AmmoBlockConfigCompat;
 import group.taczexpands.server.compat.CompatHelper;
 import group.taczexpands.server.compat.tacztweaks.TACZTweaksCompat;
 import group.taczexpands.server.config.ServerConfig;
@@ -65,9 +65,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.IEventBus;
+import group.taczexpands.common.eventbus.Event;
+import group.taczexpands.common.eventbus.IEventBus;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -80,7 +79,7 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 @Mixin(value = EntityKineticBullet.class, remap = false)
 public abstract class MixinEntityKineticBullet extends Projectile
-        implements IEntityAdditionalSpawnData, IAccessorServerBullet, IAccessorBullet {
+        implements IAccessorServerBullet, IAccessorBullet {
     @Shadow
     private boolean explosion;
     @Shadow
@@ -190,7 +189,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
         return this.taczexpands$penetration;
     }
 
-    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V", at = @At(value = "TAIL"))
+    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V", at = @At(value = "TAIL"), remap = true)
     public void onPostInit(EntityType type, Level worldIn, LivingEntity throwerIn, ItemStack gunItem, ResourceLocation ammoId, ResourceLocation gunId, ResourceLocation gunDisplayId, boolean isTracerAmmo, GunData gunData, BulletData bulletData, CallbackInfo ci) {
         this.taczexpands$bulletExtraData.setBulletData(bulletData);
         this.taczexpands$bulletExtraData.initializeProximityFuze((EntityKineticBullet)(Object)this);
@@ -325,23 +324,16 @@ public abstract class MixinEntityKineticBullet extends Projectile
         this.taczexpands$overridePosition = result.getLocation();
     }
 
-    @Redirect(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/eventbus/api/IEventBus;post(Lnet/minecraftforge/eventbus/api/Event;)Z", remap = false))
-    private boolean taczexpands$onHitEntity$redirectPreEventPost(IEventBus eventBus, Event event) {
-        if (event instanceof EntityHurtByGunEvent.Pre) {
-            boolean cancelled;
-            EntityHurtByGunEvent.Pre preEvent = (EntityHurtByGunEvent.Pre)event;
-            if (((IAccessorHitVec)preEvent).taczexpands$getHitVec() == null) {
-                ((IAccessorHitVec)preEvent).taczexpands$setHitVec(this.taczexpands$overridePosition);
-            }
-            if (cancelled = eventBus.post((Event)preEvent)) {
-                this.taczexpands$overridePosition = null;
-            } else {
-                this.taczexpands$overridePosition = null;
-                this.taczexpands$bulletExtraData.addHitEntity(preEvent, false);
-            }
-            return cancelled;
+    @Redirect(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/event/common/EntityHurtByGunEvent$PreCallBack;post(Lcom/tacz/guns/api/event/common/EntityHurtByGunEvent$Pre;)V"))
+    private void taczexpands$onHitEntity$redirectPreEventPost(EntityHurtByGunEvent.PreCallBack callBack, EntityHurtByGunEvent.Pre preEvent) {
+        if (((IAccessorHitVec)preEvent).taczexpands$getHitVec() == null) {
+            ((IAccessorHitVec)preEvent).taczexpands$setHitVec(this.taczexpands$overridePosition);
         }
-        return eventBus.post(event);
+        callBack.post(preEvent);
+        this.taczexpands$overridePosition = null;
+        if (!preEvent.isCanceled()) {
+            this.taczexpands$bulletExtraData.addHitEntity(preEvent, false);
+        }
     }
 
     @Redirect(method = "onHitEntity", at = @At(value = "FIELD", target = "Lcom/tacz/guns/entity/EntityKineticBullet;explosion:Z", opcode = 180, ordinal = 0))
@@ -355,7 +347,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
         return false;
     }
 
-    @Inject(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/ExplodeUtil;createExplosion(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;FFZZLnet/minecraft/world/phys/Vec3;)V", shift = At.Shift.AFTER))
+    @Inject(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/ExplodeUtil;createExplosion(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;FFZZLnet/minecraft/world/phys/Vec3;)V", shift = At.Shift.AFTER, remap = true))
     private void taczexpands$onHitEntity$injectAfterExplosion(TacHitResult result, Vec3 startVec, Vec3 endVec, CallbackInfo ci) {
         this.taczexpands$overridePosition = null;
     }
@@ -417,19 +409,24 @@ public abstract class MixinEntityKineticBullet extends Projectile
         return this.explosion && (this.taczexpands$impacted || !bulletExtraHolder.startExplosionDelayOnImpact);
     }
 
-    @Inject(method = "onBulletTick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/ExplodeUtil;createExplosion(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;FFZZLnet/minecraft/world/phys/Vec3;)V", shift = At.Shift.AFTER))
+    @Inject(method = "onBulletTick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/ExplodeUtil;createExplosion(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;FFZZLnet/minecraft/world/phys/Vec3;)V", shift = At.Shift.AFTER, remap = true))
     private void taczexpands$onBulletTick$injectAfterTickExplosion(CallbackInfo ci) {
         this.setDeltaMovement(new Vec3(0.0, 0.0, 0.0));
     }
 
     @Inject(method = "onBulletTick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/entity/EntityKineticBullet;getDeltaMovement()Lnet/minecraft/world/phys/Vec3;", ordinal = 0, remap = true), cancellable = true)
     private void taczexpands$onBulletTick$injectVelocityCheck(CallbackInfo ci) {
-        if (this.getDeltaMovement().lengthSqr() < TACZEXPANDS_MIN_VELOCITY_SQUARED) {
-            ci.cancel();
+        if (this.getDeltaMovement().lengthSqr() >= TACZEXPANDS_MIN_VELOCITY_SQUARED) {
+            return;
         }
+        BulletData bulletData = this.taczexpands$bulletExtraData.getBulletData();
+        if (bulletData != null && IAccessorBulletData.getBulletExtraHolder(bulletData).missileData.isMissile) {
+            return;
+        }
+        ci.cancel();
     }
 
-    @Redirect(method = "onBulletTick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/block/BlockRayTrace;rayTraceBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"))
+    @Redirect(method = "onBulletTick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/block/BlockRayTrace;rayTraceBlocks(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;", remap = true))
     private BlockHitResult taczexpands$onBulletTick$redirectRayTraceBlocks(Level level, ClipContext context) {
         return this.taczexpands$redirectRayTraceBlocks(level, context);
     }
@@ -471,7 +468,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
         this.setDeltaMovement(this.taczexpands$overridePosition.subtract(startVec));
     }
 
-    @Redirect(method = "onBulletTick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/entity/EntityKineticBullet;onHitEntity(Lcom/tacz/guns/util/TacHitResult;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;)V"))
+    @Redirect(method = "onBulletTick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/entity/EntityKineticBullet;onHitEntity(Lcom/tacz/guns/util/TacHitResult;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;)V", remap = true))
     public void taczexpands$onBulletTick$redirectOnHitEntity(EntityKineticBullet instance, TacHitResult result, Vec3 startVec, Vec3 endVec) {
         this.onHitEntity(result, startVec, endVec);
         if (CompatHelper.INSTANCE.hasTACZTweaks()) {
@@ -500,7 +497,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
         }
         BiFunction<ClipContext, BlockPos, BlockHitResult> taczexpandsRayTraceFunc = (rayTraceContext, blockPos) -> {
             BlockState blockState = level.getBlockState(blockPos);
-            if (AmmoBlockConfigRead.canPassThrough(blockState)) {
+            if (AmmoBlockConfigCompat.canPassThrough(blockState)) {
                 return null;
             }
             if (IAccessorBlockRayTrace.getIGNORES().test(blockState)) {
@@ -523,7 +520,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
                     // A nearer entity's synchronous event may destroy/change this
                     // block. Re-read only when such an event actually ran.
                     blockState = level.getBlockState(blockPos);
-                    if (AmmoBlockConfigRead.canPassThrough(blockState)
+                    if (AmmoBlockConfigCompat.canPassThrough(blockState)
                             || IAccessorBlockRayTrace.getIGNORES().test(blockState)) return null;
                     blockHitResult = IAccessorBlockRayTrace.getBlockHitResult(level, rayTraceContext, blockPos, blockState);
                     if (blockHitResult == null || blockHitResult.getType() == HitResult.Type.MISS) return null;
@@ -705,4 +702,3 @@ public abstract class MixinEntityKineticBullet extends Projectile
         cir.setReturnValue(cir.getReturnValue() * this.taczexpands$damageFactor);
     }
 }
-

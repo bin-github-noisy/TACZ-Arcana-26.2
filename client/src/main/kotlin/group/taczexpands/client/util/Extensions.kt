@@ -19,13 +19,6 @@ import net.minecraft.world.phys.HitResult
 
 
 fun <T> modifyProperty(owner: LivingEntity, id: String, type: Class<T>, original: T): T {
-    val gun = owner.mainHandItem
-    val gunItem = gun.item
-    if (gunItem is AbstractGunItem) {
-        val dataHolder = IGunOperator.fromLivingEntity(owner).dataHolder
-        return gunItem.modifyProperty<T>(dataHolder, gun, owner, id, type, original)
-    }
-
     return original
 }
 
@@ -55,8 +48,8 @@ fun predictBullet(
         Float.MAX_VALUE
     )
 
-    val startPos = owner.getEyePosition(mc.partialTick)
-    val startVelocity = owner.getViewVector(mc.partialTick).scale(processedSpeed.toDouble())
+    val startPos = owner.getEyePosition(mc.getDeltaFrameTime())
+    val startVelocity = owner.getViewVector(mc.getDeltaFrameTime()).scale(processedSpeed.toDouble())
 
     var currentPos = startPos
     var currentVelocity = startVelocity

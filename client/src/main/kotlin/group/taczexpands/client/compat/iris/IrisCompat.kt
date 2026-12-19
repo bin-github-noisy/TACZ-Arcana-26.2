@@ -1,37 +1,53 @@
 package group.taczexpands.client.compat.iris
 
-import group.taczexpands.client.accessor.IAccessorIrisApiV0Impl
-import net.irisshaders.iris.api.v0.IrisApi
-import net.irisshaders.iris.apiimpl.IrisApiV0Impl
-import net.irisshaders.iris.pathways.HandRenderer
-import net.irisshaders.iris.vertices.ImmediateState
+import group.taczexpands.client.render.surface.SurfaceBackend
+import group.taczexpands.client.render.surface.SurfaceDefinition
+import group.taczexpands.client.render.surface.SurfaceFeed
+
+object IrisSurfacePipeline : SurfaceBackend {
+    override fun usesShaders(camera: SurfaceDefinition.Camera): Boolean = false
+
+    override fun cameraUnavailableReason(): String? = null
+}
+
+object IrisTerrainBindings {
+    fun cameraUnavailableReason(): String? = null
+
+    fun restoreMain() {
+    }
+
+    fun release() {
+    }
+}
+
+object IrisPaintPbr {
+    fun register() {
+    }
+}
+
+object IrisSurfacePbr {
+    fun register() {
+    }
+
+    @JvmStatic
+    fun track(feed: SurfaceFeed) {
+    }
+}
 
 object IrisCompat {
-    fun hasShaderPackInUse(): Boolean {
-        return IrisApi.getInstance().isShaderPackInUse
-    }
+    fun hasShaderPackInUse(): Boolean = false
 
-    fun isHandRendererActive(): Boolean {
-        return HandRenderer.INSTANCE.isActive
-    }
+    fun isLightweightScope(): Boolean = false
 
-    fun setHookUsingShaderPack(): Boolean {
-        return (IrisApiV0Impl.INSTANCE as IAccessorIrisApiV0Impl).`taczexpands$setHookUsingShaderPack`(true)
-    }
+    fun isHandRendererActive(): Boolean = false
+
+    fun setHookUsingShaderPack(): Boolean = false
 
     fun restoreHookUsingShaderPack(previous: Boolean) {
-        (IrisApiV0Impl.INSTANCE as IAccessorIrisApiV0Impl).`taczexpands$setHookUsingShaderPack`(previous)
     }
 
-    /** The caller owns this saved value, including when thermal rendering nests inside its pass. */
-    fun beginLightweightLayout(): Boolean {
-        val previous = ImmediateState.renderWithExtendedVertexFormat
-        ImmediateState.renderWithExtendedVertexFormat = false
-        return previous
-    }
+    fun beginLightweightLayout(): Boolean = false
 
     fun endLightweightLayout(previous: Boolean) {
-        ImmediateState.renderWithExtendedVertexFormat = previous
     }
-
 }

@@ -8,6 +8,7 @@ import com.tacz.guns.api.item.IGun
 import com.tacz.guns.client.gameplay.LocalPlayerReload
 import com.tacz.guns.client.input.ShootKey
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import group.taczexpands.client.gui.SelectAmmoScreen
 import group.taczexpands.client.mixin.accessor.IAccessorKeyMapping
 import group.taczexpands.client.network.NetworkManager
@@ -23,17 +24,13 @@ import net.minecraft.client.Minecraft
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent
 import net.minecraftforge.client.event.InputEvent
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent
-import net.minecraftforge.client.settings.KeyConflictContext
-import net.minecraftforge.client.settings.KeyModifier
 import net.minecraftforge.event.TickEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
+import group.taczexpands.common.eventbus.SubscribeEvent
 import org.lwjgl.glfw.GLFW
 
 object KeyInputs {
     val SwitchAmmoKey = KeyMapping(
         "key.taczexpands.switch_ammo.desc",
-        KeyConflictContext.IN_GAME,
-        KeyModifier.NONE,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_K,
         "key.category.tacz"
@@ -41,8 +38,6 @@ object KeyInputs {
 
     val SwitchUnderBarrelKey = KeyMapping(
         "key.taczexpands.switch_under_barrel.desc",
-        KeyConflictContext.IN_GAME,
-        KeyModifier.NONE,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_I,
         "key.category.tacz"
@@ -50,8 +45,6 @@ object KeyInputs {
 
     val Action1Key = KeyMapping(
         "key.taczexpands.action_1.desc",
-        KeyConflictContext.IN_GAME,
-        KeyModifier.NONE,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_1,
         "key.category.tacz"
@@ -59,8 +52,6 @@ object KeyInputs {
 
     val Action2Key = KeyMapping(
         "key.taczexpands.action_2.desc",
-        KeyConflictContext.IN_GAME,
-        KeyModifier.NONE,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_2,
         "key.category.tacz"
@@ -68,8 +59,6 @@ object KeyInputs {
 
     val Action3Key = KeyMapping(
         "key.taczexpands.action_3.desc",
-        KeyConflictContext.IN_GAME,
-        KeyModifier.NONE,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_3,
         "key.category.tacz"
@@ -77,8 +66,6 @@ object KeyInputs {
 
     val Action4Key = KeyMapping(
         "key.taczexpands.action_4.desc",
-        KeyConflictContext.IN_GAME,
-        KeyModifier.NONE,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_4,
         "key.category.tacz"
@@ -86,8 +73,6 @@ object KeyInputs {
 
     val ToggleLaserKey = KeyMapping(
         "key.taczexpands.toggle_laser.desc",
-        KeyConflictContext.IN_GAME,
-        KeyModifier.NONE,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_5,
         "key.category.tacz"
@@ -95,8 +80,6 @@ object KeyInputs {
 
     val ToggleFlashlightKey = KeyMapping(
         "key.taczexpands.toggle_flashlight.desc",
-        KeyConflictContext.IN_GAME,
-        KeyModifier.NONE,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_6,
         "key.category.tacz"
@@ -130,7 +113,7 @@ object KeyInputs {
                 if (matches(SwitchAmmoKey, event)) {
                     val player = Minecraft.getInstance().player ?: return
                     val mainHand = player.mainHandItem
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     if (mainHand.item != gunItem) return
                     val gunId = gunItem.getGunId(mainHand)
                     TimelessAPI.getCommonGunIndex(gunId).ifPresent {
@@ -502,15 +485,15 @@ object KeyInputs {
     fun onHandleKeybinds() {
         val options = Minecraft.getInstance().options
         if (RemoteCameraSession.isActive) {
-            (options.keyTogglePerspective as IAccessorKeyMapping).release()
+            (options.keyTogglePerspective as IAccessorKeyMapping).invokeRelease()
         }
         if (inventoryCancelTicks > 0) {
-            (options.keyPickItem as IAccessorKeyMapping).release()
-            (options.keySwapOffhand as IAccessorKeyMapping).release()
-            options.keyHotbarSlots.forEach { (it as IAccessorKeyMapping).release() }
+            (options.keyPickItem as IAccessorKeyMapping).invokeRelease()
+            (options.keySwapOffhand as IAccessorKeyMapping).invokeRelease()
+            options.keyHotbarSlots.forEach { (it as IAccessorKeyMapping).invokeRelease() }
         }
         if (dropCancelTicks > 0) {
-            (options.keyDrop as IAccessorKeyMapping).release()
+            (options.keyDrop as IAccessorKeyMapping).invokeRelease()
         }
     }
 }

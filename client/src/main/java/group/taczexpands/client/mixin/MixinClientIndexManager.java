@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ClientIndexManager.class, remap = false)
 public class MixinClientIndexManager {
-    @Inject(method = "clear", at = @At("HEAD"))
+    @Inject(method = "reload", at = @At("HEAD"))
     private static void taczexpands$clearPaint(CallbackInfo ci) {
         PaintResources.clear();
         ModelTargets.clear();

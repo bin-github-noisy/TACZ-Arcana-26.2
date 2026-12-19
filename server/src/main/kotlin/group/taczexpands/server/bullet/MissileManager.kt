@@ -4,6 +4,7 @@ import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.api.entity.IGunOperator
 import com.tacz.guns.entity.EntityKineticBullet
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import com.tacz.guns.resource.pojo.data.gun.BulletData
 import group.taczexpands.common.accessor.IAccessorBulletData
 import group.taczexpands.common.accessor.IAccessorGunData
@@ -47,6 +48,7 @@ class CameraData(
     var yaw: Float? = null,
     var pitch: Float? = null,
     var input: Vec3 = Vec3.ZERO,
+    var isDrone: Boolean = false,
 )
 
 object MissileManager {
@@ -89,7 +91,7 @@ object MissileManager {
     }
 
     fun updatePlayerTarget(player: ServerPlayer, playerState: PlayerListener.PlayerState) {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         val mainHand = player.mainHandItem
         if (mainHand.item != gunItem) {
             playerState.lockingTarget = null
@@ -152,7 +154,7 @@ object MissileManager {
     }
 
     fun updatePlayerFireStatus(player: ServerPlayer, playerState: PlayerListener.PlayerState) {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         val mainHand = player.mainHandItem
         if (mainHand.item != gunItem) {
             ActionManager.removeInternalAction(player, S2CActionLockState.Action.MissileFire, INTERNAL_MISSILE_CANCEL_IDENTIFIER)
@@ -200,7 +202,7 @@ object MissileManager {
     }
 
     fun updateClientLockingStatus(player: ServerPlayer, playerState: PlayerListener.PlayerState) {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         val mainHand = player.mainHandItem
         if (mainHand.item != gunItem) {
             playerState.currentClientBindingTarget = 0
@@ -454,7 +456,7 @@ object MissileManager {
 
             missile.entityData.set(EntityKineticBulletShared.TV_ROTATION_CLAMP_MODIFIER_DATA_ACCESSOR, data.bulletExtraData.missileData.tvRotationClampModifier)
 
-            val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+            val gunItem = ModItems.MODERN_KINETIC_GUN
             val mainHand = owner.mainHandItem
             if (mainHand.item == gunItem) {
                 val typeIndex = GunExtras.getMissileFlightProfileType(mainHand)
@@ -545,6 +547,7 @@ object MissileManager {
 
             if (cameraData.yaw == null || cameraData.pitch == null) {
                 cameraData.bullet = missile
+                cameraData.isDrone = data.bulletExtraData.missileData.guidanceType == GuidanceType.DRONE
                 NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.BindCamera, missile.id), owner)
 
                 val velocity = missile.deltaMovement
@@ -587,21 +590,7 @@ object MissileManager {
         if (data.bulletExtraData.missileData.guidanceType == GuidanceType.DRONE) {
             val cameraData = tvGuidancePlayers[owner] ?: return true to false
 
-            val yaw = cameraData.yaw!!
-
-            val forwardHorizontal = calculateViewVector(0f, yaw)
-            val rightHorizontal = calculateViewVector(0f, yaw - 90f)
-            var rawInput = cameraData.input
-            if (rawInput.length() < data.bulletExtraData.missileData.minInput) {
-                rawInput = Vec3(0.0, 0.0, data.bulletExtraData.missileData.minInput.toDouble())
-            }
-            val worldInput = forwardHorizontal.scale(rawInput.z)
-                .add(rightHorizontal.scale(rawInput.x))
-                .add(Vec3(0.0, rawInput.y, 0.0))
-
-
-            val targetPos = missile.getCenterPosition().add(worldInput.normalize())
-            applyPositionGuidance(missile, targetPos, data, isDrone = true)
+            applyDroneGuidance(missile, data, cameraData)
             missile.entityData.set(EntityKineticBulletShared.TV_SPEED_DATA_ACCESSOR, missile.deltaMovement.length().toFloat())
 
             return true to false
@@ -805,7 +794,72 @@ object MissileManager {
         return true to false
     }
 
-    fun applyPositionGuidance(missile: EntityKineticBullet, target: Vec3?, data: MissileData, direction: Vec3? = null, isDrone: Boolean = false) {
+    fun applyDroneGuidance(missile: EntityKineticBullet, data: MissileData, cameraData: CameraData) {
+        val yaw = cameraData.yaw ?: return
+
+        val forwardHorizontal = calculateViewVector(0f, yaw)
+        val leftHorizontal = calculateViewVector(0f, yaw - 90f)
+
+        val minInput = data.bulletExtraData.missileData.minInput.toDouble()
+        val rawInput = cameraData.input
+        val inputMagnitude = rawInput.length()
+        val localInput = if (inputMagnitude < minInput) Vec3(0.0, 0.0, minInput) else rawInput
+        val inputScale = if (inputMagnitude < minInput) minInput else min(inputMagnitude, 1.0)
+
+        val localDirection = forwardHorizontal.scale(localInput.z)
+            .add(leftHorizontal.scale(localInput.x))
+            .add(Vec3(0.0, localInput.y, 0.0))
+
+        val targetDirection = if (localDirection.lengthSqr() > 1e-8) localDirection.normalize() else forwardHorizontal
+
+        val maxSpeed = data.bulletExtraData.missileData.maxSpeedPerTick.toDouble()
+        val thrust = data.bulletExtraData.missileData.thrustPerTick.toDouble()
+        if (maxSpeed <= 0.0) return
+
+        val currentVelocity = missile.deltaMovement
+        val currentSpeed = currentVelocity.length()
+
+        val targetSpeed = maxSpeed * inputScale
+        val newSpeed = when {
+            currentSpeed < targetSpeed -> min(currentSpeed + thrust, targetSpeed)
+            currentSpeed > targetSpeed -> max(currentSpeed - thrust, targetSpeed)
+            else -> targetSpeed
+        }
+
+        val maxTurnRate = if (currentSpeed > 1e-4 && data.bulletExtraData.missileData.accelerationLimitPerTick > 0f) {
+            data.bulletExtraData.missileData.accelerationLimitPerTick.toDouble() / currentSpeed
+        } else {
+            Double.MAX_VALUE
+        }
+
+        val newDirection = if (currentSpeed > 1e-4) {
+            val currentDirection = currentVelocity.normalize()
+            val turnAngle = acos(currentDirection.dot(targetDirection).coerceIn(-1.0, 1.0))
+            if (turnAngle <= maxTurnRate) {
+                targetDirection
+            } else {
+                val axis = currentDirection.cross(targetDirection)
+                if (axis.lengthSqr() < 1e-8) {
+                    currentDirection
+                } else {
+                    val normalizedAxis = axis.normalize()
+                    val cosAngle = cos(maxTurnRate)
+                    val sinAngle = sin(maxTurnRate)
+                    Vec3(
+                        currentDirection.x * cosAngle + (normalizedAxis.y * currentDirection.z - normalizedAxis.z * currentDirection.y) * sinAngle,
+                        currentDirection.y * cosAngle + (normalizedAxis.z * currentDirection.x - normalizedAxis.x * currentDirection.z) * sinAngle,
+                        currentDirection.z * cosAngle + (normalizedAxis.x * currentDirection.y - normalizedAxis.y * currentDirection.x) * sinAngle
+                    ).normalize()
+                }
+            }
+        } else {
+            targetDirection
+        }
+
+        missile.deltaMovement = newDirection.scale(newSpeed)
+    }
+
+    fun applyPositionGuidance(missile: EntityKineticBullet, target: Vec3?, data: MissileData, direction: Vec3? = null) {
         val missilePos = missile.getCenterPosition()
         val currentVelocity = missile.deltaMovement
         val currentSpeed = currentVelocity.length()
@@ -818,19 +872,10 @@ object MissileManager {
             missile.getFixedLookAngle()
         }
 
-        var targetSpeed = min(
+        val targetSpeed = min(
             currentSpeed + data.bulletExtraData.missileData.thrustPerTick.toDouble(),
             data.bulletExtraData.missileData.maxSpeedPerTick.toDouble()
         )
-
-        if (isDrone && target != null) {
-            val distanceToTarget = missilePos.distanceTo(target)
-            val slowdownRadius = 1.0
-            if (distanceToTarget < slowdownRadius) {
-                val factor = distanceToTarget / slowdownRadius
-                targetSpeed *= factor
-            }
-        }
 
         val desiredVelocity = directionToTarget.scale(targetSpeed)
 

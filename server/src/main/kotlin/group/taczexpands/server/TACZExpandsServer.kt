@@ -12,6 +12,7 @@ import group.taczexpands.server.api.GunScriptAPIServer
 import group.taczexpands.server.bullet.BulletManager
 import group.taczexpands.server.bullet.MissileManager
 import group.taczexpands.server.config.*
+import group.taczexpands.server.event.FabricEventBridge
 import group.taczexpands.server.nbt.DataStorage
 import group.taczexpands.server.nbt.DataType
 import group.taczexpands.server.listener.PlayerListener
@@ -35,10 +36,10 @@ import net.minecraftforge.event.RegisterCommandsEvent
 import net.minecraftforge.event.TickEvent
 import net.minecraftforge.event.TickEvent.ServerTickEvent
 import net.minecraftforge.event.server.ServerStartedEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
+import group.taczexpands.common.eventbus.SubscribeEvent
 import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus
+import net.minecraftforge.fml.common.EventBusSubscriber.Bus
 import net.minecraftforge.fml.config.ModConfig
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
 import net.minecraftforge.fml.loading.FMLPaths
@@ -87,6 +88,8 @@ class TACZExpandsServer {
         GunScriptAPIServer.init()
         PlayerExtrasServer.init()
         RotationManager.initialize()
+
+        FabricEventBridge.init()
 
     }
 

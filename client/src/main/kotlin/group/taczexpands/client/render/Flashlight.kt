@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import com.tacz.guns.client.model.bedrock.BedrockPart
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import group.taczexpands.client.TACZExpandsClient
 import group.taczexpands.client.accessor.IAccessorGameRenderer
 import group.taczexpands.client.compat.RendererCapabilities
@@ -80,11 +81,11 @@ class FlashlightData(val isFirstPerson: Boolean, val entity: LivingEntity, val d
         access.setEyeHeightOld(eyeHeight)
         camera.setup(entity.level(), entity, false, false, partialTick)
         if (isFirstPerson) {
-            access.setPosition(Vec3(firstPersonCameraWorldPosition.x.toDouble(),
+            access.invokeSetPosition(Vec3(firstPersonCameraWorldPosition.x.toDouble(),
                 firstPersonCameraWorldPosition.y.toDouble(), firstPersonCameraWorldPosition.z.toDouble()))
-            access.setRotation(firstPersonCameraWorldRotation.x, firstPersonCameraWorldRotation.y)
+            access.invokeSetRotation(firstPersonCameraWorldRotation.x, firstPersonCameraWorldRotation.y)
         } else {
-            access.move(0.5, 0.0, 0.0)
+            access.invokeMove(0.5, 0.0, 0.0)
         }
     }
 }
@@ -207,14 +208,14 @@ object Flashlight {
         }
 
         val mainHand = entity.mainHandItem
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (mainHand.item != gunItem) return
         if (GunExtras.getFlashlight(mainHand)) {
             val data = IAccessorAttachmentData.getFlashlight(mainHand)
             if (data != null && data.enable) {
                 val buffer = depthCache.firstOrNull { !it.occupied } ?: return
                 val light = FlashlightData(false, entity, buffer, data.range, data.angle, data.luminance, Matrix4f(), Matrix4f())
-                light.updateCamera(Minecraft.getInstance().partialTick)
+                light.updateCamera(Minecraft.getInstance().getDeltaFrameTime())
                 if (frameViews?.affects(light) != true) return
                 buffer.occupied = true
                 flashlights.add(light)
@@ -302,7 +303,7 @@ object Flashlight {
             candidateLevel = level
             candidateTick = level.gameTime
             candidates = level.getEntitiesOfClass(LivingEntity::class.java, player.boundingBox.inflate(128.0)) {
-                it.mainHandItem.item == ModItems.MODERN_KINETIC_GUN.get() && GunExtras.getFlashlight(it.mainHandItem)
+                it.mainHandItem.item == ModItems.MODERN_KINETIC_GUN && GunExtras.getFlashlight(it.mainHandItem)
             }
         }
         if (candidates.isNotEmpty()) {
@@ -310,7 +311,7 @@ object Flashlight {
         }
         val data = if (firstPerson != null) {
             firstPerson.updateFirstPerson(modelViewStack.last().pose(), frameProjection)
-            firstPerson.updateCamera(mc.partialTick)
+            firstPerson.updateCamera(mc.getDeltaFrameTime())
             if (frameViews?.affects(firstPerson) == true) flashlights + firstPerson else flashlights
         } else flashlights
 

@@ -2,14 +2,19 @@ package group.taczexpands.client.coremod;
 
 import com.mojang.logging.LogUtils;
 import group.taczexpands.client.compat.RendererCapabilities;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 
+import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
-import org.spongepowered.asm.service.MixinService;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
@@ -32,8 +37,12 @@ public final class TACZExpandsClientMixinPlugin implements IMixinConfigPlugin {
             return sbmLayout;
         }
         try {
-            ClassNode classNode =
-                    MixinService.getService().getBytecodeProvider().getClassNode(SBM_TARGET_CLASS);
+            ClassNode classNode = readSbmClassNode();
+            if (classNode == null) {
+                sbmLayout = SbmLayout.UNAVAILABLE;
+                LOGGER.info("SimpleBedrockModel first-person renderer is not present");
+                return sbmLayout;
+            }
             boolean hasLegacyMethod =
                     classNode.methods.stream()
                             .anyMatch(
@@ -60,7 +69,7 @@ public final class TACZExpandsClientMixinPlugin implements IMixinConfigPlugin {
                             : (hasModernResetMethod && hasModernUpdateMethod
                                     ? SbmLayout.MODERN
                                     : SbmLayout.UNSUPPORTED);
-        } catch (IOException | ClassNotFoundException exception) {
+        } catch (IOException exception) {
             sbmLayout = SbmLayout.UNAVAILABLE;
             LOGGER.error(
                     "Unable to inspect SimpleBedrockModel first-person renderer",
@@ -75,6 +84,25 @@ public final class TACZExpandsClientMixinPlugin implements IMixinConfigPlugin {
             LOGGER.error("Unsupported SimpleBedrockModel first-person renderer layout");
         }
         return sbmLayout;
+    }
+
+    private static ClassNode readSbmClassNode() throws IOException {
+        String resourcePath = SBM_TARGET_CLASS.replace('.', '/') + ".class";
+        for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+            for (Path root : mod.getRootPaths()) {
+                Path classFile = root.resolve(resourcePath);
+                if (!Files.isRegularFile(classFile)) {
+                    continue;
+                }
+                try (InputStream input = Files.newInputStream(classFile)) {
+                    ClassNode classNode = new ClassNode();
+                    new ClassReader(input)
+                            .accept(classNode, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                    return classNode;
+                }
+            }
+        }
+        return null;
     }
 
     public void onLoad(String mixinPackage) {}

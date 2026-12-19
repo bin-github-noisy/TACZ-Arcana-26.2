@@ -1,6 +1,7 @@
 package group.taczexpands.server.config.action
 
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import com.tacz.guns.resource.pojo.data.gun.InaccuracyType
 import group.taczexpands.common.data.FlightProfileType
 import group.taczexpands.common.nbt.GunExtras
@@ -229,7 +230,7 @@ data class Parameter(
                 "AmmoCount" -> {
                     val newAmmoCount = getNumberValue(context, target, data).toInt()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -241,7 +242,7 @@ data class Parameter(
                 "RPMModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -252,7 +253,7 @@ data class Parameter(
                 "AllRecoilModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -264,7 +265,7 @@ data class Parameter(
                 "StandRecoilModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -275,7 +276,7 @@ data class Parameter(
                 "MoveRecoilModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -286,7 +287,7 @@ data class Parameter(
                 "SneakRecoilModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -297,7 +298,7 @@ data class Parameter(
                 "LieRecoilModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -308,7 +309,7 @@ data class Parameter(
                 "AimRecoilModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -319,7 +320,7 @@ data class Parameter(
                 "AllSpreadModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -331,7 +332,7 @@ data class Parameter(
                 "StandSpreadModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -342,7 +343,7 @@ data class Parameter(
                 "MoveSpreadModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -353,7 +354,7 @@ data class Parameter(
                 "SneakSpreadModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -364,7 +365,7 @@ data class Parameter(
                 "LieSpreadModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -375,7 +376,7 @@ data class Parameter(
                 "AimSpreadModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -386,7 +387,7 @@ data class Parameter(
                 "JumpSpreadModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -397,7 +398,7 @@ data class Parameter(
                 "ReloadTimeModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -408,7 +409,7 @@ data class Parameter(
                 "AimTimeModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -419,7 +420,7 @@ data class Parameter(
                 "DrawTimeModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -430,7 +431,7 @@ data class Parameter(
                 "BoltTimeModifier" -> {
                     val newModifier = getNumberValue(context, target, data).toFloat()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -441,7 +442,7 @@ data class Parameter(
                 "GunNightVision" -> {
                     val newValue = getNumberValue(context, target, data).toInt()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -452,7 +453,7 @@ data class Parameter(
                 "GunThermalImaging" -> {
                     val newValue = getNumberValue(context, target, data).toInt()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -463,7 +464,7 @@ data class Parameter(
                 "GunMonochrome" -> {
                     val newValue = getNumberValue(context, target, data).toInt()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -474,7 +475,7 @@ data class Parameter(
                 "GunFlightProfileType" -> {
                     val newValue = getNumberValue(context, target, data).toInt()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)
@@ -485,7 +486,7 @@ data class Parameter(
                 "GunEnforcingSimpleLocking" -> {
                     val newValue = getNumberValue(context, target, data).toInt()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem) {
@@ -498,7 +499,7 @@ data class Parameter(
                     var newValue: Int? = getNumberValue(context, target, data).toInt()
                     if (newValue != null && newValue < 0) newValue = null
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem) {
@@ -511,7 +512,7 @@ data class Parameter(
                     val newValue = getNumberValue(context, target, data).toFloat()
 
                     val finalValue = if (newValue < 0) null else newValue
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem) {
@@ -611,7 +612,7 @@ data class Parameter(
                 "CurrentDurabilityDamage" -> {
                     val newValue = getNumberValue(context, target, data).toInt()
 
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as? LivingEntity ?: return@forEach
                     val mainHand = target.mainHandItem
                     if (mainHand.item == gunItem)

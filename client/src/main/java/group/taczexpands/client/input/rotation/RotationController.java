@@ -29,8 +29,8 @@ public final class RotationController {
     /** Called by the client entry point to register rotation lifecycle events. */
     public static synchronized void initialize() {
         if (initialized) return;
-        MinecraftForge.EVENT_BUS.addListener(RotationController::tick);
-        MinecraftForge.EVENT_BUS.addListener(RotationController::logout);
+        MinecraftForge.EVENT_BUS.addListener(TickEvent.ClientTickEvent.class, RotationController::tick);
+        MinecraftForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, RotationController::logout);
         initialized = true;
     }
 

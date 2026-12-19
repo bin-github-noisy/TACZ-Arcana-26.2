@@ -16,7 +16,7 @@ public class MixinAbstractGunItem {
         return GunExtras.INSTANCE.getGunId(itemStack);
     }
 
-    @Redirect(method = "isSame", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "isSame", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     private ResourceLocation hookIsSameGetGunId(IGun instance, ItemStack itemStack) {
         return GunExtras.INSTANCE.getGunId(itemStack);
     }

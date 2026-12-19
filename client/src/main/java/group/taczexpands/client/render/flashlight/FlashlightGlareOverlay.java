@@ -3,16 +3,15 @@ package group.taczexpands.client.render.flashlight;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
-/** Local lens glare through the normal Forge HUD event, after world composition. */
+/** Local lens glare through the Fabric HUD callback, after world composition. */
 public final class FlashlightGlareOverlay {
     private record Flare(float x, float y, float radius, float alpha) {}
 
@@ -29,12 +28,7 @@ public final class FlashlightGlareOverlay {
             SIN[i] = (float) Math.sin(a);
             EDGE[i] = (float) (1 + .10 * Math.sin(3 * a + .4) + .055 * Math.cos(5 * a - .8));
         }
-        MinecraftForge.EVENT_BUS.addListener(FlashlightGlareOverlay::frame);
-        MinecraftForge.EVENT_BUS.addListener(FlashlightGlareOverlay::hud);
-    }
-
-    private static void frame(TickEvent.RenderTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) QUEUE.clear();
+        HudRenderCallback.EVENT.register((guiGraphics, tickDelta) -> hud(guiGraphics));
     }
 
     public static void submit(Vector3f center, Matrix4f projection, float radius, float alpha) {
@@ -46,12 +40,11 @@ public final class FlashlightGlareOverlay {
         QUEUE.add(new Flare(x, y, r, Math.min(1, alpha)));
     }
 
-    private static void hud(RenderGuiEvent.Post event) {
+    private static void hud(GuiGraphics gui) {
         if (QUEUE.isEmpty()) return;
         try {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null || mc.screen != null) return;
-            var gui = event.getGuiGraphics();
             int width = gui.guiWidth(), height = gui.guiHeight();
             Matrix4f matrix = gui.pose().last().pose();
             VertexConsumer v = gui.bufferSource().getBuffer(RenderType.guiOverlay());

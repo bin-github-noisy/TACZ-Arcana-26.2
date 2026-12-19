@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ExternalGunEffects.class, remap = false)
 public abstract class MixinExternalAttachmentLaser {
     @WrapOperation(method = "renderThirdPerson", at = @At(value = "INVOKE", target =
-            "Lcom/tacz/guns/client/renderer/block/DisplayGunGeometry;forEachAttachmentModel(Lcom/tacz/guns/client/model/DisplayGunModelInstance;Lcom/mojang/blaze3d/vertex/PoseStack;ZLcom/tacz/guns/api/item/IGun;Lnet/minecraft/world/item/ItemStack;Ljava/util/EnumMap;Lcom/tacz/guns/client/renderer/block/DisplayGunGeometry$AttachmentModelVisitor;)V"))
+            "Lcom/tacz/guns/client/renderer/block/DisplayGunGeometry;forEachAttachmentModel(Lcom/tacz/guns/client/model/DisplayGunModelInstance;Lcom/mojang/blaze3d/vertex/PoseStack;ZLcom/tacz/guns/api/item/IGun;Lnet/minecraft/world/item/ItemStack;Ljava/util/EnumMap;Lcom/tacz/guns/client/renderer/block/DisplayGunGeometry$AttachmentModelVisitor;)V", remap = true))
     private static void taczexpands$attachmentLaser(DisplayGunModelInstance instance, PoseStack pose,
             boolean useLod, IGun gun, ItemStack stack, EnumMap<AttachmentType, ClientAttachmentIndex> attachments,
             AttachmentModelVisitor visitor, Operation<Void> original,

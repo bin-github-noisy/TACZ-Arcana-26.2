@@ -2,7 +2,7 @@ package group.taczexpands.hybrid
 
 import group.taczexpands.common.TACZExpandsCommon
 import group.taczexpands.hybrid.network.NetworkManager
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus
+import net.minecraftforge.fml.common.EventBusSubscriber.Bus
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
 import org.slf4j.Logger
 import thedarkcolour.kotlinforforge.forge.MOD_BUS

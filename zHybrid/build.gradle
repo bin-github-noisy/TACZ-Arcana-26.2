@@ -2,70 +2,77 @@ base {
     archivesName = mod_id + "-hybrid"
 }
 
+loom {
+    mixin {
+        defaultRefmapName = "${mod_id}.hybrid.refmap.json"
+    }
 
-mixin {
-    config "${mod_id}.common.mixins.json"
-    config "${mod_id}.client.mixins.json"
-    config "${mod_id}.server.mixins.json"
+    accessWidenerPath = project(":client").file("src/main/resources/${mod_id}.accesswidener")
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    compileOnly project(":0common")
+    implementation project(":client")
+    implementation project(":server")
 
-    compileOnly "thedarkcolour:kotlinforforge:4.12.0"
-    compileOnly("com.charleskorn.kaml:kaml:0.104.0")
-    compileOnly "com.ezylang:EvalEx:3.6.0"
-    compileOnly(project(":0common"))
-    compileOnly(project(":client"))
-    compileOnly(project(":server"))
+    modCompileOnly rootProject.ext.tacz_dependency
+
     compileOnly "org.apache.bcel:bcel:6.6.1"
     compileOnly "org.apache.commons:commons-math3:3.6.1"
     compileOnly "com.github.FiguraMC.luaj:luaj-core:3.0.8-figura"
     compileOnly "com.github.FiguraMC.luaj:luaj-jse:3.0.8-figura"
-    compileOnly fg.deobf("io.github.llamalad7:mixinextras-forge:0.3.6")
-    compileOnly fg.deobf("maven.modrinth:chloride:FORGE-mc1.20.1-v1.5.4")
-    compileOnly fg.deobf("maven.modrinth:yD9qW65f:1.20.1-v1.2.13")
-    compileOnly fg.deobf("maven.modrinth:oculus:1.20.1-1.8.0")
-    compileOnly fg.deobf(rootProject.ext.tacz_dependency)
 
-    annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4"))
 
-}
-
-tasks.named("processResources", ProcessResources).configure {
-    var replaceProperties = [minecraft_version   : minecraft_version, minecraft_version_range: minecraft_version_range,
-                             forge_version       : forge_version, forge_version_range: forge_version_range,
-                             loader_version_range: loader_version_range,
-                             mod_id              : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: version,
-                             mod_authors         : mod_authors, mod_description: mod_description,]
-
-    inputs.properties replaceProperties
-
-    filesMatching(["META-INF/mods.toml", "pack.mcmeta"]) {
-        expand replaceProperties + [project: project]
+    include implementation("com.charleskorn.kaml:kaml:[0.104.0,0.105.0)") {
+        exclude module: "kotlin-stdlib"
+        exclude module: "kotlinx-serialization-json"
+        exclude module: "kotlinx-serialization-core-jvm"
+        exclude module: "okio-jvm"
+    }
+    include implementation("com.ezylang:EvalEx:[3.6.0,3.7.0)") {
+        exclude module: "kotlin-stdlib"
+        exclude module: "kotlinx-serialization-json"
+        exclude module: "kotlinx-serialization-core-jvm"
+        exclude module: "okio-jvm"
+    }
+    include implementation("it.krzeminski:snakeyaml-engine-kmp:[4.0.1,4.0.2)") {
+        exclude module: "kotlin-stdlib"
+        exclude module: "kotlinx-serialization-json"
+        exclude module: "kotlinx-serialization-core-jvm"
+        exclude module: "okio-jvm"
+    }
+    include implementation("com.squareup.okio:okio-jvm:[3.16.4,3.16.5)") {
+        exclude module: "kotlin-stdlib"
+    }
+    include implementation("net.thauvin.erik.urlencoder:urlencoder-lib:[1.6.0,1.6.1)") {
+        exclude module: "kotlin-stdlib"
+        exclude module: "kotlinx-serialization-json"
+        exclude module: "kotlinx-serialization-core-jvm"
+        exclude module: "okio-jvm"
     }
 }
 
 tasks.named("jar", Jar) {
-    dependsOn project(":server").tasks.named("reobfJarJar")
-    dependsOn project(":client").tasks.named("reobfJar")
+    dependsOn project(":client").tasks.named("remapJar")
+    dependsOn project(":server").tasks.named("remapJar")
 
-    from zipTree(project(":server").tasks.named("jarJar").get().archiveFile.get().asFile)
-    from zipTree(project(":client").tasks.named("jar").get().archiveFile.get().asFile)
+    from({ zipTree(project(":client").tasks.named("remapJar").get().archiveFile.get().asFile) }) {
+        exclude "fabric.mod.json"
+        exclude "META-INF/MANIFEST.MF"
+        exclude "META-INF/*.kotlin_module"
+    }
+    from({ zipTree(project(":server").tasks.named("remapJar").get().archiveFile.get().asFile) }) {
+        exclude "fabric.mod.json"
+        exclude "META-INF/MANIFEST.MF"
+        exclude "META-INF/*.kotlin_module"
+    }
 
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     exclude("META-INF/*.kotlin_module")
 }
 
-tasks.register("debugJar", Zip) {
-    dependsOn tasks.reobfJar
-    archiveFileName = "${mod_id}-${version}-hybrid-debug.jar"
-    from(zipTree(tasks.jar.archiveFile.get().asFile))
-}
-
-tasks.register("winDebugJar", Zip) {
-    dependsOn tasks.reobfJar
-    archiveFileName = "${mod_id}-${version}-hybrid-windows-debug.jar"
-    from(zipTree(tasks.jar.archiveFile.get().asFile))
+tasks.named("remapJar") {
+    enabled = false
 }

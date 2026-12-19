@@ -2,8 +2,7 @@ package group.taczexpands.client.mixin;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
-import com.tacz.guns.client.model.bedrock.UnshadedVertexConsumer;
-import com.tacz.guns.compat.ar.ARCompat;
+import group.taczexpands.client.compat.ARCompat;
 
 import group.taczexpands.client.accessor.IAccessorSurfacePart;
 import group.taczexpands.client.render.surface.SurfaceVertexConsumer;
@@ -32,8 +31,6 @@ public class MixinSurfacePart implements IAccessorSurfacePart {
     @ModifyVariable(method = "compile", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private VertexConsumer taczexpands$liveConsumer(VertexConsumer consumer) {
         if (!taczexpands$surfaceDynamic) return consumer;
-        var delegate = consumer instanceof UnshadedVertexConsumer unshaded
-                ? unshaded.getDelegate() : consumer;
-        return ARCompat.isAccelerated(delegate) ? new SurfaceVertexConsumer(consumer) : consumer;
+        return ARCompat.isAccelerated(consumer) ? new SurfaceVertexConsumer(consumer) : consumer;
     }
 }

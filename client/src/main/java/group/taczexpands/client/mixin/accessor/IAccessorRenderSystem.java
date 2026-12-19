@@ -5,7 +5,7 @@ import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(RenderSystem.class)
+@Mixin(value = RenderSystem.class, remap = false)
 public interface IAccessorRenderSystem {
     @Accessor("shaderLightDirections")
     static Vector3f[] getShaderLightDirections() {

@@ -13,7 +13,7 @@ import group.taczexpands.client.util.RenderHelper;
 import java.util.Objects;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
-import net.irisshaders.iris.api.v0.IrisApi;
+import group.taczexpands.client.compat.RendererPresence;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -44,8 +44,7 @@ public final class SurfaceRenderer {
     }
 
     public static boolean secondaryPass() {
-        return isRendering() || Depth.INSTANCE.getDepthRendering()
-                || RendererPresence.OCULUS_PRESENT && IrisApi.getInstance().isRenderingShadowPass();
+        return isRendering() || Depth.INSTANCE.getDepthRendering();
     }
 
     public static boolean isWorldPass() {

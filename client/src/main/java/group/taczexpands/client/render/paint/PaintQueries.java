@@ -6,6 +6,7 @@ import com.tacz.guns.api.item.attachment.AttachmentType;
 import group.taczexpands.client.paint.PaintConfig;
 import group.taczexpands.common.paint.PaintConstants;
 import java.util.Locale;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /** Recipe and editable-region metadata for the paint editor. */
@@ -24,7 +25,7 @@ public final class PaintQueries {
 
     public static boolean[] editableRegions(ItemStack stack) {
         var display = TimelessAPI.getGunDisplay(stack).orElse(null);
-        var gun = display == null ? null : PaintResources.gun(display.getDisplayId());
+        var gun = PaintResources.gun(displayId(stack));
         var recipe = preparedRecipe(stack);
         boolean[] result = new boolean[3];
         if (recipe != null) {
@@ -56,9 +57,16 @@ public final class PaintQueries {
     /** Returns the current display's translation key or literal text. */
     public static String regionLabel(ItemStack stack, int region) {
         String fallback = PaintConfig.defaultRegionLabel(region);
-        var display = TimelessAPI.getGunDisplay(stack).orElse(null);
-        var gun = display == null ? null : PaintResources.gun(display.getDisplayId());
+        var gun = PaintResources.gun(displayId(stack));
         return gun == null ? fallback : gun.config().regionLabel(region);
+    }
+
+    static ResourceLocation displayId(ItemStack stack) {
+        IGun gun = IGun.getIGunOrNull(stack);
+        if (gun == null) return null;
+        return TimelessAPI.getCommonGunIndex(gun.getGunId(stack))
+                .map(index -> index.getPojo().getDisplay())
+                .orElse(null);
     }
 
 }

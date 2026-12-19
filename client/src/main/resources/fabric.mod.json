@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "group.taczexpands.client.TACZExpandsFabricClient"
+    ],
+    "client": [
+      "group.taczexpands.client.TACZExpandsFabricClient"
+    ]
+  },
+  "mixins": [
+    "taczexpands.common.mixins.json",
+    "taczexpands.client.mixins.json",
+    "taczexpands.server.mixins.json"
+  ],
+  "accessWidener": "taczexpands.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*",
+    "minecraft": "~1.20.1",
+    "forgeconfigapiport": "*",
+    "tacz": "*"
+  }
+}

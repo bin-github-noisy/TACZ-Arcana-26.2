@@ -13,7 +13,7 @@ import group.taczexpands.common.data.AttachmentExtraHolder;
 import group.taczexpands.common.nbt.GunExtras;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraftforge.client.event.ViewportEvent;
+import cn.sh1rocu.simplebedrockmodel.api.event.ViewportEvent;
 import org.apache.commons.math3.analysis.polynomials.PolynomialSplineFunction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

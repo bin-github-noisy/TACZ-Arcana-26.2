@@ -23,7 +23,7 @@ import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.client.event.ScreenEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
+import group.taczexpands.common.eventbus.SubscribeEvent
 import kotlin.jvm.optionals.getOrNull
 
 
@@ -35,7 +35,7 @@ object ItemPreviewManager {
     fun onScreenRenderPost(event: ScreenEvent.Render.Post) {
         val screen = event.screen
         if (screen is AbstractContainerScreen<*>) {
-            val slot = screen.slotUnderMouse ?: return
+            val slot = screen.hoveredSlot ?: return
             val itemStack = slot.item
 
             var preview: IAccessorPreview? = null
@@ -63,8 +63,8 @@ object ItemPreviewManager {
         val panelWidth = 134
         val panelHeight = 210
 
-        val x = screen.guiLeft - panelWidth - 2
-        val y = screen.guiTop - 50
+        val x = screen.leftPos - panelWidth - 2
+        val y = screen.topPos - 50
         val guiGraphics = event.guiGraphics
         val poseStack = guiGraphics.pose()
         val mc = Minecraft.getInstance()

@@ -5,13 +5,14 @@ import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.api.item.attachment.AttachmentType
 import com.tacz.guns.api.item.builder.AttachmentItemBuilder
 import com.tacz.guns.api.item.builder.GunItemBuilder
-import com.tacz.guns.init.ModCreativeTabs
 import com.tacz.guns.resource.index.CommonAttachmentIndex
 import com.tacz.guns.resource.index.CommonGunIndex
 import group.taczexpands.common.accessor.IAccessorMiscPOJO
+import group.taczexpands.common.compat.acceptAll
 import group.taczexpands.common.entity.CustomDisplayEntity
 import group.taczexpands.common.event.CommonListener
 import group.taczexpands.common.network.RotationNetwork
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup
 import net.minecraft.client.Minecraft
 import net.minecraft.core.NonNullList
 import net.minecraft.core.registries.Registries
@@ -24,8 +25,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraftforge.api.distmarker.Dist
+import group.taczexpands.common.compat.forge.Dist
 import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.event.AddReloadListenerEvent
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent
 import net.minecraftforge.fml.DistExecutor
 import net.minecraftforge.fml.common.Mod
@@ -63,22 +65,20 @@ class TACZExpandsCommon {
         var TABS: DeferredRegister<CreativeModeTab> = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID)
 
         val MODULE_TAB: RegistryObject<CreativeModeTab> = TABS.register<CreativeModeTab>("module", Supplier {
-            CreativeModeTab.builder()
+            FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.tab.taczexpands.module"))
-                .withTabsBefore(ModCreativeTabs.ATTACHMENT_LASER_TAB.id)
                 .icon { ItemStack(MODULE_TAB_ITEM.get()) }
-                .displayItems { parameters, output ->
+                .displayItems { _, output ->
                     output.acceptAll(generateModuleItems())
                 }
                 .build()
         })
 
         val MISC_TAB: RegistryObject<CreativeModeTab> = TABS.register<CreativeModeTab>("misc", Supplier {
-            CreativeModeTab.builder()
+            FabricItemGroup.builder()
                 .title(Component.translatable("itemGroup.tab.taczexpands.misc"))
-                .withTabsBefore(ModCreativeTabs.GUN_MG_TAB.id)
                 .icon { ItemStack(MISC_TAB_ITEM.get()) }
-                .displayItems { parameters, output ->
+                .displayItems { _, output ->
                     output.acceptAll(generateMiscItems())
                 }
                 .build()
@@ -165,6 +165,8 @@ class TACZExpandsCommon {
         ITEMS.register(MOD_BUS)
         TABS.register(MOD_BUS)
         MOD_BUS.addListener(::onAttributeCreate)
+        MOD_BUS.post(EntityAttributeCreationEvent())
+        CommonListener.register()
         MinecraftForge.EVENT_BUS.register(CommonListener)
 
         try {
@@ -194,6 +196,7 @@ class TACZExpandsCommon {
         } catch (e: ClassNotFoundException) {
             LOGGER.debug("Hybrid entry point is unavailable in this artifact", e)
         }
+        MinecraftForge.EVENT_BUS.post(AddReloadListenerEvent())
         RotationNetwork.register()
     }
 }

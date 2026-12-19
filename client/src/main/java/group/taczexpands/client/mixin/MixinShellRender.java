@@ -17,7 +17,7 @@ public class MixinShellRender {
     @Final
     private BedrockGunModel bedrockGunModel;
 
-    @Redirect(method = "renderShell", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "renderShell", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/ResourceLocation;", remap = true))
     public ResourceLocation hookGetAmmoId(GunData instance) {
         return IAccessorGunData.getCurrentAmmoId(instance, bedrockGunModel.getCurrentGunItem());
     }

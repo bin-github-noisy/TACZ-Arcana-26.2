@@ -8,11 +8,10 @@ import com.ezylang.evalex.functions.FunctionIfc
 import com.ezylang.evalex.functions.FunctionParameter
 import com.ezylang.evalex.parser.Token
 import com.mojang.brigadier.StringReader
+import com.mojang.brigadier.exceptions.CommandSyntaxException
 import com.tacz.guns.init.CapabilityRegistry
 import group.taczexpands.common.nbt.unwrap
-import group.taczexpands.server.bukkit.BukkitHelper
-import group.taczexpands.server.bukkit.placeholderapi.PlaceholderAPIForge
-import group.taczexpands.server.bukkit.placeholderapi.PlaceholderAPIHelper
+import group.taczexpands.server.compat.BukkitReflectCompat
 import group.taczexpands.server.config.GLOBAL_VALUES
 import group.taczexpands.server.context.Context
 import group.taczexpands.server.nbt.DataStorage
@@ -147,13 +146,13 @@ object ExpressionHelper {
                 } else {
                     val result = if (variable.startsWith("PAPI_")) {
                         val player = target as? Player
-                        if (player != null && BukkitHelper.hasBukkit && PlaceholderAPIHelper.hasPlaceholderAPI) {
-                            PlaceholderAPIForge.setPlaceholders(player, variable.removePrefix("PAPI_"))
+                        if (player != null && BukkitReflectCompat.hasPlaceholderApi) {
+                            BukkitReflectCompat.setPlaceholders(player, variable.removePrefix("PAPI_"))
                         } else variable
                     } else if (variable.startsWith("VarPAPI_")) {
                         val player = target as? Player
-                        if (player != null && BukkitHelper.hasBukkit && PlaceholderAPIHelper.hasPlaceholderAPI) {
-                            PlaceholderAPIForge.setPlaceholders(player, variable.removePrefix("VarPAPI_"))
+                        if (player != null && BukkitReflectCompat.hasPlaceholderApi) {
+                            BukkitReflectCompat.setPlaceholders(player, variable.removePrefix("VarPAPI_"))
                         } else variable
                     } else if (variable.startsWith("Self")) {
                         val self = newSelf ?: context.self
@@ -321,9 +320,13 @@ object GetMainHandNBTFunction : AbstractFunction() {
 
         val rootTag = mainHandItem.orCreateTag
         val nbtPath = NbtPathArgument.nbtPath().parse(StringReader(path.stringValue))
-        val sources = nbtPath.get(rootTag)
+        val sources = try {
+            nbtPath.get(rootTag)
+        } catch (e: CommandSyntaxException) {
+            return expression.convertValue(0)
+        }
 
-        if (sources.isEmpty()) throw NullPointerException("NBT result is null")
+        if (sources.isEmpty()) return expression.convertValue(0)
         if (sources.size > 1) throw IllegalStateException("NBT result has more than one")
 
         return expression.convertValue(sources[0].unwrap())
@@ -344,9 +347,13 @@ object GetSelfNBTFunction : AbstractFunction() {
         val rootTag = target.saveWithoutId(CompoundTag())
 
         val nbtPath = NbtPathArgument.nbtPath().parse(StringReader(path.stringValue))
-        val sources = nbtPath.get(rootTag)
+        val sources = try {
+            nbtPath.get(rootTag)
+        } catch (e: CommandSyntaxException) {
+            return expression.convertValue(0)
+        }
 
-        if (sources.isEmpty()) throw NullPointerException("NBT result is null")
+        if (sources.isEmpty()) return expression.convertValue(0)
         if (sources.size > 1) throw IllegalStateException("NBT result has more than one")
 
         return expression.convertValue(sources[0].unwrap())

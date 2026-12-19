@@ -11,9 +11,9 @@ public final class PaintClient {
     private PaintClient() {}
 
     public static void initialize() {
-        MinecraftForge.EVENT_BUS.addListener(PaintClient::endFrame);
-        MinecraftForge.EVENT_BUS.addListener(PaintClient::logout);
-        MinecraftForge.EVENT_BUS.addListener(PaintClient::login);
+        MinecraftForge.EVENT_BUS.addListener(TickEvent.RenderTickEvent.class, PaintClient::endFrame);
+        MinecraftForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, PaintClient::logout);
+        MinecraftForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, PaintClient::login);
     }
 
     private static void endFrame(TickEvent.RenderTickEvent event) {

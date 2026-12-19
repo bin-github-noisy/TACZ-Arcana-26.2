@@ -1,5 +1,6 @@
 package group.taczexpands.server.config.action
 
+import com.tacz.guns.api.entity.IGunOperator
 import group.taczexpands.common.network.s2c.S2CAction
 import group.taczexpands.server.config.SelectorData
 import group.taczexpands.server.config.action.base.Action
@@ -44,7 +45,10 @@ data class ForceFire(
             target as? ServerPlayer ?: return@forEach
 
             if(mode == Mode.SHOOT) {
-                PlayerListener.getPlayerStates(target).forceShoot = true
+                val playerState = PlayerListener.getPlayerStates(target)
+                playerState.forceShoot = true
+                playerState.suppressReloadUntil = target.serverLevel().gameTime + 20
+                IGunOperator.fromLivingEntity(target).cancelReload()
                 NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.ForceShoot, if (triggerAnimation) 0 else 1), target)
             } else {
                 NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.MeleeAttack, if (triggerAnimation) 0 else 1), target)

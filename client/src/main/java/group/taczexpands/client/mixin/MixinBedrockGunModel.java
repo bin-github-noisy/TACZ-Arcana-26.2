@@ -3,7 +3,6 @@ package group.taczexpands.client.mixin;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.renderer.MultiBufferSource;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.api.TimelessAPI;
@@ -18,7 +17,7 @@ import com.tacz.guns.client.model.functional.AttachmentRender;
 import com.tacz.guns.client.model.functional.BeamRenderer;
 import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
 import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
-import com.tacz.guns.compat.ar.ARCompat;
+import group.taczexpands.client.compat.ARCompat;
 import group.taczexpands.client.accessor.IAccessorBedrockGunModel;
 import group.taczexpands.client.compat.CompatHelper;
 import group.taczexpands.client.compat.iris.IrisCompat;
@@ -26,6 +25,7 @@ import group.taczexpands.client.config.ClientConfig;
 import group.taczexpands.client.override.BeamRendererOverride;
 import group.taczexpands.client.util.RenderHelper;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -80,16 +80,16 @@ public abstract class MixinBedrockGunModel extends BedrockAnimatedModel implemen
         return taczexpands$hookPath;
     }
 
-    @WrapOperation(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFFFFLnet/minecraft/client/renderer/MultiBufferSource;)V", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/functional/BeamRenderer;renderLaserBeam(Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Ljava/util/List;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
-    private void taczexpands$renderLaserBeam(ItemStack item, PoseStack poseStack, ItemDisplayContext context, List<BedrockPart> path, MultiBufferSource bufferSource, Operation<Void> original) {
+    @WrapOperation(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFFFFLnet/minecraft/client/renderer/MultiBufferSource;)V", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/functional/BeamRenderer;renderLaserBeam(Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Ljava/util/List;Lnet/minecraft/client/renderer/MultiBufferSource;)V", remap = true))
+    private void taczexpands$renderLaserBeam(ItemStack item, PoseStack poseStack, ItemDisplayContext context, List<BedrockPart> path, MultiBufferSource buffers, Operation<Void> original) {
         if (ClientConfig.INSTANCE.getEnableAdvancedBeamRendering().get()) {
-            BeamRendererOverride.renderLaserBeam(item, item, poseStack, context, path, bufferSource);
+            BeamRendererOverride.renderLaserBeam(item, item, poseStack, context, path, buffers);
         } else {
-            original.call(item, poseStack, context, path, bufferSource);
+            original.call(item, poseStack, context, path, buffers);
         }
     }
 
-    @WrapOperation(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFFFFLnet/minecraft/client/renderer/MultiBufferSource;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;clear(IZ)V"))
+    @WrapOperation(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFFFFLnet/minecraft/client/renderer/MultiBufferSource;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;clear(IZ)V"), remap = true)
     private void taczexpands$clear(int mask, boolean checkError, Operation<Void> original) {
         if (mask != GL11.GL_STENCIL_BUFFER_BIT) original.call(mask, checkError);
     }

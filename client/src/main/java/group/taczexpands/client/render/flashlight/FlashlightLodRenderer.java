@@ -8,7 +8,6 @@ import com.tacz.guns.client.model.*;
 import com.tacz.guns.client.model.bedrock.*;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.*;
-import com.tacz.guns.util.SlotAdapterHelper;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -131,23 +130,13 @@ public final class FlashlightLodRenderer {
             }
             ClientAttachmentIndex index = TimelessAPI.getClientAttachmentIndex(id).orElse(null);
             if (index == null) continue;
-            var variant = TimelessAPI.getClientAttachmentVariantIndex(item).orElse(null);
             BedrockAttachmentModel model = index.getAttachmentModel();
-            if (variant != null
-                    && variant.isReplaceMode()
-                    && variant.getAttachmentModel() != null
-                    && variant.getModelTexture() != null) model = variant.getAttachmentModel();
             if (model == null) continue;
-            ResourceLocation adapterId = SlotAdapterHelper.getEffectiveSlotAdapter(c.gun, type, id);
-            var adapter =
-                    adapterId == null
-                            ? null
-                            : TimelessAPI.getClientSlotAdapterIndex(adapterId).orElse(null);
             Key key =
-                    new Key(c.low, high, model, adapter, variant, type, scale.x, scale.y, scale.z);
+                    new Key(c.low, high, model, null, null, type, scale.x, scale.y, scale.z);
             List<Matrix4f> transforms = CACHE.get(key);
             if (transforms == null) {
-                transforms = build(key, scale, adapter, variant);
+                transforms = build(key, scale, null, null);
                 CACHE.put(key, transforms);
             }
             for (Matrix4f transform : transforms) {
@@ -159,21 +148,15 @@ public final class FlashlightLodRenderer {
     private static List<Matrix4f> build(
             Key k,
             Vector3f scale,
-            ClientSlotAdapterIndex adapter,
-            ClientAttachmentVariantIndex variant) {
+            Object adapter,
+            Object variant) {
         List<BedrockPart> mount =
                 path(k.high.getNode(k.type.name().toLowerCase(Locale.ROOT) + "_pos"));
         if (mount.isEmpty()) return List.of();
         Matrix4f from = positioned(k.low, scale), to = positioned(k.high, scale);
         if (!from.isFinite() || Math.abs(from.determinant()) < 1e-8f) return List.of();
         Matrix4f base = from.invert().mul(to).mul(rest(mount)).translate(0, -1.5f, 0);
-        if (adapter != null) offset(base, adapter.getMountOffset());
         List<Matrix4f> result = new ArrayList<>();
-        if (variant != null && variant.isOverlayMode()) {
-            if (variant.getAttachmentModel() != null && variant.getModelTexture() != null)
-                add(result, base, variant.getAttachmentModel());
-            offset(base, variant.getMountOffset());
-        }
         add(result, base, k.model);
         return List.copyOf(result);
     }

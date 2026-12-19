@@ -32,12 +32,12 @@ public abstract class MixinObjectAnimationRunner implements IAccessorObjectAnima
         return (long) (progress * taczexpands$speed);
     }
 
-    @Redirect(method = "update", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/client/animation/ObjectAnimationSoundChannel;playSound(DDLnet/minecraft/world/entity/Entity;IFF)V"))
+    @Redirect(method = "update", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/client/animation/ObjectAnimationSoundChannel;playSound(DDLnet/minecraft/world/entity/Entity;IFF)V", remap = true))
     public void invokePlaySound(ObjectAnimationSoundChannel instance, double from, double to, Entity entity, int distance, float volume, float pitch) {
         instance.playSound(from, to, entity, distance, volume, pitch * taczexpands$speed);
     }
 
-    @Redirect(method = "updateSoundOnly", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/client/animation/ObjectAnimationSoundChannel;playSound(DDLnet/minecraft/world/entity/Entity;IFF)V"))
+    @Redirect(method = "updateSoundOnly", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/client/animation/ObjectAnimationSoundChannel;playSound(DDLnet/minecraft/world/entity/Entity;IFF)V", remap = true))
     public void invokePlaySoundOnly(ObjectAnimationSoundChannel instance, double from, double to, Entity entity, int distance, float volume, float pitch) {
         instance.playSound(from, to, entity, distance, volume, pitch * taczexpands$speed);
     }

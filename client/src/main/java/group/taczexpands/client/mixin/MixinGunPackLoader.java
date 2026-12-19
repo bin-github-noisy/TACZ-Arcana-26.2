@@ -20,7 +20,7 @@ public class MixinGunPackLoader {
     private void redirectCopyModDirectory(Class<?> clazz, String path, Path resourcePath, String srcPath) {
         GetJarResources.copyModDirectory(clazz, path, resourcePath, srcPath);
         PreLoadConfig.INSTANCE.load(FMLPaths.CONFIGDIR.get());
-        if (srcPath.equals("tacz_default_gun") && PreLoadConfig.INSTANCE.getEnableDefaultStateMachineReplacement().get()) {
+        if (srcPath.equals("tacz_default_gun") && PreLoadConfig.INSTANCE.getEnableDefaultStateMachineReplacement()) {
             var filePath = resourcePath.resolve("tacz_default_gun/assets/tacz/scripts/default_state_machine.lua");
             try {
                 try (var newFileResource = TACZExpandsClient.class.getResourceAsStream("/assets/taczexpands/custom/tacz_default_gun/assets/tacz/scripts/default_state_machine.lua")) {

@@ -1,7 +1,6 @@
 package group.taczexpands.client.render.scope;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.tacz.guns.client.renderer.scope.ScopeLensRenderer;
 import group.taczexpands.client.TACZExpandsClient;
 import java.util.function.Function;
 import net.minecraft.Util;
@@ -58,10 +57,6 @@ public final class ScopeLensComposition {
 
     public static void finish() {
         composing = true;
-        try {
-            ScopeLensRenderer.render();
-        } finally {
-            composing = false;
-        }
+        composing = false;
     }
 }

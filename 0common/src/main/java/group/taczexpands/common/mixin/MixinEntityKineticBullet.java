@@ -17,7 +17,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -26,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityKineticBullet.class)
-public abstract class MixinEntityKineticBullet extends Projectile implements IEntityAdditionalSpawnData, IAccessorBullet {
+public abstract class MixinEntityKineticBullet extends Projectile implements IAccessorBullet {
 
     @Unique
     private boolean taczexpands$isFirstTick = true;
@@ -37,22 +36,22 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IEn
     @Unique
     private BulletData taczexpands$bulletDataForPredicate = null;
 
-    @Shadow
+    @Shadow(remap = false)
     private int life;
 
-    @Shadow
+    @Shadow(remap = false)
     private boolean explosion;
 
-    @Shadow
+    @Shadow(remap = false)
     private float explosionDamage;
 
-    @Shadow
+    @Shadow(remap = false)
     private float explosionRadius;
 
-    @Shadow
+    @Shadow(remap = false)
     private boolean explosionKnockback;
 
-    @Shadow
+    @Shadow(remap = false)
     private boolean explosionDestroyBlock;
 
     @Unique
@@ -79,7 +78,7 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IEn
     @Unique
     private HookData taczexpands$hookData = null;
 
-    @Shadow
+    @Shadow(remap = false)
     protected abstract void onBulletTick();
 
     protected MixinEntityKineticBullet(EntityType<? extends Projectile> entityType, Level level) {
@@ -136,7 +135,7 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IEn
         return taczexpands$bulletDataForPredicate;
     }
 
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/entity/EntityKineticBullet;onBulletTick()V", shift = At.Shift.AFTER), cancellable = true)
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/entity/EntityKineticBullet;onBulletTick()V", shift = At.Shift.AFTER, remap = false), cancellable = true)
     public void onPreTick(CallbackInfo ci) {
         if (this.level().isClientSide) {
             var missileTick = this.entityData.get(EntityKineticBulletShared.INSTANCE.getIS_MISSILE_TICK_DATA_ACCESSOR());

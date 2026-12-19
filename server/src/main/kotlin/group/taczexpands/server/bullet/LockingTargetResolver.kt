@@ -3,6 +3,7 @@ package group.taczexpands.server.bullet
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.api.entity.IGunOperator
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import group.taczexpands.common.accessor.IAccessorBulletData
 import group.taczexpands.common.accessor.IAccessorGunData
 import group.taczexpands.common.data.BulletExtraHolder
@@ -51,7 +52,7 @@ object LockingTargetResolver {
 
     private fun getCurrentMissileData(player: ServerPlayer): BulletExtraHolder? {
         val mainHand = player.mainHandItem
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (mainHand.item != gunItem) return null
         val gunIndex = TimelessAPI.getCommonGunIndex(gunItem.getGunId(mainHand)).getOrNull() ?: return null
         val bulletData = IAccessorGunData.getCurrentBulletData(gunIndex.gunData, mainHand)

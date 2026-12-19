@@ -1,8 +1,6 @@
 package group.taczexpands.server.config.action
 
-import group.taczexpands.server.bukkit.BukkitHelper
-import group.taczexpands.server.bukkit.mythicmobs.MythicMobsForge
-import group.taczexpands.server.bukkit.mythicmobs.MythicMobsHelper
+import group.taczexpands.server.compat.BukkitReflectCompat
 import group.taczexpands.server.config.SelectorData
 import group.taczexpands.server.config.action.base.Action
 import group.taczexpands.server.config.action.base.PrepareData
@@ -33,18 +31,17 @@ data class MythicMobsSkill(
     }
 
     override fun execute(skill: Skill, context: Context, data: PrepareData) {
+        if (!BukkitReflectCompat.hasMythicMobs) return
         data.selector.getTargets(context).forEach { caster ->
-            if (BukkitHelper.hasBukkit && MythicMobsHelper.hasMythicMobs) {
-                MythicMobsForge.callSkill(name,
-                    caster,
-                    context.self,
-                    parameters?.mapNotNull {
-                        val key = ExpressionHelper.parse(it.key, args, context, caster) ?: return@mapNotNull null
-                        val value = ExpressionHelper.parse(it.value, args, context, caster) ?: return@mapNotNull null
-                        key to value
-                    }?.toMap(mutableMapOf())
-                )
-            }
+            BukkitReflectCompat.callMythicSkill(name,
+                caster,
+                context.self,
+                parameters?.mapNotNull {
+                    val key = ExpressionHelper.parse(it.key, args, context, caster) ?: return@mapNotNull null
+                    val value = ExpressionHelper.parse(it.value, args, context, caster) ?: return@mapNotNull null
+                    key to value
+                }?.toMap(mutableMapOf())
+            )
         }
     }
 }

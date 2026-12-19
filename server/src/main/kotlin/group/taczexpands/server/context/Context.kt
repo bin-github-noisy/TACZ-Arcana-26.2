@@ -12,7 +12,7 @@ import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
-import net.minecraftforge.eventbus.api.Event
+import group.taczexpands.common.eventbus.Event
 import net.minecraftforge.server.ServerLifecycleHooks
 
 

@@ -4,6 +4,7 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.client.resource.ClientAssetsManager;
 import com.tacz.guns.client.resource.GunDisplayInstance;
+import group.taczexpands.client.compat.GunDisplayIds;
 import group.taczexpands.client.paint.PaintConfig;
 import group.taczexpands.client.paint.PaintParameters;
 import group.taczexpands.common.nbt.GunExtras;
@@ -27,8 +28,11 @@ public final class PaintResolver {
     public static ResourceLocation resolve(ItemStack stack, GunDisplayInstance display,
                                             ResourceLocation original, boolean useGunLod, boolean legacyAllowed) {
         if (display == null || original == null) return original;
-        var gun = PaintResources.gun(display.getDisplayId());
+        var displayId = GunDisplayIds.id(display);
+        if (displayId == null) displayId = PaintQueries.displayId(stack);
         ResourceLocation override = staticOverride(stack);
+        if (displayId == null) return override != null && legacyAllowed ? override : original;
+        var gun = PaintResources.gun(displayId);
         boolean independent = independentLod(display, gun, original, useGunLod);
         // An active legacy override suppresses MODULE on a separate LOD UV surface.
         if (override != null) return independent || !legacyAllowed ? original : override;
@@ -87,7 +91,9 @@ public final class PaintResolver {
         if (!useGunLod) return false;
         if (!Objects.equals(original, display.getModelTexture())) return true;
         if (gun != null) return gun.far() != gun.near();
-        var raw = ClientAssetsManager.INSTANCE.getGunDisplay(display.getDisplayId());
+        var displayId = GunDisplayIds.id(display);
+        if (displayId == null) return false;
+        var raw = ClientAssetsManager.INSTANCE.getGunDisplay(displayId);
         return raw != null && raw.getGunLod() != null && raw.getGunLod().getModelLocation() != null
                 && !Objects.equals(raw.getModelLocation(), raw.getGunLod().getModelLocation());
     }

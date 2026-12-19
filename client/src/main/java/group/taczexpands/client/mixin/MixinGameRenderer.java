@@ -10,7 +10,7 @@ import group.taczexpands.client.TACZExpandsClient;
 import group.taczexpands.client.accessor.IAccessorGameRenderer;
 import group.taczexpands.client.accessor.IAccessorLightTexture;
 import group.taczexpands.client.compat.CompatHelper;
-import group.taczexpands.client.compat.iris.ScopeShaderPipelines;
+import group.taczexpands.client.compat.RenderTargetStencilCompat;
 import group.taczexpands.client.compat.iris.IrisCompat;
 import group.taczexpands.client.config.ClientConfig;
 import group.taczexpands.client.override.BeamRendererOverride;
@@ -68,8 +68,9 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
             method = "renderLevel",
             at = @At(
                 value = "INVOKE",
-                target = "Lnet/minecraftforge/client/ForgeHooksClient;dispatchRenderStage(Lnet/minecraftforge/client/event/RenderLevelStageEvent$Stage;Lnet/minecraft/client/renderer/LevelRenderer;Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;ILnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;)V",
-                remap = false))
+                target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V",
+                shift = At.Shift.AFTER),
+            require = 0)
     public void afterRenderLevel(
             float partialTicks, long nano, PoseStack modelViewStack, CallbackInfo ci) {
         Flashlight.INSTANCE.onRenderLevel(partialTicks, modelViewStack);
@@ -140,7 +141,7 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
         RenderTarget target = TACZExpandsClient.Companion.getMainTarget();
         if (target == null) {
             target = new MainTarget(width, height);
-            target.enableStencil();
+            RenderTargetStencilCompat.enableStencil(target);
             target.setClearColor(0.0f, 0.0f, 0.0f, 0.0f);
             target.clear(Minecraft.ON_OSX);
             TACZExpandsClient.Companion.setMainTarget(target);
@@ -165,7 +166,7 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
             this.lightTexture.updateLightTexture(partialTicks);
         }
         boolean lightweight = CompatHelper.INSTANCE.hasIris()
-                && ScopeShaderPipelines.isLightweightScope();
+                && IrisCompat.INSTANCE.isLightweightScope();
         boolean previousLayout = lightweight && IrisCompat.INSTANCE.beginLightweightLayout();
         boolean previousShaderHook = lightweight && IrisCompat.INSTANCE.setHookUsingShaderPack();
         try {

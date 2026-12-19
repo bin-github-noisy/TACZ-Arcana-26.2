@@ -9,5 +9,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(EntityRenderer.class)
 public interface IAccessorEntityRenderer {
     @Invoker("getBlockLightLevel")
-    int getBlockLightLevel(Entity pEntity, BlockPos pPos);
+    int invokeGetBlockLightLevel(Entity pEntity, BlockPos pPos);
 }

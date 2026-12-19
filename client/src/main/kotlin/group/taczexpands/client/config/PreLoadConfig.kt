@@ -1,45 +1,42 @@
 package group.taczexpands.client.config
 
-import com.tacz.guns.config.PreLoadModConfig
-import net.minecraftforge.common.ForgeConfigSpec
-import net.minecraftforge.fml.ModLoadingContext
-import net.minecraftforge.fml.config.ConfigTracker
-import net.minecraftforge.fml.config.IConfigEvent
-import net.minecraftforge.fml.config.ModConfig
+import java.nio.file.Files
 import java.nio.file.Path
 
 object PreLoadConfig {
 
-    private val spec: ForgeConfigSpec
-    var enableDefaultStateMachineReplacement: ForgeConfigSpec.BooleanValue
+    private const val FILE_NAME = "taczexpands-pre.toml"
+    private const val KEY = "enableDefaultStateMachineReplacement"
 
-    init {
-        val builder = ForgeConfigSpec.Builder()
-        builder.push("Other Settings")
+    private val ENTRY = Regex("^[ \t]*\"?$KEY\"?[ \t]*=[ \t]*(true|false)", RegexOption.IGNORE_CASE)
 
-        builder.comment("Replace the tacz default pack's default state machine lua script")
-        enableDefaultStateMachineReplacement = builder.define("enableDefaultStateMachineReplacement", false)
+    private const val DEFAULT_CONTENT = "# Replace the tacz default pack's default state machine lua script\nenableDefaultStateMachineReplacement = false\n"
 
-        builder.pop()
-        spec = builder.build()
-    }
-
-    val modConfig: PreLoadModConfig
-        get() {
-            val ctx = ModLoadingContext.get()
-            val c = PreLoadModConfig(ModConfig.Type.CLIENT, spec, ctx.getActiveContainer(), "taczexpands-pre.toml")
-            ConfigTracker.INSTANCE.configSets().get(ModConfig.Type.CLIENT)!!.remove(c)
-            ConfigTracker.INSTANCE.fileMap().remove(c.getFileName(), c)
-            return c
-        }
+    private var loaded = false
+    private var value = false
 
     fun load(configBasePath: Path) {
-        if (spec.isLoaded()) return
-        val config = modConfig
-        val configData = config.getHandler().reader(configBasePath).apply(config)
-        config.setConfigData(configData)
-        config.fireEvent(IConfigEvent.loading(config))
-        config.save()
+        if (loaded) return
+        loaded = true
+        val file = configBasePath.resolve(FILE_NAME)
+        value = runCatching {
+            if (Files.exists(file)) {
+                parse(Files.readString(file))
+            } else {
+                Files.createDirectories(configBasePath)
+                Files.writeString(file, DEFAULT_CONTENT)
+                false
+            }
+        }.getOrDefault(false)
     }
 
+    fun getEnableDefaultStateMachineReplacement(): Boolean = value
+
+    private fun parse(text: String): Boolean {
+        for (line in text.lineSequence()) {
+            val match = ENTRY.find(line.trim()) ?: continue
+            return match.groupValues[1].equals("true", ignoreCase = true)
+        }
+        return false
+    }
 }

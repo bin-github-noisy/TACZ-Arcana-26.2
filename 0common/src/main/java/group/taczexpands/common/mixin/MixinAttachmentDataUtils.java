@@ -110,7 +110,7 @@ public abstract class MixinAttachmentDataUtils {
         taczexpands$gunData = gunData;
     }
 
-    @Redirect(method = "getMagExtendLevel", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "getMagExtendLevel", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     private static ResourceLocation hookIDGetMagExtendLevel(IGun instance, ItemStack itemStack, AttachmentType attachmentType) {
         if (ExtensionsKt.isLaser(attachmentType) && !GunExtras.INSTANCE.getLaser(itemStack)) {
             return DefaultAssets.EMPTY_ATTACHMENT_ID;
@@ -194,7 +194,7 @@ public abstract class MixinAttachmentDataUtils {
         taczexpands$gunData = gunData;
     }
 
-    @Redirect(method = "getModifiers", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "getModifiers", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     private static ResourceLocation hookIDGetModifiers(IGun instance, ItemStack itemStack, AttachmentType attachmentType) {
         if (ExtensionsKt.isLaser(attachmentType) && !GunExtras.INSTANCE.getLaser(itemStack)) {
             return DefaultAssets.EMPTY_ATTACHMENT_ID;
@@ -211,7 +211,7 @@ public abstract class MixinAttachmentDataUtils {
         taczexpands$gunData = gunData;
     }
 
-    @Redirect(method = "calcBooleanValue", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "calcBooleanValue", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     private static ResourceLocation hookIDCalcBooleanValue(IGun instance, ItemStack itemStack, AttachmentType attachmentType) {
         if (ExtensionsKt.isLaser(attachmentType) && !GunExtras.INSTANCE.getLaser(itemStack)) {
             return DefaultAssets.EMPTY_ATTACHMENT_ID;

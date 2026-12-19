@@ -2,6 +2,13 @@ package group.taczexpands.client.mixin;
 
 import com.tacz.guns.api.modifier.IAttachmentModifier;
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
+import com.tacz.guns.resource.modifier.custom.AmmoSpeedModifier;
+import com.tacz.guns.resource.modifier.custom.ArmorIgnoreModifier;
+import com.tacz.guns.resource.modifier.custom.DamageModifier;
+import com.tacz.guns.resource.modifier.custom.EffectiveRangeModifier;
+import com.tacz.guns.resource.modifier.custom.HeadShotModifier;
+import com.tacz.guns.resource.modifier.custom.KnockbackModifier;
+import com.tacz.guns.resource.modifier.custom.PierceModifier;
 import com.tacz.guns.resource.pojo.data.gun.BulletData;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import group.taczexpands.common.accessor.IAccessorGunData;
@@ -15,14 +22,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
-@Mixin(remap = false, targets = {
-        "com.tacz.guns.resource.modifier.custom.AmmoSpeedModifier",
-        "com.tacz.guns.resource.modifier.custom.ArmorIgnoreModifier",
-        "com.tacz.guns.resource.modifier.custom.DamageModifier",
-        "com.tacz.guns.resource.modifier.custom.EffectiveRangeModifier",
-        "com.tacz.guns.resource.modifier.custom.HeadShotModifier",
-        "com.tacz.guns.resource.modifier.custom.KnockbackModifier",
-        "com.tacz.guns.resource.modifier.custom.PierceModifier",
+@Mixin(remap = false, value = {
+        AmmoSpeedModifier.class,
+        ArmorIgnoreModifier.class,
+        DamageModifier.class,
+        EffectiveRangeModifier.class,
+        HeadShotModifier.class,
+        KnockbackModifier.class,
+        PierceModifier.class,
 })
 public class MixinModifiers {
     @Unique

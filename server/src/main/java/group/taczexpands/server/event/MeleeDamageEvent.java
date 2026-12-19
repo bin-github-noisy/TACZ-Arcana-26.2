@@ -1,9 +1,9 @@
 package group.taczexpands.server.event;
 
+import cn.sh1rocu.tacz.api.LogicalSide;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.fml.LogicalSide;
 
 /** Mutable damage carried by Arcana's melee skill context. */
 public final class MeleeDamageEvent extends EntityHurtByGunEvent.Pre {

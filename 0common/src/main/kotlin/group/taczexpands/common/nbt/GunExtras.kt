@@ -12,6 +12,7 @@ import com.tacz.guns.resource.index.CommonGunIndex
 import com.tacz.guns.resource.pojo.data.gun.InaccuracyType
 import group.taczexpands.common.accessor.IAccessorAttachmentData
 import group.taczexpands.common.accessor.IAccessorGunData
+import group.taczexpands.common.compat.get
 import group.taczexpands.common.data.UnderBarrel
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.Tag
@@ -358,7 +359,7 @@ object GunExtras {
     }
 
     fun getExtraUnderBarrel(gun: ItemStack): UnderBarrel? {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (gun.item != gunItem) return null
         val attachmentId = getAttachmentId(gun, AttachmentType.GRIP)
         if (attachmentId == DefaultAssets.EMPTY_ATTACHMENT_ID) return null
@@ -368,7 +369,7 @@ object GunExtras {
     }
 
     fun getBuiltinUnderBarrel(gun: ItemStack): UnderBarrel? {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (gun.item != gunItem) return null
         val attachmentId = getBuiltInAttachmentId(gun, AttachmentType.GRIP)
         if (attachmentId == DefaultAssets.EMPTY_ATTACHMENT_ID) return null
@@ -378,7 +379,7 @@ object GunExtras {
     }
 
     fun getGunDataUnderBarrel(gun: ItemStack): UnderBarrel? {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (gun.item != gunItem) return null
         val index = TimelessAPI.getCommonGunIndex(getGunId(gun)).getOrNull() ?: return null
         return IAccessorGunData.getExtraHolder(index.gunData)?.underBarrel
@@ -405,7 +406,7 @@ object GunExtras {
             if (index != null) {
                 val builtin = index.gunData.builtInAttachments
                 if (builtin.containsKey(type)) {
-                    return builtin[type]?.displayAttachment ?: DefaultAssets.EMPTY_ATTACHMENT_ID
+                    return builtin[type]?.defaultAttachment ?: DefaultAssets.EMPTY_ATTACHMENT_ID
                 }
             }
 

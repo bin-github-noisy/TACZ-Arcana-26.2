@@ -3,6 +3,7 @@ package group.taczexpands.server.config.condition
 import com.mojang.brigadier.StringReader
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import com.tacz.guns.resource.pojo.data.gun.Bolt
 import group.taczexpands.server.config.action.TriggerSignal
 import group.taczexpands.server.config.condition.base.Condition
@@ -24,7 +25,7 @@ data class AmmoCount(val range: String) : Condition {
     val ammoRange = RangeArgument.Ints().parse(StringReader(range))
 
     override fun check(context: Context): Boolean {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         val mainHand = context.self.mainHandItem
         if (mainHand.item != gunItem) return false
         val boltAmount = if (gunItem.hasBulletInBarrel(mainHand)) {

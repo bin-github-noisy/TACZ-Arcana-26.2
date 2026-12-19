@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(targets = "com.mafuyu404.taczaddon.network.server.LiberateAttachmentInstallHandler", remap = false)
 public abstract class MixinAddonLiberatedInstall {
     @WrapOperation(method = "handleOnServer", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/api/item/IGun;installAttachment(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V"))
+            target = "Lcom/tacz/guns/api/item/IGun;installAttachment(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V", remap = true))
     private static void taczexpands$install(IGun gun, ItemStack stack, ItemStack attachment, Operation<Void> original,
             @Share("previousGun") LocalRef<ItemStack> previous) {
         previous.set(stack.copy());
@@ -28,14 +28,14 @@ public abstract class MixinAddonLiberatedInstall {
     }
 
     @WrapOperation(method = "handleOnServer", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/resource/modifier/AttachmentPropertyManager;postChangeEvent(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)V"))
+            target = "Lcom/tacz/guns/resource/modifier/AttachmentPropertyManager;postChangeEvent(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)V", remap = true))
     private static void taczexpands$complete(LivingEntity player, ItemStack stack, Operation<Void> original,
             @Local AttachmentType type, @Share("previousGun") LocalRef<ItemStack> previous) {
         GunManager.INSTANCE.completeAttachmentChange(previous.get(), stack, (ServerPlayer) player, type);
     }
 
     @WrapOperation(method = "handleOnServer", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/api/item/IGun;dropAllAmmo(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V"))
+            target = "Lcom/tacz/guns/api/item/IGun;dropAllAmmo(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;)V", remap = true))
     private static void taczexpands$ammoAlreadyReturned(IGun gun, Player player, ItemStack stack, Operation<Void> original) {
         // completeAttachmentChange refunds the old ammunition and clears the committed gun.
     }

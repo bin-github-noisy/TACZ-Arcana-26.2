@@ -30,8 +30,7 @@ public final class ModelTargets {
     /** Index reload has completed, including displays whose geometry is still loaded lazily. */
     public static void refresh() {
         anyFaces = ClientAssetsManager.INSTANCE.getGunDisplays().stream().anyMatch(e -> hasFaces(e.getValue()))
-                || ClientIndexManager.ATTACHMENT_INDEX.values().stream().anyMatch(ModelTargets::hasFaces)
-                || ClientIndexManager.ATTACHMENT_VARIANT_INDEX.values().stream().anyMatch(ModelTargets::hasFaces);
+                || ClientIndexManager.ATTACHMENT_INDEX.values().stream().anyMatch(ModelTargets::hasFaces);
     }
 
     public static boolean dynamic(ItemStack stack) {
@@ -59,9 +58,8 @@ public final class ModelTargets {
         var attachment = IAttachment.getIAttachmentOrNull(stack);
         if (attachment == null) return false;
         return activeFaces(
-                        TimelessAPI.getClientAttachmentIndex(attachment.getAttachmentId(stack))
-                                .orElse(null), boneFaces)
-                || activeFaces(TimelessAPI.getClientAttachmentVariantIndex(stack).orElse(null), boneFaces);
+                TimelessAPI.getClientAttachmentIndex(attachment.getAttachmentId(stack))
+                        .orElse(null), boneFaces);
     }
 
     private static boolean activeFaces(Object display, boolean boneFaces) {

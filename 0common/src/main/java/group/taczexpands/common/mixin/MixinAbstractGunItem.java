@@ -43,12 +43,12 @@ public abstract class MixinAbstractGunItem extends Item {
     @Unique
     private ResourceLocation taczexpands$hookAmmoId = null;
 
-    @Inject(method = "lambda$dropAllAmmo$4", at = @At(value = "INVOKE_ASSIGN", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/ResourceLocation;"), locals = LocalCapture.CAPTURE_FAILHARD)
+    @Inject(method = "lambda$dropAllAmmo$4", at = @At(value = "INVOKE_ASSIGN", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/ResourceLocation;", remap = true), locals = LocalCapture.CAPTURE_FAILHARD)
     public void hookDropAllAmmo(ItemStack gunItem, int ammoCount, Player player, CommonGunIndex index, CallbackInfo ci) {
         taczexpands$hookAmmoId = IAccessorGunData.getCurrentAmmoId(index.getGunData(), gunItem);
     }
 
-    @ModifyVariable(method = "lambda$dropAllAmmo$4", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/TimelessAPI;getCommonAmmoIndex(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;"))
+    @ModifyVariable(method = "lambda$dropAllAmmo$4", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/TimelessAPI;getCommonAmmoIndex(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;", remap = true))
     private ResourceLocation getCommonAmmoId(ResourceLocation ammoId) {
         if (taczexpands$hookAmmoId != null) {
             ResourceLocation id = taczexpands$hookAmmoId;
@@ -73,12 +73,12 @@ public abstract class MixinAbstractGunItem extends Item {
         cir.setReturnValue(Optional.empty());
     }
 
-    @Redirect(method = "allowAttachment", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;"), require = 0)
+    @Redirect(method = "allowAttachment", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true), require = 0)
     public ResourceLocation hookAllowAttachmentGetGunId(IGun instance, ItemStack itemStack) {
         return GunExtras.INSTANCE.getGunId(itemStack);
     }
 
-    @Redirect(method = "allowAttachmentType", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "allowAttachmentType", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     public ResourceLocation hookAllowAttachmentTypeGetGunId(IGun instance, ItemStack itemStack) {
         return GunExtras.INSTANCE.getGunId(itemStack);
     }
@@ -141,6 +141,7 @@ public abstract class MixinAbstractGunItem extends Item {
         String key = type.name().toLowerCase(Locale.US);
         String indexType = index.getType();
         if (key.equals(indexType)) {
+            EnumMap<AttachmentType, ResourceLocation> builtInAttachments = DefaultGunAttachments.defaults(entry.getKey());
             ItemStack itemStack = GunItemBuilder.create()
                     .setId(entry.getKey())
                     .setFireMode(gunData.getFireModeSet().get(0))
@@ -148,7 +149,7 @@ public abstract class MixinAbstractGunItem extends Item {
                     .setHeatData(gunData.hasHeatData())
                     .setAmmoInBarrel(true)
                     .setCount(1)
-                    .putAllVirtualAttachment(DefaultGunAttachments.defaults(entry.getKey()))
+                    .putAllVirtualAttachment(builtInAttachments)
                     .build();
             stacks.add(itemStack);
         }

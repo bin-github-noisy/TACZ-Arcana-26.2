@@ -6,7 +6,7 @@ import group.taczexpands.client.render.surface.SurfaceRenderer
 import group.taczexpands.common.network.v2.c2s.C2SViewState
 import net.minecraft.client.Minecraft
 import net.minecraftforge.client.event.RenderLevelStageEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
+import group.taczexpands.common.eventbus.SubscribeEvent
 
 object ViewStateManager {
     private var lastSampleTick = Int.MIN_VALUE

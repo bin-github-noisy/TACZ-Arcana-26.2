@@ -1,6 +1,7 @@
 package group.taczexpands.client.config
 
 import net.minecraftforge.common.ForgeConfigSpec
+import java.util.function.Supplier
 
 
 object ClientConfig {
@@ -54,9 +55,9 @@ object ClientConfig {
             "Model resource namespaces eligible for coplanar face separation (exact matches, no wildcards).",
             "Only official TacZ models are enabled by default. An empty list disables separation for all models.",
             "Uses the model ID namespace, not the gun ID or pack folder. Takes effect on the next resource reload."
-        ).defineListAllowEmpty("coplanarFaceSeparationNamespaces", listOf("tacz")) {
+        ).defineListAllowEmpty(listOf("coplanarFaceSeparationNamespaces"), Supplier { listOf("tacz") }) {
             it is String && it.matches(Regex("[a-z0-9_.-]+"))
-        }
+        } as ForgeConfigSpec.ConfigValue<List<String>>
 
         BUILDER.pop()
 

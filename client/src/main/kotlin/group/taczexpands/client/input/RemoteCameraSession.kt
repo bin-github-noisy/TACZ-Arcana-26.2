@@ -10,11 +10,32 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.player.Input
 
 object RemoteCameraSession {
+    private const val MAX_PENDING_BIND_TICKS = 40
     private var boundEntity: EntityKineticBullet? = null
     private var originalCameraType: CameraType? = null
+    private var pendingBindId: Int? = null
+    private var pendingBindTicks = 0
 
     val isActive: Boolean
         get() = boundEntity != null
+
+    fun requestBind(entityId: Int) {
+        pendingBindId = entityId
+        pendingBindTicks = MAX_PENDING_BIND_TICKS
+    }
+
+    private fun resolvePendingBind(): Boolean {
+        val entityId = pendingBindId ?: return false
+        if (pendingBindTicks-- <= 0) {
+            pendingBindId = null
+            return false
+        }
+        val player = Minecraft.getInstance().player ?: return false
+        val entity = player.level().getEntity(entityId) as? EntityKineticBullet ?: return false
+        pendingBindId = null
+        bind(entity)
+        return true
+    }
 
     fun bind(entity: EntityKineticBullet) {
         val minecraft = Minecraft.getInstance()
@@ -32,9 +53,11 @@ object RemoteCameraSession {
         InputManager.yaw = yaw
         InputManager.pitch = pitch
         InputManager.sendCameraInput = true
+        InputManager.updateToServer()
     }
 
     fun tick() {
+        resolvePendingBind()
         val entity = boundEntity ?: return
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player
@@ -52,6 +75,8 @@ object RemoteCameraSession {
     }
 
     fun close(notifyServer: Boolean = true) {
+        pendingBindId = null
+        pendingBindTicks = 0
         if (!isActive && originalCameraType == null) return
         val minecraft = Minecraft.getInstance()
         val player = minecraft.player

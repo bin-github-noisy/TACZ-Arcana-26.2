@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = ExternalGunAppearance.class, remap = false)
 public abstract class MixinExternalGunAppearance {
     @Inject(method = "resolve(Lnet/minecraft/world/item/ItemStack;Z)Lcom/tacz/guns/client/renderer/external/ExternalGunAppearance$Resolution;",
-            at = @At("RETURN"), cancellable = true)
+            at = @At("RETURN"), cancellable = true, remap = true)
     private static void taczexpands$textureSnapshot(ItemStack stack, boolean copyStack,
                                                    CallbackInfoReturnable<ExternalGunAppearance.Resolution> cir) {
         var resolution = cir.getReturnValue();

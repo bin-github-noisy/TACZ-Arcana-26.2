@@ -145,7 +145,7 @@ object HookManager {
         val blockpos = BlockPos.containing(entityPos)
         val blockpos1 = BlockPos.containing(pLeashHolder.getEyePosition(partialTicks))
         val j: Int = pLeashHolder.level().getBrightness(LightLayer.BLOCK, blockpos)
-        val i: Int = (Minecraft.getInstance().entityRenderDispatcher.getRenderer(pLeashHolder) as IAccessorEntityRenderer).getBlockLightLevel(pLeashHolder,
+        val i: Int = (Minecraft.getInstance().entityRenderDispatcher.getRenderer(pLeashHolder) as IAccessorEntityRenderer).invokeGetBlockLightLevel(pLeashHolder,
             blockpos1)
         val l: Int = pLeashHolder.level().getBrightness(LightLayer.SKY, blockpos)
         val k: Int = pLeashHolder.level().getBrightness(LightLayer.SKY, blockpos1)
@@ -192,8 +192,8 @@ object HookManager {
         val f6 = f * f4
         val blockpos = BlockPos.containing(entity.getEyePosition(partialTicks))
         val blockpos1 = BlockPos.containing(pLeashHolder.getEyePosition(partialTicks))
-        val j: Int = (Minecraft.getInstance().entityRenderDispatcher.getRenderer(entity) as IAccessorEntityRenderer).getBlockLightLevel(entity, blockpos)
-        val i: Int = (Minecraft.getInstance().entityRenderDispatcher.getRenderer(pLeashHolder) as IAccessorEntityRenderer).getBlockLightLevel(pLeashHolder,
+        val j: Int = (Minecraft.getInstance().entityRenderDispatcher.getRenderer(entity) as IAccessorEntityRenderer).invokeGetBlockLightLevel(entity, blockpos)
+        val i: Int = (Minecraft.getInstance().entityRenderDispatcher.getRenderer(pLeashHolder) as IAccessorEntityRenderer).invokeGetBlockLightLevel(pLeashHolder,
             blockpos1)
         val l: Int = pLeashHolder.level().getBrightness(LightLayer.SKY, blockpos)
         val k: Int = pLeashHolder.level().getBrightness(LightLayer.SKY, blockpos1)
@@ -239,7 +239,7 @@ object HookManager {
         val blockpos = BlockPos.containing(entity.getEyePosition(partialTicks))
         val blockpos1 = BlockPos.containing(pLeashHolder.getEyePosition(partialTicks))
         val i: Int = this.getBlockLightLevel(entity, blockpos)
-        val j: Int = (Minecraft.getInstance().entityRenderDispatcher.getRenderer(pLeashHolder) as IAccessorEntityRenderer).getBlockLightLevel(pLeashHolder,
+        val j: Int = (Minecraft.getInstance().entityRenderDispatcher.getRenderer(pLeashHolder) as IAccessorEntityRenderer).invokeGetBlockLightLevel(pLeashHolder,
             blockpos1)
         val k: Int = entity.level().getBrightness(LightLayer.SKY, blockpos)
         val l: Int = entity.level().getBrightness(LightLayer.SKY, blockpos1)

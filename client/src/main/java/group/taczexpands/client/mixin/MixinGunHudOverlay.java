@@ -17,7 +17,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,13 +26,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = GunHudOverlay.class, remap = false)
 public class MixinGunHudOverlay {
     @Unique
-    private ResourceLocation taczexpands$lastAmmoId = null;
+    private static ResourceLocation taczexpands$lastAmmoId = null;
 
     @Unique
-    private long taczexpands$lastChangeAmmoId = 0;
+    private static long taczexpands$lastChangeAmmoId = 0;
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    public void preRender(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height, CallbackInfo ci) {
+    private static void preRender(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         var mainHand = player.getMainHandItem();
@@ -43,7 +42,7 @@ public class MixinGunHudOverlay {
     }
 
     @Inject(method = "render", at = @At("TAIL"))
-    public void hookRender(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height, CallbackInfo ci) {
+    private static void hookRender(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
         if ((Boolean) RenderConfig.GUN_HUD_ENABLE.get()) {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc.player;
@@ -72,7 +71,7 @@ public class MixinGunHudOverlay {
                             }
                         }
                         TimelessAPI.getCommonAmmoIndex(ammoId).ifPresent(ammo -> {
-                            graphics.renderItem(AmmoItemBuilder.create().setId(ammoId).build(), width - 117 - 6 - 16, height - 42);
+                            graphics.renderItem(AmmoItemBuilder.create().setId(ammoId).build(), graphics.guiWidth() - 117 - 6 - 16, graphics.guiHeight() - 42);
                         });
                         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
                     }

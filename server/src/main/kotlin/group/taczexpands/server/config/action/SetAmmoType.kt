@@ -1,6 +1,7 @@
 package group.taczexpands.server.config.action
 
 import com.tacz.guns.api.TimelessAPI
+import com.tacz.guns.api.entity.IGunOperator
 import com.tacz.guns.init.ModItems
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager
 import group.taczexpands.common.accessor.IAccessorGunData
@@ -12,8 +13,8 @@ import group.taczexpands.server.config.action.base.Action
 import group.taczexpands.server.config.action.base.PrepareData
 import group.taczexpands.server.config.action.base.SelectorPrepareData
 import group.taczexpands.server.context.Context
-import group.taczexpands.server.network.c2s.C2SSwitchAmmoImpl
 import group.taczexpands.server.network.NetworkManager
+import group.taczexpands.server.network.c2s.C2SSwitchAmmoImpl
 import group.taczexpands.server.skill.Skill
 import group.taczexpands.server.skill.SkillManager
 import group.taczexpands.server.skill.TriggerType
@@ -47,10 +48,10 @@ data class SetAmmoType @JvmOverloads constructor(
             value: SetAmmoType, index: Int?, ammoType: String?, selector: SelectorData?, delay: Int?,
             mask: Int, marker: Any?
         ): SetAmmoType = value.copy(
-            if (mask and 1 != 0) value.index else index,
-            if (mask and 2 != 0) value.ammoType else ammoType,
-            if (mask and 4 != 0) value.selector else selector,
-            if (mask and 8 != 0) value.delay else delay
+            index = if (mask and 1 != 0) value.index else index,
+            ammoType = if (mask and 2 != 0) value.ammoType else ammoType,
+            selector = if (mask and 4 != 0) value.selector else selector,
+            delay = if (mask and 8 != 0) value.delay else delay
         )
     }
 
@@ -75,7 +76,14 @@ data class SetAmmoType @JvmOverloads constructor(
 
     /** Binary-compatible four-argument Java copy entry point. */
     fun copy(index: Int?, ammoType: String?, selector: SelectorData?, delay: Int?): SetAmmoType =
-        copy(index, ammoType, selector, delay, preserveLoadedAmmo, triggerSwitchAmmoEvent)
+        copy(
+            index = index,
+            ammoType = ammoType,
+            selector = selector,
+            delay = delay,
+            preserveLoadedAmmo = preserveLoadedAmmo,
+            triggerSwitchAmmoEvent = triggerSwitchAmmoEvent
+        )
 
     override fun execute(skill: Skill, context: Context, data: PrepareData) {
         data.selector.getTargets(context).forEach { target ->
@@ -84,7 +92,7 @@ data class SetAmmoType @JvmOverloads constructor(
                 select(target, ResourceLocation(ammoType))
             } else if (index != null) {
                 val mainHand = target.mainHandItem
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 if (gunItem == mainHand.item) {
                     val gunIndex = TimelessAPI.getCommonGunIndex(gunItem.getGunId(mainHand)).getOrNull() ?: return@forEach
                     val ammoList = IAccessorGunData.getExtraAmmoList(gunIndex.gunData, mainHand)
@@ -103,12 +111,13 @@ data class SetAmmoType @JvmOverloads constructor(
 
     private fun select(player: ServerPlayer, ammoId: ResourceLocation) {
         if (!preserveLoadedAmmo) {
+            IGunOperator.fromLivingEntity(player).cancelReload()
             C2SSwitchAmmoImpl.setAmmoType(player, ammoId, true)
             return
         }
 
         val stack = player.mainHandItem
-        val gun = ModItems.MODERN_KINETIC_GUN.get()
+        val gun = ModItems.MODERN_KINETIC_GUN
         if (stack.item != gun) return
         val gunData = TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).getOrNull()?.gunData ?: return
         if (!IAccessorGunData.isValidAmmoId(gunData, stack, ammoId)) return

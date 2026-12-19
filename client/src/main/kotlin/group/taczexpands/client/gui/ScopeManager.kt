@@ -66,7 +66,7 @@ object ScopeManager {
     }
 
     fun getCurrentTime(): Float {
-        return max(0.0f, time.toFloat() - (1.0f - Minecraft.getInstance().partialTick))
+        return max(0.0f, time.toFloat() - (1.0f - Minecraft.getInstance().getDeltaFrameTime()))
     }
 
     fun worldToNdc(pos: Vec3): Vector4f {
@@ -157,7 +157,7 @@ object ScopeManager {
         val player = Minecraft.getInstance().player ?: return onProgressRollback(part, poseStack)
         val targetEntity = player.level().getEntity(target) ?: return onProgressRollback(part, poseStack)
 
-        val lerpPercent = 1.0f - Minecraft.getInstance().partialTick.toDouble()
+        val lerpPercent = 1.0f - Minecraft.getInstance().getDeltaFrameTime().toDouble()
         val deltaX = Mth.lerp(lerpPercent, targetEntity.x, targetEntity.xo) - targetEntity.x
         val deltaY = Mth.lerp(lerpPercent, targetEntity.y, targetEntity.yo) - targetEntity.y
         val deltaZ = Mth.lerp(lerpPercent, targetEntity.z, targetEntity.zo) - targetEntity.z

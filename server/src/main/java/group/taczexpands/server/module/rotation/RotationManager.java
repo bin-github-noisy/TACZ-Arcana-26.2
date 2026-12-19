@@ -88,13 +88,13 @@ public final class RotationManager {
     public static synchronized void initialize() {
         if (initialized) return;
         var bus = MinecraftForge.EVENT_BUS;
-        bus.addListener(RotationManager::tick);
-        bus.addListener(RotationManager::logout);
-        bus.addListener(RotationManager::dimension);
-        bus.addListener(RotationManager::respawn);
-        bus.addListener(RotationManager::clonePlayer);
-        bus.addListener(RotationManager::death);
-        bus.addListener(RotationManager::stop);
+        bus.addListener(TickEvent.ServerTickEvent.class, RotationManager::tick);
+        bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, RotationManager::logout);
+        bus.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, RotationManager::dimension);
+        bus.addListener(PlayerEvent.PlayerRespawnEvent.class, RotationManager::respawn);
+        bus.addListener(PlayerEvent.Clone.class, RotationManager::clonePlayer);
+        bus.addListener(LivingDeathEvent.class, RotationManager::death);
+        bus.addListener(ServerStoppingEvent.class, RotationManager::stop);
         initialized = true;
     }
 

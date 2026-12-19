@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 @Mixin(value = LivingEntity.class, remap = true)
 public abstract class MixinLivingEntity extends Entity implements IAccessorLivingEntity {
@@ -28,13 +27,15 @@ public abstract class MixinLivingEntity extends Entity implements IAccessorLivin
         super(entityType, level);
     }
 
-    @Inject(method = "hasLineOfSight", at = @At(value = "RETURN", ordinal = 2), cancellable = true, locals = LocalCapture.CAPTURE_FAILHARD)
-    public void hookHasLineOfSight(Entity entity, CallbackInfoReturnable<Boolean> cir, Vec3 left, Vec3 right) {
+    @Inject(method = "hasLineOfSight", at = @At(value = "RETURN", ordinal = 2), cancellable = true)
+    public void hookHasLineOfSight(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (taczexpands$isBlind()) {
             cir.setReturnValue(false);
             return;
         }
         if (cir.getReturnValue()) {
+            Vec3 left = new Vec3(this.getX(), this.getEyeY(), this.getZ());
+            Vec3 right = new Vec3(entity.getX(), entity.getEyeY(), entity.getZ());
             if (ParticleEmitterManager.INSTANCE.blockedByParticle(this.level(), left, right)) {
                 cir.setReturnValue(false);
             }

@@ -10,6 +10,7 @@ import com.tacz.guns.api.item.IAmmo
 import com.tacz.guns.api.item.IAmmoBox
 import com.tacz.guns.api.item.builder.AmmoItemBuilder
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import com.tacz.guns.resource.index.CommonAmmoIndex
 import com.tacz.guns.resource.pojo.data.gun.Bolt
 import group.taczexpands.client.network.NetworkManager
@@ -149,7 +150,7 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
     fun getCurrentAmmoId(): ResourceLocation? {
         val player = minecraft?.player ?: return null
         val mainHand = player.mainHandItem
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (mainHand.item != gunItem) return null
         val index = TimelessAPI.getCommonGunIndex(gunItem.getGunId(mainHand)).getOrNull() ?: return null
         return IAccessorGunData.getCurrentAmmoId(index.gunData, mainHand)
@@ -158,7 +159,7 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
     fun getCurrentAmmoAmount(): Int {
         val player = minecraft?.player ?: return 0
         val mainHand = player.mainHandItem
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (mainHand.item != gunItem) return 0
         val index = TimelessAPI.getCommonGunIndex(gunItem.getGunId(mainHand)).getOrNull() ?: return 0
 

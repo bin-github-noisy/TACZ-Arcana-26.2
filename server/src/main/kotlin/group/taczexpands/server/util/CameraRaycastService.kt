@@ -2,6 +2,7 @@ package group.taczexpands.server.util
 
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import com.tacz.guns.util.block.BlockRayTrace
 import group.taczexpands.common.accessor.IAccessorBulletData
 import group.taczexpands.common.accessor.IAccessorGunData
@@ -45,7 +46,7 @@ object CameraRaycastService {
         val configuredDistance = ServerConfig.rayTraceDistance.get().toDouble().takeIf { it.isFinite() && it > 0.0 } ?: return 0.0
         if (viewer !is LivingEntity) return configuredDistance
         val missileDistance = runCatching {
-            val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+            val gunItem = ModItems.MODERN_KINETIC_GUN
             val mainHand = viewer.mainHandItem
             if (mainHand.item != gunItem) return@runCatching null
             val gunIndex = TimelessAPI.getCommonGunIndex(gunItem.getGunId(mainHand)).getOrNull() ?: return@runCatching null

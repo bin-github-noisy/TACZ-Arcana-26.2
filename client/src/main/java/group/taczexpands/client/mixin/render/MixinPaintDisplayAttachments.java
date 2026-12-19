@@ -25,8 +25,7 @@ public abstract class MixinPaintDisplayAttachments {
     @Unique private static final String VARIANT = "Lcom/tacz/guns/api/TimelessAPI;getClientAttachmentVariantIndex(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;";
 
     // Capture the variant after its lookup and apply the material selector to both slices.
-    @WrapOperation(method = "forEachAttachmentModel", at = @At(value = "INVOKE", target = DRAW),
-            slice = @Slice(to = @At(value = "INVOKE", target = VARIANT)))
+    @WrapOperation(method = "forEachAttachmentModel", at = @At(value = "INVOKE", target = DRAW), slice = @Slice(to = @At(value = "INVOKE", target = VARIANT)), remap = true)
     private static void taczexpands$beforeVariant(ExternalGunModel model, ResourceLocation texture,
             ItemStack attachment, PoseStack pose, AttachmentModelVisitor visitor, Operation<Void> original,
             @Local(argsOnly = true) ItemStack gun,
@@ -35,8 +34,7 @@ public abstract class MixinPaintDisplayAttachments {
         original.call(model, taczexpands$material(gun, model, texture, adapter, null, index, false), attachment, pose, visitor);
     }
 
-    @WrapOperation(method = "forEachAttachmentModel", at = @At(value = "INVOKE", target = DRAW),
-            slice = @Slice(from = @At(value = "INVOKE", target = VARIANT)))
+    @WrapOperation(method = "forEachAttachmentModel", at = @At(value = "INVOKE", target = DRAW), slice = @Slice(from = @At(value = "INVOKE", target = VARIANT)), remap = true)
     private static void taczexpands$afterVariant(ExternalGunModel model, ResourceLocation texture,
             ItemStack attachment, PoseStack pose, AttachmentModelVisitor visitor, Operation<Void> original,
             @Local(argsOnly = true) ItemStack gun,

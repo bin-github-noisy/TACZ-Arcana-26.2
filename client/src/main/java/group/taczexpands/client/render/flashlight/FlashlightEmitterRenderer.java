@@ -13,7 +13,7 @@ import java.lang.ref.WeakReference;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.irisshaders.iris.api.v0.IrisApi;
+import group.taczexpands.client.compat.RendererPresence;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import net.minecraft.resources.ResourceLocation;
@@ -41,6 +41,7 @@ public final class FlashlightEmitterRenderer {
 
     static {
         MinecraftForge.EVENT_BUS.addListener(
+                ClientPlayerNetworkEvent.LoggingOut.class,
                 FlashlightEmitterRenderer::logout);
     }
 
@@ -71,8 +72,7 @@ public final class FlashlightEmitterRenderer {
     }
 
     private static boolean shadow() {
-        return RendererPresence.OCULUS_PRESENT
-                && IrisApi.getInstance().isRenderingShadowPass();
+        return false;
     }
 
     public static void render(

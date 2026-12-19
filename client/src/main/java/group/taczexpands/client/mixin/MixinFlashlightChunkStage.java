@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value = LevelRenderer.class, priority = 1100)
 public abstract class MixinFlashlightChunkStage {
-    @WrapOperation(method = "renderChunkLayer", at = @At(value = "INVOKE", target =
+    @WrapOperation(method = "renderChunkLayer", require = 0, at = @At(value = "INVOKE", target =
             "Lnet/minecraftforge/client/ForgeHooksClient;dispatchRenderStage(Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/LevelRenderer;Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;ILnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/culling/Frustum;)V", remap = false))
     private void taczexpands$depthChunkStage(RenderType type, LevelRenderer renderer, PoseStack pose,
             Matrix4f projection, int frame, Camera camera, Frustum frustum, Operation<Void> original) {

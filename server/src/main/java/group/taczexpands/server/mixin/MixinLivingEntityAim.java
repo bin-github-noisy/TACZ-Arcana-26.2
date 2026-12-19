@@ -29,7 +29,7 @@ public class MixinLivingEntityAim {
         taczexpands$lastShooter = shooter;
     }
 
-    @Redirect(method = "lambda$zoom$0", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/nbt/AttachmentItemDataAccessor;setZoomNumberToTag(Lnet/minecraft/nbt/CompoundTag;I)V"))
+    @Redirect(method = "lambda$zoom$0", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/nbt/AttachmentItemDataAccessor;setZoomNumberToTag(Lnet/minecraft/nbt/CompoundTag;I)V", remap = true))
     private static void redirectSetZoomNumberToTag(CompoundTag nbt, int zoomNumber) {
         if (taczexpands$lastShooter == null) {
             AttachmentItemDataAccessor.setZoomNumberToTag(nbt, zoomNumber);

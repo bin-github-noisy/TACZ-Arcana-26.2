@@ -24,12 +24,12 @@ public class MixinInventoryEvent {
     @Shadow
     private static ItemStack oldHotbarSelectItem;
 
-    @Redirect(method = "isSame", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "isSame", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     private static ResourceLocation hookGetGunId(IGun instance, ItemStack itemStack) {
         return GunExtras.INSTANCE.getGunId(itemStack);
     }
 
-    @Redirect(method = "onPlayerChangeSelect", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/client/gameplay/IClientPlayerGunOperator;draw(Lnet/minecraft/world/item/ItemStack;)V"))
+    @Redirect(method = "onPlayerChangeSelect", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/client/gameplay/IClientPlayerGunOperator;draw(Lnet/minecraft/world/item/ItemStack;)V", remap = true))
     private static void redirectChangeDraw(IClientPlayerGunOperator instance, ItemStack itemStack) {
         instance.draw(itemStack);
 
@@ -46,7 +46,7 @@ public class MixinInventoryEvent {
         }
     }
 
-    @Redirect(method = "onPlayerSwapMainHand", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/client/gameplay/IClientPlayerGunOperator;draw(Lnet/minecraft/world/item/ItemStack;)V"))
+    @Redirect(method = "onPlayerSwapMainHand", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/client/gameplay/IClientPlayerGunOperator;draw(Lnet/minecraft/world/item/ItemStack;)V", remap = true))
     private static void redirectSwapDraw(IClientPlayerGunOperator instance, ItemStack itemStack) {
         instance.draw(itemStack);
 

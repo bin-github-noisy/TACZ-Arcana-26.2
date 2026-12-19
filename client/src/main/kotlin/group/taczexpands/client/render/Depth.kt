@@ -54,7 +54,7 @@ object Depth {
         val levelRenderer = mc.levelRenderer
 
         val camera = flashlight.camera
-        val partialTick = Minecraft.getInstance().partialTick
+        val partialTick = Minecraft.getInstance().getDeltaFrameTime()
         val projMat = Matrix4f().perspective(
             Math.toRadians(maxOf(70.0, minOf(178.0, flashlight.angle * 2.0 + 2.0))).toFloat(),
             1.0f, 0.05f, flashlight.range)

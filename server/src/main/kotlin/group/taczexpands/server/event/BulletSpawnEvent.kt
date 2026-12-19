@@ -1,7 +1,7 @@
 package group.taczexpands.server.event
 
 import com.tacz.guns.entity.EntityKineticBullet
-import net.minecraftforge.eventbus.api.Event
+import group.taczexpands.common.eventbus.Event
 
 class BulletSpawnEvent(val bullet: EntityKineticBullet) : Event() {
 

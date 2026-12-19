@@ -40,7 +40,7 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
         super(pEntityType, pLevel);
     }
 
-    @Redirect(method = "lambda$tick$0", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/particle/AmmoParticleSpawner;addParticle(Lcom/tacz/guns/entity/EntityKineticBullet;)V"))
+    @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/particle/AmmoParticleSpawner;addParticle(Lcom/tacz/guns/entity/EntityKineticBullet;)V", remap = false))
     public void onParticle(EntityKineticBullet bullet) {
         var bulletData = ((IAccessorBullet) bullet).taczexpands$getBulletData();
         if (bulletData != null && IAccessorBulletData.getBulletExtraHolder(bulletData).missileData.isMissile) {

@@ -5,7 +5,6 @@ import group.taczexpands.client.config.ClientConfig;
 import group.taczexpands.common.accessor.IAccessorGunData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = HeatBarOverlay.class, remap = false)
 public class MixinHeatBarOverlay {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    public void preRender(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height, CallbackInfo ci) {
+    private static void preRender(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         var mainHand = player.getMainHandItem();

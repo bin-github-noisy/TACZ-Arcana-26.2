@@ -27,7 +27,7 @@ public class MixinModernKineticGunScriptAPI {
     @Shadow
     private ItemStack itemStack;
 
-    @ModifyArg(method = "lambda$shootOnce$2", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/gun/AbstractGunItem;doBulletSpread(Lcom/tacz/guns/entity/shooter/ShooterDataHolder;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/projectile/Projectile;IFFFF)V"), index = 6)
+    @ModifyArg(method = "lambda$shootOnce$2", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/gun/AbstractGunItem;doBulletSpread(Lcom/tacz/guns/entity/shooter/ShooterDataHolder;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/projectile/Projectile;IFFFF)V", remap = true), index = 6)
     public float modifySpread(float value) {
         var inaccuracyType = InaccuracyType.getInaccuracyType(shooter);
         float modifier = GunExtras.INSTANCE.getSpreadModifier(shooter, itemStack, inaccuracyType);
@@ -39,7 +39,7 @@ public class MixinModernKineticGunScriptAPI {
         return value * modifier;
     }
 
-    @Redirect(method = "lambda$shootOnce$2", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "lambda$shootOnce$2", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/ResourceLocation;", remap = true))
     public ResourceLocation hookGetAmmoId(GunData instance) {
         return IAccessorGunData.getCurrentAmmoId(instance, itemStack);
     }

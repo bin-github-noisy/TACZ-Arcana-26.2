@@ -6,6 +6,7 @@ import com.tacz.guns.api.item.IAmmo
 import com.tacz.guns.api.item.IAmmoBox
 import com.tacz.guns.api.item.builder.AmmoItemBuilder
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager
 import com.tacz.guns.resource.pojo.data.gun.Bolt
 import com.tacz.guns.util.AttachmentDataUtils
@@ -22,7 +23,7 @@ import group.taczexpands.server.skill.SkillManager
 import group.taczexpands.server.skill.TriggerType
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
-import net.minecraftforge.items.ItemHandlerHelper
+import cn.sh1rocu.tacz.util.itemhandler.ItemHandlerHelper
 import net.minecraftforge.network.NetworkEvent
 import java.util.function.BiConsumer
 import java.util.function.Supplier
@@ -51,7 +52,7 @@ object C2SSwitchAmmoImpl {
 
     fun setAmmoType(player: ServerPlayer, ammoType: ResourceLocation, bypassAmmoCondition: Boolean = false) {
         val mainHand = player.mainHandItem
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (mainHand.item != gunItem) return
         val gunId = gunItem.getGunId(mainHand)
 

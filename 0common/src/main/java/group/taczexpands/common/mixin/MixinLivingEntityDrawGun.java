@@ -23,7 +23,7 @@ public class MixinLivingEntityDrawGun {
     @Unique
     ItemStack taczexpands$lastDrawItem = null;
 
-    @Redirect(method = "getDrawCoolDown", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "getDrawCoolDown", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     public ResourceLocation storeGetDrawItemStack(IGun instance, ItemStack itemStack) {
         taczexpands$lastDrawItem = itemStack;
         return instance.getGunId(itemStack);
@@ -45,7 +45,7 @@ public class MixinLivingEntityDrawGun {
     @Unique
     private static ItemStack taczexpands$lastPutAwayItem = null;
 
-    @Redirect(method = "updatePutAwayTime", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "updatePutAwayTime", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     public ResourceLocation storeGetPutAwayItemStack(IGun instance, ItemStack itemStack) {
         taczexpands$lastShooter = shooter;
         taczexpands$lastPutAwayItem = itemStack;

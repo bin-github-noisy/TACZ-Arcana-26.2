@@ -11,7 +11,7 @@ import net.minecraft.client.player.LocalPlayer
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.client.event.ViewportEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
+import group.taczexpands.common.eventbus.SubscribeEvent
 import org.apache.commons.math3.analysis.function.Min
 
 object CameraManager {
@@ -35,7 +35,7 @@ object CameraManager {
     private val resolvedPositions = mutableListOf<Vec3>()
     private val resolvedRotations = mutableListOf<FloatArray>()
 
-    private var lastCameraType = Minecraft.getInstance().options.cameraType
+    private var lastCameraType: CameraType? = null
 
     private var lastSyncTick = 0
 
@@ -76,7 +76,7 @@ object CameraManager {
         moveLock = false
         rotateLock = false
         sessionId = 0L
-        Minecraft.getInstance().options.cameraType = lastCameraType
+        lastCameraType?.let { Minecraft.getInstance().options.cameraType = it }
 
         if (notifyServer) {
             NetworkManager.sendToServer(C2SActionKey(C2SActionKey.Action.UNBIND_CLIENT_CAMERA))
@@ -170,7 +170,7 @@ object CameraManager {
         val finalY = catmullRom(smoothAlpha, v0.y, v1.y, v2.y, v3.y)
         val finalZ = catmullRom(smoothAlpha, v0.z, v1.z, v2.z, v3.z)
 
-        (camera as IAccessorCamera).setPosition(Vec3(finalX, finalY, finalZ))
+        (camera as IAccessorCamera).invokeSetPosition(Vec3(finalX, finalY, finalZ))
 
         val rot1 = resolvedRotations[targetIdx - 1]
         val rot2 = resolvedRotations[targetIdx]

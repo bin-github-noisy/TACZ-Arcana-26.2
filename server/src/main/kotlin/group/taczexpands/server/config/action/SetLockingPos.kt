@@ -3,6 +3,7 @@ package group.taczexpands.server.config.action
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.api.entity.IGunOperator
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import group.taczexpands.common.accessor.IAccessorBulletData
 import group.taczexpands.common.accessor.IAccessorGunData
 import group.taczexpands.server.config.SelectorData
@@ -53,7 +54,7 @@ data class SetLockingPos(
             }
 
             if (fromSimpleMode) {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 val mainHand = player.mainHandItem
                 if (mainHand.item != gunItem) {
                     return@forEach

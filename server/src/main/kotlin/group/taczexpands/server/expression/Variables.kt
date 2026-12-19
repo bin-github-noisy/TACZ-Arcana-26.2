@@ -8,6 +8,7 @@ import com.tacz.guns.api.entity.IGunOperator
 import com.tacz.guns.api.item.attachment.AttachmentType
 import com.tacz.guns.api.item.nbt.AttachmentItemDataAccessor
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import com.tacz.guns.resource.pojo.data.gun.InaccuracyType
 import com.tacz.guns.util.AttachmentDataUtils
 import group.taczexpands.common.accessor.IAccessorBulletData
@@ -16,6 +17,7 @@ import group.taczexpands.common.nbt.*
 import group.taczexpands.server.accessor.IAccessorServerBullet
 import group.taczexpands.server.accessor.IAccessorHitVec
 import group.taczexpands.server.bullet.MissileManager
+import group.taczexpands.server.compat.PlayerCompat
 import group.taczexpands.server.config.ServerConfig
 import group.taczexpands.server.context.Context
 import group.taczexpands.server.context.HitByTargetContext
@@ -75,7 +77,7 @@ object Variables {
             for (current in stacks) {
                 when (current) {
                     "gundata" -> {
-                        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                        val gunItem = ModItems.MODERN_KINETIC_GUN
                         target as LivingEntity
                         val mainHand = target.mainHandItem
                         if (mainHand.item != gunItem) return "empty"
@@ -246,7 +248,7 @@ object Variables {
 
         object : Variable<String>("Language") {
             override fun get(context: Context, target: Entity?): String {
-                return (target as? ServerPlayer)!!.language
+                return PlayerCompat.language((target as? ServerPlayer)!!)
             }
         }
 
@@ -289,7 +291,7 @@ object Variables {
 
         object : Variable<Int>("MaxAmmoCount") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -301,7 +303,7 @@ object Variables {
 
         object : Variable<Int>("AmmoCount") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -311,7 +313,7 @@ object Variables {
 
         object : Variable<String>("AmmoID") {
             override fun get(context: Context, target: Entity?): String {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return "unknown"
@@ -323,7 +325,7 @@ object Variables {
 
         object : Variable<Int>("FireMode") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -333,7 +335,7 @@ object Variables {
 
         object : Variable<Int>("CurrentDurabilityDamage") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return 0
@@ -343,7 +345,7 @@ object Variables {
 
         object : Variable<Int>("Durability") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return 0
@@ -410,7 +412,7 @@ object Variables {
         object : Variable<Int>("ZoomLevel") {
             override fun get(context: Context, target: Entity?): Int {
                 return context.zoom ?: run {
-                    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                    val gunItem = ModItems.MODERN_KINETIC_GUN
                     target as LivingEntity
                     val mainHand = target.mainHandItem
                     if (mainHand.item != gunItem) return -1
@@ -440,7 +442,7 @@ object Variables {
 
         object : Variable<Float>("RPMModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -450,7 +452,7 @@ object Variables {
 
         object : Variable<Float>("AllRecoilModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -460,7 +462,7 @@ object Variables {
 
         object : Variable<Float>("StandRecoilModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -470,7 +472,7 @@ object Variables {
 
         object : Variable<Float>("MoveRecoilModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -480,7 +482,7 @@ object Variables {
 
         object : Variable<Float>("SneakRecoilModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -490,7 +492,7 @@ object Variables {
 
         object : Variable<Float>("LieRecoilModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -500,7 +502,7 @@ object Variables {
 
         object : Variable<Float>("AimRecoilModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -510,7 +512,7 @@ object Variables {
 
         object : Variable<Float>("AllSpreadModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -520,7 +522,7 @@ object Variables {
 
         object : Variable<Float>("StandSpreadModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -530,7 +532,7 @@ object Variables {
 
         object : Variable<Float>("MoveSpreadModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -540,7 +542,7 @@ object Variables {
 
         object : Variable<Float>("SneakSpreadModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -550,7 +552,7 @@ object Variables {
 
         object : Variable<Float>("LieSpreadModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -560,7 +562,7 @@ object Variables {
 
         object : Variable<Float>("AimSpreadModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -570,7 +572,7 @@ object Variables {
 
         object : Variable<Float>("JumpSpreadModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -580,7 +582,7 @@ object Variables {
 
         object : Variable<Float>("ReloadTimeModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -590,7 +592,7 @@ object Variables {
 
         object : Variable<Float>("AimTimeModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -600,7 +602,7 @@ object Variables {
 
         object : Variable<Float>("DrawTimeModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -610,7 +612,7 @@ object Variables {
 
         object : Variable<Float>("BoltTimeModifier") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1.0f
@@ -775,7 +777,7 @@ object Variables {
 
         object : Variable<Int>("GunMonochrome") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -786,7 +788,7 @@ object Variables {
 
         object : Variable<Int>("GunThermalImaging") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -797,7 +799,7 @@ object Variables {
 
         object : Variable<Int>("GunNightVision") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -808,7 +810,7 @@ object Variables {
 
         object : Variable<Float>("GunShieldBlockingPower") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return 0.0f
@@ -820,7 +822,7 @@ object Variables {
 
         object : Variable<Int>("GunBulletAmount") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -830,7 +832,7 @@ object Variables {
 
         object : Variable<Boolean>("GunIsSimpleLocking") {
             override fun get(context: Context, target: Entity?): Boolean {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return true
@@ -852,7 +854,7 @@ object Variables {
 
         object : Variable<Boolean>("GunEnforcingSimpleLocking") {
             override fun get(context: Context, target: Entity?): Boolean {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return false
@@ -862,7 +864,7 @@ object Variables {
 
         object : Variable<Int>("GunFlightProfileType") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -872,7 +874,7 @@ object Variables {
 
         object : Variable<Float>("GunBaseDamage") {
             override fun get(context: Context, target: Entity?): Float {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1f
@@ -890,7 +892,7 @@ object Variables {
 
         object : Variable<Int>("GunBaseBPM") {
             override fun get(context: Context, target: Entity?): Int {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return -1
@@ -921,7 +923,7 @@ object Variables {
 
         object : Variable<Map<String, Any>>("GunBaseRecoil") {
             override fun get(context: Context, target: Entity?): Map<String, Any> {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return mapOf()
@@ -954,7 +956,7 @@ object Variables {
 
         object : Variable<Map<String, Any>>("GunBaseInaccuracy") {
             override fun get(context: Context, target: Entity?): Map<String, Any> {
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 target as LivingEntity
                 val mainHand = target.mainHandItem
                 if (mainHand.item != gunItem) return mapOf()

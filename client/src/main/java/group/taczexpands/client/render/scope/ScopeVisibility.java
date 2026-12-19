@@ -10,7 +10,7 @@ import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.GameType;
-import net.minecraftforge.client.event.ViewportEvent;
+import cn.sh1rocu.simplebedrockmodel.api.event.ViewportEvent;
 
 public final class ScopeVisibility {
     private ScopeVisibility() {}

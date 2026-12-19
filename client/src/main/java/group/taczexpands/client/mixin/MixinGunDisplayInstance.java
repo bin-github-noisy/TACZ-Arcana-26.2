@@ -14,6 +14,7 @@ import group.taczexpands.client.accessor.IAccessorAmmoParticle;
 import group.taczexpands.client.accessor.IAccessorBedrockModelPOJO;
 import group.taczexpands.client.accessor.IAccessorGunDisplay;
 import group.taczexpands.client.accessor.IAccessorSurfaceDisplay;
+import group.taczexpands.client.compat.GunDisplayIds;
 import group.taczexpands.client.render.surface.ModelTargets;
 import group.taczexpands.client.render.surface.SurfaceConfig;
 import group.taczexpands.client.util.RenderHelper;
@@ -25,8 +26,6 @@ import net.minecraft.resources.ResourceLocation;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
-import org.objectweb.asm.Opcodes;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -58,10 +57,14 @@ public class MixinGunDisplayInstance implements IAccessorGunDisplay, IAccessorSu
     @Inject(
             method = "<init>",
             at = @At(value = "TAIL"))
-    private void taczexpands$init(ResourceLocation displayId, GunDisplay display, CallbackInfo ci) {
+    private void taczexpands$init(ResourceLocation id, GunDisplay display, CallbackInfo ci) {
         this.taczexpands$hideMuzzleFlash =
                 IAccessorGunDisplay.getHideMuzzleFlash((GunDisplay) display);
         this.taczexpands$hideShell = IAccessorGunDisplay.getHideShell((GunDisplay) display);
+        this.taczexpands$surfaceFaces =
+                ((IAccessorSurfaceDisplay) (Object) display).taczexpands$getSurfaceFaces();
+        ModelTargets.bind(gunModel, this.taczexpands$surfaceFaces);
+        if (lodModel != null) ModelTargets.bind(lodModel.getLeft(), this.taczexpands$surfaceFaces);
     }
 
     @Inject(
@@ -83,7 +86,7 @@ public class MixinGunDisplayInstance implements IAccessorGunDisplay, IAccessorSu
             } catch (CommandSyntaxException e) {
                 TACZExpandsCommon.Companion.getLOGGER().error(
                         "Failed to parse particle '{}' in gun display '{}'",
-                        current.getName(), ((GunDisplayInstance) (Object) this).getDisplayId(), e);
+                        current.getName(), GunDisplayIds.id((GunDisplayInstance) (Object) this), e);
             }
             current = IAccessorAmmoParticle.getNext(current);
         }
@@ -93,10 +96,13 @@ public class MixinGunDisplayInstance implements IAccessorGunDisplay, IAccessorSu
             method = "checkTextureAndModel",
             at = @At(
                 value = "INVOKE",
-                target = "Lcom/tacz/guns/client/resource/ClientAssetsManager;getBedrockModelPOJO(Lnet/minecraft/resources/ResourceLocation;)Lcom/tacz/guns/client/resource/pojo/model/BedrockModelPOJO;"))
+                target = "Lcom/tacz/guns/client/resource/ClientAssetsManager;getBedrockModelPOJO(Lnet/minecraft/resources/ResourceLocation;)Lcom/tacz/guns/client/resource/pojo/model/BedrockModelPOJO;", remap = true))
     public BedrockModelPOJO taczexpands$checkTextureAndModel$redirectGetBedrockModelPOJO(
             ClientAssetsManager instance, ResourceLocation id) {
         BedrockModelPOJO pojo = instance.getBedrockModelPOJO(id);
+        if (pojo == null) {
+            return null;
+        }
         IAccessorBedrockModelPOJO pojoAccessor = (IAccessorBedrockModelPOJO) pojo;
         if (!pojoAccessor.taczexpands$isPatched()) {
             RenderHelper.INSTANCE.patchBedrockModel(pojo);
@@ -105,33 +111,12 @@ public class MixinGunDisplayInstance implements IAccessorGunDisplay, IAccessorSu
         return pojo;
     }
 
-    @Shadow @Final private GunDisplay display;
     @Shadow private BedrockGunModel gunModel;
     @Shadow private Pair<BedrockGunModel, ResourceLocation> lodModel;
+    @Unique private List<SurfaceConfig.Face> taczexpands$surfaceFaces = List.of();
 
     @Override
     public List<SurfaceConfig.Face> taczexpands$getSurfaceFaces() {
-        return ((IAccessorSurfaceDisplay) display).taczexpands$getSurfaceFaces();
-    }
-
-    // Complete binding before the volatile flag publishes this model to rendering.
-    @Inject(
-            method = "loadModelIfNecessary",
-            at = @At(
-                value = "FIELD",
-                target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;modelLoaded:Z",
-                opcode = Opcodes.PUTFIELD))
-    private void taczexpands$bindSurfaces(CallbackInfo ci) {
-        ModelTargets.bind(gunModel, taczexpands$getSurfaceFaces());
-    }
-
-    @Inject(
-            method = "loadLodIfNecessary",
-            at = @At(
-                value = "FIELD",
-                target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;lodLoaded:Z",
-                opcode = Opcodes.PUTFIELD))
-    private void taczexpands$bindLodSurfaces(CallbackInfo ci) {
-        if (lodModel != null) ModelTargets.bind(lodModel.getLeft(), taczexpands$getSurfaceFaces());
+        return taczexpands$surfaceFaces;
     }
 }

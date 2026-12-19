@@ -375,7 +375,7 @@ fun getEntitiesInConeFromEyes(sourceEntity: Entity, coneRadius: Double, coneAngl
 }
 
 fun LivingEntity.mainHandIsMissileGun(): Boolean {
-    val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+    val gunItem = ModItems.MODERN_KINETIC_GUN
     val mainHand = this.mainHandItem
     if (mainHand.item != gunItem) {
         return false

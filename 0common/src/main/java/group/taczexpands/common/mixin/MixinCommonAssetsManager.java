@@ -7,11 +7,13 @@ import com.tacz.guns.resource.manager.CommonDataManager;
 import com.tacz.guns.resource.manager.INetworkCacheReloadListener;
 import com.tacz.guns.resource.network.DataType;
 import group.taczexpands.common.accessor.IAccessorCommonDataManager;
+import group.taczexpands.common.data.AttachmentTypeAdapter;
 import group.taczexpands.common.data.GunExtraAmmo;
 import group.taczexpands.common.data.ResistanceTable;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,6 +27,7 @@ public abstract class MixinCommonAssetsManager implements IAccessorCommonDataMan
 
     @Shadow
     @Final
+    @Mutable
     public static Gson GSON;
 
     @Unique
@@ -33,8 +36,17 @@ public abstract class MixinCommonAssetsManager implements IAccessorCommonDataMan
     @Unique
     private CommonDataManager<ResistanceTable> taczexpands$resistanceTable;
 
+    @Unique
+    private static boolean taczexpands$attachmentTypeAdapterRegistered;
+
     @Inject(method = "reloadAndRegister", at = @At(value = "HEAD"))
     private void injectCustomManager(CallbackInfo ci) {
+        if (!taczexpands$attachmentTypeAdapterRegistered) {
+            taczexpands$attachmentTypeAdapterRegistered = true;
+            GSON = GSON.newBuilder()
+                    .registerTypeAdapter(AttachmentType.class, new AttachmentTypeAdapter<>(AttachmentType.class))
+                    .create();
+        }
         taczexpands$ammoData = register(new CommonDataManager<>(DataType.valueOf("AMMO_DATA"), GunExtraAmmo.class, GSON, "data/ammo", "AmmoDataLoader"));
         taczexpands$resistanceTable = register(new CommonDataManager<>(DataType.valueOf("RESISTANCE_TABLE_DATA"), ResistanceTable.class, GSON, "data/resistance_tables", "ResistanceTableDataLoader"));
     }

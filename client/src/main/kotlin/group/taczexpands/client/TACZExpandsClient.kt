@@ -20,37 +20,31 @@ import group.taczexpands.client.config.RuntimeConfig
 import group.taczexpands.client.entity.CustomDisplayEntityRenderer
 import group.taczexpands.client.entity.CustomDisplayManager
 import group.taczexpands.client.gui.*
-import group.taczexpands.client.input.CameraManager
-import group.taczexpands.client.input.RemoteCameraSession
-import group.taczexpands.client.input.ViewStateManager
-import group.taczexpands.client.input.InputManager
-import group.taczexpands.client.input.KeyInputs
-import group.taczexpands.client.input.ShakeManager
+import group.taczexpands.client.input.*
 import group.taczexpands.client.input.rotation.RotationController
-import group.taczexpands.client.network.s2c.S2CRotationStateHandler
-import group.taczexpands.common.network.RotationNetwork
 import group.taczexpands.client.mixin.accessor.IAccessorCamera
 import group.taczexpands.client.nbt.PlayerExtrasClient
 import group.taczexpands.client.network.NetworkManager
+import group.taczexpands.client.network.s2c.S2CRotationStateHandler
 import group.taczexpands.client.override.BeamRendererOverride
 import group.taczexpands.client.render.Flashlight
-import group.taczexpands.client.render.surface.SurfaceRenderer
-import group.taczexpands.client.render.surface.SurfaceResources
-import group.taczexpands.client.render.surface.SurfaceBackend
-import group.taczexpands.client.render.surface.SurfaceEngine
+import group.taczexpands.client.render.HookManager
+import group.taczexpands.client.render.ShaderResourceProvider
 import group.taczexpands.client.render.paint.PaintResources
 import group.taczexpands.client.render.particle.SnowstormParticles
-import group.taczexpands.client.render.HookManager
+import group.taczexpands.client.render.surface.SurfaceBackend
+import group.taczexpands.client.render.surface.SurfaceEngine
+import group.taczexpands.client.render.surface.SurfaceRenderer
+import group.taczexpands.client.render.surface.SurfaceResources
 import group.taczexpands.client.sound.DynamicSoundManager
 import group.taczexpands.client.util.Rotation
 import group.taczexpands.common.TACZExpandsCommon
 import group.taczexpands.common.accessor.IAccessorAttachmentData
-import group.taczexpands.common.accessor.IAccessorBulletData
-import group.taczexpands.common.data.GuidanceType
 import group.taczexpands.common.entity.EntityKineticBulletShared
 import group.taczexpands.common.nbt.GunExtras
-import group.taczexpands.common.network.c2s.C2SActionKey
+import group.taczexpands.common.network.RotationNetwork
 import group.taczexpands.common.util.sendModMessage
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry
 import net.minecraft.Util
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
@@ -60,7 +54,6 @@ import net.minecraft.client.renderer.RenderStateShard.TransparencyStateShard
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.RenderType.CompositeState
 import net.minecraft.client.renderer.ShaderInstance
-import net.minecraft.client.renderer.entity.EntityRenderers
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.resources.PreparableReloadListener
@@ -68,18 +61,17 @@ import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.util.Mth
 import net.minecraft.util.profiling.ProfilerFiller
 import net.minecraft.world.phys.Vec3
-import net.minecraftforge.api.distmarker.Dist
+import group.taczexpands.common.compat.forge.Dist
 import net.minecraftforge.client.event.*
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay
 import net.minecraftforge.event.TickEvent
 import net.minecraftforge.event.TickEvent.RenderTickEvent
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
-import net.minecraftforge.eventbus.api.EventPriority
+import group.taczexpands.common.eventbus.EventPriority
+import group.taczexpands.common.eventbus.SubscribeEvent
 import net.minecraftforge.fml.DistExecutor
-import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus
+import net.minecraftforge.fml.common.EventBusSubscriber.Bus
 import net.minecraftforge.fml.config.ModConfig
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
@@ -124,8 +116,8 @@ class TACZExpandsClient {
         fun getBlitScreenScopeShader(): ShaderInstance {
             if (_blitScreenScopeShader == null) {
                 _blitScreenScopeShader = ShaderInstance(
-                    Minecraft.getInstance().resourceManager,
-                    ResourceLocation(TACZExpandsCommon.MODID, "blit_screen_scope"),
+                    ShaderResourceProvider,
+                    "taczexpands_blit_screen_scope",
                     DefaultVertexFormat.BLIT_SCREEN
                 )
             }
@@ -135,8 +127,8 @@ class TACZExpandsClient {
         fun getThermalImagingShaderArmor(): ShaderInstance {
             if (_thermalImagingShaderArmor == null) {
                 _thermalImagingShaderArmor = ShaderInstance(
-                    Minecraft.getInstance().resourceManager,
-                    ResourceLocation(TACZExpandsCommon.MODID, "rendertype_armor_cutout_no_cull"),
+                    ShaderResourceProvider,
+                    "taczexpands_rendertype_armor_cutout_no_cull",
                     DefaultVertexFormat.NEW_ENTITY
                 )
             }
@@ -146,8 +138,8 @@ class TACZExpandsClient {
         fun getThermalImagingShaderEntity(): ShaderInstance {
             if (_thermalImagingShaderEntity == null) {
                 _thermalImagingShaderEntity = ShaderInstance(
-                    Minecraft.getInstance().resourceManager,
-                    ResourceLocation(TACZExpandsCommon.MODID, "rendertype_entity_cutout_no_cull"),
+                    ShaderResourceProvider,
+                    "taczexpands_rendertype_entity_cutout_no_cull",
                     DefaultVertexFormat.NEW_ENTITY
                 )
             }
@@ -157,8 +149,8 @@ class TACZExpandsClient {
         fun getThermalImagingShaderEntityTranslucent(): ShaderInstance {
             if (_thermalImagingShaderEntityTranslucent == null) {
                 _thermalImagingShaderEntityTranslucent = ShaderInstance(
-                    Minecraft.getInstance().resourceManager,
-                    ResourceLocation(TACZExpandsCommon.MODID, "rendertype_entity_translucent"),
+                    ShaderResourceProvider,
+                    "taczexpands_rendertype_entity_translucent",
                     DefaultVertexFormat.NEW_ENTITY
                 )
             }
@@ -168,8 +160,8 @@ class TACZExpandsClient {
         fun getCursorShader(): ShaderInstance {
             if (_CursorShader == null) {
                 _CursorShader = ShaderInstance(
-                    Minecraft.getInstance().resourceManager,
-                    ResourceLocation(TACZExpandsCommon.MODID, "rendertype_cursor"),
+                    ShaderResourceProvider,
+                    "taczexpands_rendertype_cursor",
                     DefaultVertexFormat.NEW_ENTITY
                 )
             }
@@ -180,7 +172,7 @@ class TACZExpandsClient {
             if (!ClientConfig.enableRenderFunc.get()) return false
 
             val player = Minecraft.getInstance().player ?: return false
-            val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+            val gunItem = ModItems.MODERN_KINETIC_GUN
             val mainHand = player.mainHandItem
             if (mainHand.item !== gunItem) return false
             val scope = IAccessorAttachmentData.getExtraHolder(
@@ -196,7 +188,7 @@ class TACZExpandsClient {
             if (!ClientConfig.enableRenderFunc.get()) return false
             if (patchMainTargetDraw || bypassPhase) {
                 val player = Minecraft.getInstance().player ?: return false
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 val mainHand = player.mainHandItem
                 if (mainHand.item !== gunItem) return false
                 return GunExtras.getOverrideMonochrome(mainHand) ?: return IAccessorAttachmentData.getExtraHolder(
@@ -214,13 +206,13 @@ class TACZExpandsClient {
             if (!ClientConfig.enableRenderFunc.get()) return false
             if (patchMainTargetDraw || bypassPhase) {
                 val player = Minecraft.getInstance().player ?: return false
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 val mainHand = player.mainHandItem
                 if (mainHand.item !== gunItem) return false
                 return GunExtras.getOverrideThermalImaging(mainHand) ?: return IAccessorAttachmentData.getExtraHolder(
                     mainHand,
                     AttachmentType.SCOPE
-                )?.thermalImaging ?: return false
+                )?.thermalImaging ?: false
             }
             return false
         }
@@ -231,7 +223,7 @@ class TACZExpandsClient {
             if (!ClientConfig.enableRenderFunc.get()) return false
             if (patchMainTargetDraw || bypassPhase) {
                 val player = Minecraft.getInstance().player ?: return false
-                val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                val gunItem = ModItems.MODERN_KINETIC_GUN
                 val mainHand = player.mainHandItem
                 if (mainHand.item !== gunItem) return false
                 return GunExtras.getOverrideNightVision(mainHand) ?: return IAccessorAttachmentData.getExtraHolder(
@@ -292,7 +284,7 @@ class TACZExpandsClient {
         RotationController.initialize()
         if (RendererPresence.OCULUS_PRESENT) {
             val capabilities = RendererCapabilities.current()
-            SurfaceEngine.installBackend(if (capabilities.irisViews()) IrisSurfacePipeline.INSTANCE
+            SurfaceEngine.installBackend(if (capabilities.irisViews()) IrisSurfacePipeline
                 else SurfaceBackend.unavailable(capabilities.cameraFailure()))
             if (capabilities.paintPbr()) IrisPaintPbr.register()
             if (capabilities.surfacePbr()) IrisSurfacePbr.register()
@@ -346,14 +338,14 @@ class TACZExpandsClient {
                 event.yaw = InputManager.yaw
                 event.pitch = InputManager.pitch
             } else {
-                val partialTicks = Minecraft.getInstance().partialTick
+                val partialTicks = Minecraft.getInstance().getDeltaFrameTime()
                 val missileYaw = -(Mth.lerp(partialTicks, entity.yRotO, entity.yRot))
                 val missilePitch = -(Mth.lerp(partialTicks, entity.xRotO, entity.xRot))
 
                 event.yaw = missileYaw
                 event.pitch = missilePitch
             }
-            (event.camera as IAccessorCamera).setRotation(event.yaw, event.pitch)
+            (event.camera as IAccessorCamera).invokeSetRotation(event.yaw, event.pitch)
         }
     }
 
@@ -396,7 +388,7 @@ class TACZExpandsClient {
     }
 
     @SubscribeEvent
-    fun onRenderEntity(event: RenderLivingEvent.Post<*, *>) {
+    fun onRenderEntity(event: RenderLivingEvent.Post) {
         HookManager.render(event.entity, event.partialTick, event.poseStack, event.multiBufferSource)
     }
 
@@ -460,12 +452,13 @@ class TACZExpandsClient {
 
     @SubscribeEvent
     fun onJoinServer(event: ClientPlayerNetworkEvent.LoggingIn) {
+        val player = event.getPlayer() ?: return
         if (!ClientConfig.enableRenderFunc.get())
-            event.player.sendModMessage(Component.translatable("message.taczexpands.advanced_rendering_notify"))
+            player.sendModMessage(Component.translatable("message.taczexpands.advanced_rendering_notify"))
 
         if (ClientConfig.enableModsCompatibilityCheck.get()) {
             if (CompatHelper.hasTACZTweaksV3()) {
-                event.player.sendModMessage(Component.translatable("message.taczexpands.incompatible.downgrade", "tacztweaks", "< 3.0"))
+                player.sendModMessage(Component.translatable("message.taczexpands.incompatible.downgrade", "tacztweaks", "< 3.0"))
             }
         }
     }
@@ -487,7 +480,7 @@ class TACZExpandsClient {
 
     fun onClientSetup(event: FMLClientSetupEvent) {
         event.enqueueWork {
-            EntityRenderers.register(TACZExpandsCommon.ENTITYTYPE_CUSTOM_DISPLAY.get(), ::CustomDisplayEntityRenderer)
+            EntityRendererRegistry.register(TACZExpandsCommon.ENTITYTYPE_CUSTOM_DISPLAY.get(), ::CustomDisplayEntityRenderer)
         }
     }
 
@@ -534,29 +527,29 @@ class TACZExpandsClient {
                         }
                         try {
                             _blitScreenScopeShader = ShaderInstance(
-                                Minecraft.getInstance().resourceManager,
-                                ResourceLocation(TACZExpandsCommon.MODID, "blit_screen_scope"),
+                                ShaderResourceProvider,
+                                "taczexpands_blit_screen_scope",
                                 DefaultVertexFormat.BLIT_SCREEN
                             )
                             _thermalImagingShaderArmor = ShaderInstance(
-                                Minecraft.getInstance().resourceManager,
-                                ResourceLocation(TACZExpandsCommon.MODID, "rendertype_armor_cutout_no_cull"),
+                                ShaderResourceProvider,
+                                "taczexpands_rendertype_armor_cutout_no_cull",
                                 DefaultVertexFormat.NEW_ENTITY
                             )
                             _thermalImagingShaderEntity = ShaderInstance(
-                                Minecraft.getInstance().resourceManager,
-                                ResourceLocation(TACZExpandsCommon.MODID, "rendertype_entity_cutout_no_cull"),
+                                ShaderResourceProvider,
+                                "taczexpands_rendertype_entity_cutout_no_cull",
                                 DefaultVertexFormat.NEW_ENTITY
                             )
 
                             _thermalImagingShaderEntityTranslucent = ShaderInstance(
-                                Minecraft.getInstance().resourceManager,
-                                ResourceLocation(TACZExpandsCommon.MODID, "rendertype_entity_translucent"),
+                                ShaderResourceProvider,
+                                "taczexpands_rendertype_entity_translucent",
                                 DefaultVertexFormat.NEW_ENTITY
                             )
                             _CursorShader = ShaderInstance(
-                                Minecraft.getInstance().resourceManager,
-                                ResourceLocation(TACZExpandsCommon.MODID, "rendertype_cursor"),
+                                ShaderResourceProvider,
+                                "taczexpands_rendertype_cursor",
                                 DefaultVertexFormat.NEW_ENTITY
                             )
 

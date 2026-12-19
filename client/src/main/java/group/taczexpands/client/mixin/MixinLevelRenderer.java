@@ -202,10 +202,10 @@ public abstract class MixinLevelRenderer implements IAccessorLevelRenderer {
             }
         }
 
-        if (RendererPresence.EMBEDDIUM_PRESENT) {
-            FlashlightEmbeddium.forEachVisible(entity ->
-                    taczexpands$renderDepthBlockEntity(entity, pPoseStack, pPartialTick, vec3, frustum, multibuffersource$buffersource));
-        } else {
+        boolean acceleratedEntities = RendererPresence.EMBEDDIUM_PRESENT
+                && FlashlightEmbeddium.forEachVisible(entity ->
+                        taczexpands$renderDepthBlockEntity(entity, pPoseStack, pPartialTick, vec3, frustum, multibuffersource$buffersource));
+        if (!acceleratedEntities) {
             for (var info : this.renderChunksInFrustum) {
                 for (var blockEntity : info.chunk.getCompiledChunk().getRenderableBlockEntities()) {
                     taczexpands$renderDepthBlockEntity(blockEntity, pPoseStack, pPartialTick, vec3, frustum, multibuffersource$buffersource);
@@ -238,9 +238,9 @@ public abstract class MixinLevelRenderer implements IAccessorLevelRenderer {
 
     @Unique
     private void taczexpands$renderDepthLayer(RenderType layer, PoseStack pose, Vec3 camera, Matrix4f projection) {
-        if (RendererPresence.EMBEDDIUM_PRESENT) {
-            FlashlightEmbeddium.drawLayer(layer, pose, camera);
-        } else {
+        boolean acceleratedLayer = RendererPresence.EMBEDDIUM_PRESENT
+                && FlashlightEmbeddium.drawLayer(layer, pose, camera);
+        if (!acceleratedLayer) {
             this.renderChunkLayer(layer, pose, camera.x, camera.y, camera.z, projection);
         }
     }
@@ -248,7 +248,8 @@ public abstract class MixinLevelRenderer implements IAccessorLevelRenderer {
     @Unique
     private void taczexpands$renderDepthBlockEntity(BlockEntity entity, PoseStack pose, float partialTick,
             Vec3 camera, Frustum frustum, MultiBufferSource.BufferSource buffers) {
-        if (!frustum.isVisible(entity.getRenderBoundingBox())) return;
+        var renderer = this.blockEntityRenderDispatcher.getRenderer(entity);
+        if (renderer == null || !renderer.shouldRender(entity, camera)) return;
         pose.pushPose();
         try {
             var position = entity.getBlockPos();

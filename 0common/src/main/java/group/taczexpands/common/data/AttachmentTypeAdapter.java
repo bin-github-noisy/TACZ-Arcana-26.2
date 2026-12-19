@@ -13,14 +13,17 @@ import java.security.AccessController;
 import java.security.PrivilegedAction;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class AttachmentTypeAdapter<T extends Enum<T>> extends TypeAdapter<T> {
+    private final Class<T> classOfT;
     private final Map<String, T> nameToConstant = new HashMap<>();
     private final Map<String, T> stringToConstant = new HashMap<>();
     private final Map<T, String> constantToName = new HashMap<>();
 
     public AttachmentTypeAdapter(final Class<T> classOfT) {
+        this.classOfT = classOfT;
         try {
             Field[] constantFields = AccessController.doPrivileged(new PrivilegedAction<Field[]>() {
                 @Override public Field[] run() {
@@ -65,7 +68,19 @@ public class AttachmentTypeAdapter<T extends Enum<T>> extends TypeAdapter<T> {
         }
         String key = in.nextString();
         T constant = nameToConstant.get(key);
-        return (constant == null) ? stringToConstant.get(key) : constant;
+        if (constant == null) {
+            constant = stringToConstant.get(key);
+        }
+        if (constant == null) {
+            constant = stringToConstant.get(key.toUpperCase(Locale.ROOT));
+        }
+        if (constant == null) {
+            try {
+                constant = Enum.valueOf(classOfT, key.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return constant;
     }
 
     @Override public void write(JsonWriter out, T value) throws IOException {

@@ -2,7 +2,6 @@ package group.taczexpands.client.gui.paint;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.math.Axis;
-import com.tacz.guns.client.renderer.item.ItemPreviewRenderContext;
 import group.taczexpands.client.paint.PaintConfig;
 import group.taczexpands.client.paint.PaintParameters;
 import group.taczexpands.common.paint.PaintState;
@@ -414,12 +413,9 @@ public final class PaintEditorPanel extends AbstractWidget {
             graphics.drawString(font, hint, x1 - 4 - font.width(hint), y1 - 11, skin.muted(), false);
         }
         var pose = graphics.pose();
-        float oldAlpha = ItemPreviewRenderContext.alpha();
         graphics.enableScissor(x0, y0, x1, y1);
         pose.pushPose();
         try {
-            // isPreview() is alpha < 1 in the pinned 1010 artifact; it bypasses cached VBO.
-            ItemPreviewRenderContext.setAlpha(0.999f);
             pose.translate((x0 + x1) * 0.5 - width * 0.05, y0 + previewHeight * 0.48, 150);
             // Leave room for long muzzle attachments and vertical space below the origin for magazines.
             float scale = Math.min((width - 16) * 0.31f, (previewHeight - 12) * 1.2f) * zoom;
@@ -441,7 +437,6 @@ public final class PaintEditorPanel extends AbstractWidget {
             buffers.endBatch();
         } finally {
             Lighting.setupFor3DItems();
-            ItemPreviewRenderContext.setAlpha(oldAlpha);
             pose.popPose();
             graphics.disableScissor();
         }

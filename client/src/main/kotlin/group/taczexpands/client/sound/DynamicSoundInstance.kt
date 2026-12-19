@@ -27,7 +27,7 @@ class DynamicSoundInstance(
     pos: Vec3,
     private val entity: Entity?
 ) : AbstractTickableSoundInstance(
-    ModSounds.GUN.get(),
+    ModSounds.GUN,
     source,
     RandomSource.create()
 ) {

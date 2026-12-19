@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ExternalGunEffects.class, remap = false)
 public abstract class MixinGunLaser {
     @WrapOperation(method = "renderThirdPerson", at = @At(value = "INVOKE", target =
-            "Lcom/tacz/guns/client/renderer/external/ExternalGunEffects;renderLasers(Lcom/tacz/guns/client/model/ExternalGunModel;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+            "Lcom/tacz/guns/client/renderer/external/ExternalGunEffects;renderLasers(Lcom/tacz/guns/client/model/ExternalGunModel;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V", remap = true))
     private static void taczexpands$gunLaser(ExternalGunModel model, ItemStack gun, PoseStack pose,
             MultiBufferSource buffers, Operation<Void> original) {
         if (ExternalGunRenderBridge.advancedBeam()) {

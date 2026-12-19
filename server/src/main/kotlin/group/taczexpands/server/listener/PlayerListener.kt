@@ -8,6 +8,7 @@ import com.tacz.guns.api.event.server.AmmoHitBlockEvent
 import com.tacz.guns.api.item.gun.FireMode
 import com.tacz.guns.entity.EntityKineticBullet
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import group.taczexpands.common.accessor.IAccessorBulletData
 import group.taczexpands.common.accessor.IAccessorGunData
 import group.taczexpands.common.nbt.GunExtras
@@ -62,7 +63,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent
 import net.minecraftforge.event.entity.player.PlayerEvent
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
+import group.taczexpands.common.eventbus.SubscribeEvent
 import net.minecraftforge.server.ServerLifecycleHooks
 import kotlin.jvm.optionals.getOrNull
 
@@ -100,10 +101,12 @@ object PlayerListener {
 
         var forceShoot = false
 
+        var suppressReloadUntil: Long = 0
+
         fun onLockingUpdate() {
             if (lockingTarget == null) return
 
-            val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+            val gunItem = ModItems.MODERN_KINETIC_GUN
             val mainHand = player.mainHandItem
             if (mainHand.item != gunItem) {
                 return
@@ -434,7 +437,10 @@ object PlayerListener {
             playerState.lastPos = Vec3(pos.x, pos.y, pos.z)
 
             val gunOperator = IGunOperator.fromLivingEntity(player)
-            val aiming = gunOperator.synIsAiming
+            val remoteCameraActive = MissileManager.tvGuidancePlayers[player]?.let {
+                it.isDrone && it.bullet?.isRemoved == false
+            } == true
+            val aiming = gunOperator.synIsAiming || (remoteCameraActive && playerState.shootKeyDown)
             val lastAiming = playerState.lastAiming
             if (aiming && !lastAiming) {
                 SkillManager.trigger(TriggerType.ON_AIM, Context(player))
@@ -446,7 +452,7 @@ object PlayerListener {
 
             val lastLocking = playerState.lockingTarget
 
-            val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+            val gunItem = ModItems.MODERN_KINETIC_GUN
 
             if (aiming) {
                 MissileManager.updatePlayerTarget(player, playerState)
@@ -893,7 +899,7 @@ object PlayerListener {
         handleEvent("GunFireEvent") {
             val player = event.shooter as? ServerPlayer ?: return
             val mainHand = event.gunItemStack
-            val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+            val gunItem = ModItems.MODERN_KINETIC_GUN
             if (mainHand.item != gunItem) return
             val gunID = gunItem.getGunId(mainHand)
             val gunIndex = TimelessAPI.getCommonGunIndex(gunID).getOrNull() ?: return

@@ -15,7 +15,8 @@ object CompatHelper {
         if (!modList.isLoaded("tacztweaks")) return false
 
         val container = modList.getModContainerById("tacztweaks").getOrNull() ?: return false
-        if (container.modInfo.version.majorVersion < 3) return false
+        val major = container.modInfo.version.substringBefore('.').substringBefore('-').toIntOrNull() ?: return false
+        if (major < 3) return false
 
         return true
     }

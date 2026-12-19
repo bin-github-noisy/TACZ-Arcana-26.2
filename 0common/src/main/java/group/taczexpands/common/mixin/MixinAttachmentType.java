@@ -18,6 +18,9 @@ public class MixinAttachmentType {
     @Mutable
     private static AttachmentType[] $VALUES;
 
+    @SerializedName("module")
+    private static final AttachmentType MODULE = addVariant("MODULE");
+
 
     @Invoker("<init>")
     public static AttachmentType initInvoker(String internalName, int internalID) {

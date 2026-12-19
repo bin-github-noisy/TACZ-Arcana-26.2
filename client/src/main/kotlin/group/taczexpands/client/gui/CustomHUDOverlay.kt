@@ -20,17 +20,24 @@ object CustomHUDOverlay : IGuiOverlay {
     val hudMap: Map<String, S2CAddHUD> = Collections.unmodifiableMap(components)
     private val byFeed = mutableMapOf<String, MutableMap<String, S2CAddHUD>>()
     fun put(hud: S2CAddHUD) {
-        remove(hud.identifier)
-        components[hud.identifier] = hud
-        index(hud)
+        synchronized(components) {
+            removeInternal(hud.identifier)
+            components[hud.identifier] = hud
+            index(hud)
+        }
     }
     private fun index(hud: S2CAddHUD) {
         val owner = HudRouting.owner(hud.identifier, SurfaceEngine.feedIds()) ?: return
         byFeed.getOrPut(owner) { linkedMapOf() }[hud.identifier] = hud
     }
     fun remove(identifier: String?) {
+        synchronized(components) {
+            removeInternal(identifier)
+        }
+    }
+    private fun removeInternal(identifier: String?) {
         if (identifier == null) {
-            reset()
+            resetInternal()
             return
         }
         components.remove(identifier)
@@ -39,15 +46,20 @@ object CustomHUDOverlay : IGuiOverlay {
         if (byFeed[owner]?.isEmpty() == true) byFeed.remove(owner)
     }
     fun reindexFeeds() {
-        byFeed.clear()
-        components.values.forEach(::index)
+        synchronized(components) {
+            byFeed.clear()
+            components.values.forEach(::index)
+        }
     }
-    fun forFeed(identifier: String): Collection<S2CAddHUD> = byFeed[identifier]?.values ?: emptyList()
+    fun forFeed(identifier: String): Collection<S2CAddHUD> = synchronized(components) {
+        byFeed[identifier]?.values?.toList() ?: emptyList()
+    }
 
     override fun render(gui: ForgeGui, guiGraphics: GuiGraphics, partialTick: Float, screenWidth: Int, screenHeight: Int) {
-        var elements: Collection<S2CAddHUD> = hudMap.values
-        if (elements.stream().anyMatch { it.identifier.startsWith("surface:") }) {
-            elements = elements.stream().filter { !it.identifier.startsWith("surface:") }.toList()
+        val snapshot = synchronized(components) { ArrayList(components.values) }
+        var elements: Collection<S2CAddHUD> = snapshot
+        if (snapshot.stream().anyMatch { it.identifier.startsWith("surface:") }) {
+            elements = snapshot.stream().filter { !it.identifier.startsWith("surface:") }.toList()
         }
         renderElements(elements, guiGraphics, screenWidth, screenHeight)
     }
@@ -121,6 +133,12 @@ object CustomHUDOverlay : IGuiOverlay {
     }
 
     fun reset() {
+        synchronized(components) {
+            resetInternal()
+        }
+    }
+
+    private fun resetInternal() {
         components.clear()
         byFeed.clear()
     }

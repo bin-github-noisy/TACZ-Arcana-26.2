@@ -8,7 +8,6 @@ import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
-import com.tacz.guns.util.SlotAdapterHelper;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -192,21 +191,8 @@ public final class SurfaceBoneAnchor {
             if (index == null) continue;
             String mount = type.name().toLowerCase(Locale.ROOT) + "_pos";
             if (model.getNode(mount) == null) continue;
-            var adapterId = SlotAdapterHelper.getEffectiveSlotAdapter(stack, type, id);
-            var adapter = adapterId == null ? null : TimelessAPI.getClientSlotAdapterIndex(adapterId).orElse(null);
-            var variant = TimelessAPI.getClientAttachmentVariantIndex(item).orElse(null);
             Vector3f offset = new Vector3f(0, -1.5f, 0);
-            if (adapter != null) {
-                if (adapter.getModelTexture() != null) add(layers, adapter.getAdapterModel(), mount, offset);
-                offset(offset, adapter.getMountOffset());
-            }
-            if (variant != null && variant.isOverlayMode()) {
-                if (variant.getModelTexture() != null) add(layers, variant.getAttachmentModel(), mount, offset);
-                offset(offset, variant.getMountOffset());
-            }
-            if (variant != null && variant.isReplaceMode() && variant.getAttachmentModel() != null && variant.getModelTexture() != null)
-                add(layers, variant.getAttachmentModel(), mount, offset);
-            else if (index.getModelTexture() != null) add(layers, index.getAttachmentModel(), mount, offset);
+            if (index.getModelTexture() != null) add(layers, index.getAttachmentModel(), mount, offset);
         }
         return new Equipment(mc.player, mc.level, mc.player.getInventory().selected, model, List.copyOf(layers));
     }

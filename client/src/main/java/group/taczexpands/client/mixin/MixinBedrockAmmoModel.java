@@ -60,8 +60,8 @@ public abstract class MixinBedrockAmmoModel extends BedrockModel implements IAcc
             var bullet = (IAccessorBullet) entity;
             if (bullet.taczexpands$isHook()) {
                 var tempPoseStack = new PoseStack();
-                tempPoseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(Minecraft.getInstance().getPartialTick(), entity.yRotO, entity.getYRot()) - 180.0F));
-                tempPoseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(Minecraft.getInstance().getPartialTick(), entity.xRotO, entity.getXRot())));
+                tempPoseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(Minecraft.getInstance().getFrameTime(), entity.yRotO, entity.getYRot()) - 180.0F));
+                tempPoseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(Minecraft.getInstance().getFrameTime(), entity.xRotO, entity.getXRot())));
                 tempPoseStack.translate(0, 1.5, 0);
                 tempPoseStack.scale(-1, -1, 1);
                 if (taczexpands$hookPath != null) {

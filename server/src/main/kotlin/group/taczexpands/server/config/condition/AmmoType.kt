@@ -2,6 +2,7 @@ package group.taczexpands.server.config.condition
 
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import group.taczexpands.common.accessor.IAccessorGunData
 import group.taczexpands.server.config.condition.base.Condition
 import group.taczexpands.server.context.Context
@@ -17,7 +18,7 @@ data class AmmoType(val types: List<String>, val useRegex: Boolean = false) : Co
     }
 
     override fun check(context: Context): Boolean {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         val mainHand = context.self.mainHandItem
         if (mainHand.item != gunItem) return false
         val gunId = gunItem.getGunId(mainHand)

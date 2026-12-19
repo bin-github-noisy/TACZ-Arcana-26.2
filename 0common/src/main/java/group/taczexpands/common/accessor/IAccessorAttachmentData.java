@@ -32,7 +32,7 @@ public interface IAccessorAttachmentData {
     @Nullable
     static AttachmentExtraHolder getExtraHolder(ItemStack itemStack, AttachmentType type) {
         if (itemStack == null) return null;
-        var gunItem = ModItems.MODERN_KINETIC_GUN.get();
+        var gunItem = ModItems.MODERN_KINETIC_GUN;
         if (itemStack.getItem() == gunItem) {
             var attachmentId = gunItem.getAttachmentId(itemStack, type);
             if (attachmentId == DefaultAssets.EMPTY_ATTACHMENT_ID) {

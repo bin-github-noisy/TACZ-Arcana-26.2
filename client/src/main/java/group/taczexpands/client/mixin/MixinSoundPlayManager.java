@@ -2,11 +2,10 @@ package group.taczexpands.client.mixin;
 
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.client.resource.GunDisplayInstance;
-import com.tacz.guns.client.resource.pojo.display.SoundData;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import group.taczexpands.common.nbt.GunExtras;
-import net.minecraft.resources.ResourceLocation;
+import com.tacz.guns.client.resource.pojo.display.SoundData;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

@@ -33,6 +33,7 @@ object InputManager {
     var lastPitchCopy: Float = 0f
     var lastChargeProgress: Float = 0f
     private var cameraStateSynchronized = false
+    private var ticksSinceSync = 0
 
     fun storeLocal() {
         val player = Minecraft.getInstance().player ?: return
@@ -64,7 +65,7 @@ object InputManager {
             player.input = data.input
 
             val camera = Minecraft.getInstance().gameRenderer.mainCamera
-            (camera as IAccessorCamera).setRotation(data.camYRot, data.camXRot)
+            (camera as IAccessorCamera).invokeSetRotation(data.camYRot, data.camXRot)
         }
     }
 
@@ -95,7 +96,7 @@ object InputManager {
             val clampModifier = missile.entityData.get(EntityKineticBulletShared.TV_ROTATION_CLAMP_MODIFIER_DATA_ACCESSOR)
             val accelerationLimit = missile.entityData.get(EntityKineticBulletShared.ACCELERATION_LIMIT_DATA_ACCESSOR)
             if (accelerationLimit > 0.0f) {
-                val partialTicks = Minecraft.getInstance().partialTick
+                val partialTicks = Minecraft.getInstance().getDeltaFrameTime()
                 val currentSpeed = missile.entityData.get(EntityKineticBulletShared.TV_SPEED_DATA_ACCESSOR)
 
                 val missileYaw = -(Mth.lerp(partialTicks, missile.yRotO, missile.yRot))
@@ -155,34 +156,29 @@ object InputManager {
 
         val input = Vec3(x, y, z)
 
-        if (!cameraStateSynchronized || yaw != lastYaw || pitch != lastPitch || input != lastInput) {
+        ticksSinceSync++
+        val forceResync = ticksSinceSync >= 5
+        if (!cameraStateSynchronized || forceResync || yaw != lastYaw || pitch != lastPitch || input != lastInput) {
             if (NetworkManager.sendToServer(C2SActionKey(C2SActionKey.Action.CAMERA, yaw, pitch, input))) {
                 lastYaw = yaw
                 lastPitch = pitch
                 lastInput = input
                 cameraStateSynchronized = true
+                ticksSinceSync = 0
             }
         }
     }
 
     fun onClientTick() {
         val mc = Minecraft.getInstance()
-        val player = mc.player ?: return
-        val gunOperator = IClientPlayerGunOperator.fromLocalPlayer(player)
-        if (abs(gunOperator.chargeProgress - lastChargeProgress) > 0.05f
-            || (lastChargeProgress <= 0.0f && gunOperator.chargeProgress > 0.0f)
-            || (lastChargeProgress > 0.0f && gunOperator.chargeProgress <= 0.0f)
-        ) {
-            if (NetworkManager.sendToServer(C2SActionKey(C2SActionKey.Action.UPDATE_CHARGE, gunOperator.chargeProgress))) {
-                lastChargeProgress = gunOperator.chargeProgress
-            }
-        }
+        mc.player ?: return
+        lastChargeProgress = 0.0f
     }
 
     fun clear() {
         inputData = null
         lastChargeProgress = 0.0f
         cameraStateSynchronized = false
+        ticksSinceSync = 0
     }
 }
-

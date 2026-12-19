@@ -18,6 +18,7 @@ import group.taczexpands.client.gui.ScopeManager;
 import group.taczexpands.client.render.flashlight.FlashlightLodRenderer;
 import group.taczexpands.client.render.paint.PaintResolver;
 import group.taczexpands.client.render.surface.SurfaceBoneAnchor;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -62,7 +63,7 @@ public class MixinGunItemRendererWrapper {
         ResourceLocation original = cir.getReturnValue();
         cir.setReturnValue(PaintResolver.resolve(stack, display, original, false));
     }
-    @WrapOperation(method = "lambda$renderFirstPerson$5", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockGunModel;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IILnet/minecraft/client/renderer/MultiBufferSource;)V"))
+    @WrapOperation(method = "lambda$renderFirstPerson$5", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockGunModel;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IILnet/minecraft/client/renderer/MultiBufferSource;)V", remap = true))
     public void wrapRenderFirstPersonModel(BedrockGunModel model, PoseStack pose, ItemStack stack, ItemDisplayContext context,
                                            RenderType type, int light, int overlay, MultiBufferSource buffers, Operation<Void> original) {
         RenderType selected = taczexpands$renderType(model, stack, type, true);
@@ -70,16 +71,16 @@ public class MixinGunItemRendererWrapper {
         try { original.call(model, pose, stack, context, selected, light, overlay, buffers); }
         finally { SurfaceBoneAnchor.endDraw(previousDraw); }
     }
-    @WrapOperation(method = "lambda$renderByItem$6", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockGunModel;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFFFFLnet/minecraft/client/renderer/MultiBufferSource;)V"))
+    @WrapOperation(method = "lambda$renderByItem$6", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockGunModel;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFFFFLnet/minecraft/client/renderer/MultiBufferSource;)V", remap = true))
     private static void taczexpands$wrapItemModel(BedrockGunModel model, PoseStack pose, ItemStack stack, ItemDisplayContext context,
-                                                RenderType type, int light, int overlay, float red, float green, float blue, float alpha,
+                                                RenderType type, int light, int overlay, float f1, float f2, float f3, float f4,
                                                 MultiBufferSource buffers, Operation<Void> original) {
         Object flashlight = FlashlightLodRenderer.begin(model, stack, context);
         RenderType selected = taczexpands$renderType(model, stack, type, RenderDistance.inRenderHighPolyModelDistance(pose));
         boolean previousDraw = SurfaceBoneAnchor.beginDraw(stack, context, false);
         try {
-            original.call(model, pose, stack, context, selected, light, overlay, red, green, blue, alpha, buffers);
-            FlashlightLodRenderer.finish(flashlight, pose, buffers, alpha);
+            original.call(model, pose, stack, context, selected, light, overlay, f1, f2, f3, f4, buffers);
+            FlashlightLodRenderer.finish(flashlight, pose, buffers, 1.0f);
         } catch (Throwable error) {
             FlashlightLodRenderer.abort(flashlight);
             throw error;

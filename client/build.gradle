@@ -2,85 +2,109 @@ base {
     archivesName = mod_id + "-client"
 }
 
-mixin {
-    add sourceSets.main, "${mod_id}.client.refmap.json"
+loom {
+    mixin {
+        defaultRefmapName = "${mod_id}.client.refmap.json"
+    }
 
-    config "${mod_id}.common.mixins.json"
-    config "${mod_id}.client.mixins.json"
+    accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
 }
 
-def taczModelLibrary = tasks.register("extractTaczModelLibrary", Sync) {
-    from({ zipTree(rootProject.taczJar.get()) }) {
-        include "META-INF/jarjar/${rootProject.taczModelLibrary}"
-        eachFile { path = name }
-        includeEmptyDirs = false
+sourceSets {
+    main {
+        java {
+            srcDir project(":server").file("src/main/java")
+            exclude "group/taczexpands/client/mixin/MixinIris.java"
+            exclude "group/taczexpands/client/mixin/MixinIrisApiV0Impl.java"
+            exclude "group/taczexpands/client/mixin/MixinHandRenderer.java"
+            exclude "group/taczexpands/client/mixin/compat/iris/**"
+            exclude "group/taczexpands/client/compat/iris/ScopeShaderPipelines.java"
+            exclude "group/taczexpands/client/compat/iris/IrisViewPipelines.java"
+            exclude "group/taczexpands/client/compat/sbm/**"
+            exclude "group/taczexpands/client/mixin/MixinMuzzleParticleManager.java"
+            exclude "group/taczexpands/client/mixin/MixinScopeLensRenderer.java"
+            exclude "group/taczexpands/client/mixin/MixinScopeThermalRenderer.java"
+            exclude "group/taczexpands/client/mixin/MixinSurfaceAttachmentVariant.java"
+            exclude "group/taczexpands/client/mixin/MixinSurfaceGunDisplay.java"
+            exclude "group/taczexpands/client/mixin/MixinSurfaceGunItem.java"
+            exclude "group/taczexpands/client/mixin/render/**"
+            exclude "group/taczexpands/client/mixin/accessor/IAccessorDisplayGunMeshGroup.java"
+            exclude "group/taczexpands/client/mixin/accessor/IAccessorDisplayGunRenderType.java"
+            exclude "group/taczexpands/client/render/paint/PaintAttachmentMaterials.java"
+        }
+        kotlin {
+            srcDir project(":server").file("src/main/kotlin")
+        }
     }
-    into layout.buildDirectory.dir("tacz-model-library")
-}
-
-def taczAnimationLibrary = tasks.register("extractTaczAnimationLibrary", Sync) {
-    dependsOn taczModelLibrary
-    from({ zipTree(layout.buildDirectory.file("tacz-model-library/${rootProject.taczModelLibrary}").get().asFile) }) {
-        include "META-INF/jarjar/mae-1.1.4.jar"
-        eachFile { path = name }
-        includeEmptyDirs = false
-    }
-    into layout.buildDirectory.dir("tacz-animation-library")
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation project(path: ":0common", configuration: "namedElements")
 
-    compileOnly "thedarkcolour:kotlinforforge:4.12.0"
-    implementation project(":0common")
-    compileOnly fg.deobf(rootProject.ext.tacz_dependency)
+    modImplementation rootProject.ext.tacz_dependency
+    modImplementation files("libs/tacz-nested/simplebedrockmodel-fabric-2.6.3+mc1.20.1.jar")
+
     compileOnly "org.apache.bcel:bcel:6.6.1"
     compileOnly "org.apache.commons:commons-math3:3.6.1"
     compileOnly "com.github.FiguraMC.luaj:luaj-core:3.0.8-figura"
     compileOnly "com.github.FiguraMC.luaj:luaj-jse:3.0.8-figura"
-    compileOnly fg.deobf("io.github.llamalad7:mixinextras-forge:0.3.6")
-    compileOnly fg.deobf("maven.modrinth:chloride:FORGE-mc1.20.1-v1.5.4")
-    compileOnly fg.deobf("maven.modrinth:yD9qW65f:1.20.1-v1.2.13")
-    compileOnly fg.deobf("maven.modrinth:oculus:1.20.1-1.8.0")
 
-    compileOnly fg.deobf("maven.modrinth:embeddium:0.3.31+mc1.20.1")
-    compileOnly files(layout.buildDirectory.file("tacz-model-library/${rootProject.taczModelLibrary}"))
-            .builtBy(taczModelLibrary)
-    compileOnly files(layout.buildDirectory.file("tacz-animation-library/mae-1.1.4.jar"))
-            .builtBy(taczAnimationLibrary)
+    runtimeOnly "org.apache.commons:commons-math3:3.6.1"
+    runtimeOnly "com.github.FiguraMC.luaj:luaj-core:3.0.8-figura"
+    runtimeOnly "com.github.FiguraMC.luaj:luaj-jse:3.0.8-figura"
+
+    modRuntimeOnly files(
+            "libs/tacz-nested/cardinal-components-base-5.2.3.jar",
+            "libs/tacz-nested/cardinal-components-entity-5.2.3.jar",
+            "libs/tacz-nested/modernkeybinding-1.20.X-1.2.0.jar",
+            "libs/tacz-nested/mae-1.1.4.jar"
+    )
 
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4"))
 
-    annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
-
+    include implementation("com.charleskorn.kaml:kaml:[0.104.0,0.105.0)") {
+        exclude module: "kotlin-stdlib"
+        exclude module: "kotlinx-serialization-json"
+        exclude module: "kotlinx-serialization-core-jvm"
+        exclude module: "okio-jvm"
+    }
+    include implementation("com.ezylang:EvalEx:[3.6.0,3.7.0)") {
+        exclude module: "kotlin-stdlib"
+        exclude module: "kotlinx-serialization-json"
+        exclude module: "kotlinx-serialization-core-jvm"
+        exclude module: "okio-jvm"
+    }
+    include implementation("it.krzeminski:snakeyaml-engine-kmp:[4.0.1,4.0.2)") {
+        exclude module: "kotlin-stdlib"
+        exclude module: "kotlinx-serialization-json"
+        exclude module: "kotlinx-serialization-core-jvm"
+        exclude module: "okio-jvm"
+    }
+    include implementation("com.squareup.okio:okio-jvm:[3.16.4,3.16.5)") {
+        exclude module: "kotlin-stdlib"
+    }
+    include implementation("net.thauvin.erik.urlencoder:urlencoder-lib:[1.6.0,1.6.1)") {
+        exclude module: "kotlin-stdlib"
+        exclude module: "kotlinx-serialization-json"
+        exclude module: "kotlinx-serialization-core-jvm"
+        exclude module: "okio-jvm"
+    }
 }
 
-minecraft {
-    accessTransformer = file("src/main/resources/at.cfg")
-}
+tasks.named("processResources") {
+    from(project.rootProject.file("0common/src/main/resources/assets")) {
+        into("assets")
+    }
 
-tasks.named("processResources", ProcessResources).configure {
-    var replaceProperties = [minecraft_version   : minecraft_version, minecraft_version_range: minecraft_version_range,
-                             forge_version       : forge_version, forge_version_range: forge_version_range,
-                             loader_version_range: loader_version_range,
-                             mod_id              : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: version,
-                             mod_authors         : mod_authors, mod_description: mod_description,]
-
-    inputs.properties replaceProperties
-
-    filesMatching(["META-INF/mods.toml", "pack.mcmeta"]) {
-        expand replaceProperties + [project: project]
+    from(project(":server").file("src/main/resources")) {
+        exclude "fabric.mod.json"
     }
 }
 
 tasks.named("jar", Jar) {
     dependsOn project(":0common").tasks.named("jar")
-    from zipTree(project(":0common").tasks.named("jar").get().archiveFile.get().asFile)
-}
-
-tasks.named("jarJar", Jar) {
-    dependsOn project(":0common").tasks.named("jar")
-    from zipTree(project(":0common").tasks.named("jar").get().archiveFile.get().asFile)
-
-    exclude("META-INF/*.kotlin_module")
+    from { zipTree(project(":0common").tasks.named("jar").get().archiveFile.get().asFile) }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude "taczexpands.server.mixins.json"
+    exclude "taczexpands.server.refmap.json"
 }

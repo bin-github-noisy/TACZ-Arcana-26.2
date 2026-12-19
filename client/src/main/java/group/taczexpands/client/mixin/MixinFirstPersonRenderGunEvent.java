@@ -23,13 +23,16 @@ public abstract class MixinFirstPersonRenderGunEvent {
     @Unique
     private static ItemStack taczexpands$lastStack = null;
 
-    @Inject(method = "applyFirstPersonPositioningTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/tacz/guns/client/model/BedrockGunModel;Lnet/minecraft/world/item/ItemStack;FFLcom/tacz/guns/client/resource/pojo/display/gun/AdsPath;)V", at = @At(value = "HEAD"))
+    private static final String POSITIONING =
+            "applyFirstPersonPositioningTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/tacz/guns/client/model/BedrockGunModel;Lnet/minecraft/world/item/ItemStack;FFLcom/tacz/guns/client/resource/pojo/display/gun/AdsPath;)V";
+
+    @Inject(method = POSITIONING, at = @At(value = "HEAD"), remap = true)
     private static void applyFirstPersonPositioningTransform(PoseStack poseStack, BedrockGunModel model, ItemStack stack, float aimingProgress, float refitScreenOpeningProgress, AdsPath adsPath, CallbackInfo ci) {
         taczexpands$lastStack = stack;
         ScopeManager.INSTANCE.setLastScopeViewPath(null);
     }
 
-    @Redirect(method = "applyFirstPersonPositioningTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/tacz/guns/client/model/BedrockGunModel;Lnet/minecraft/world/item/ItemStack;FFLcom/tacz/guns/client/resource/pojo/display/gun/AdsPath;)V", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockGunModel;getIronSightPath()Ljava/util/List;"))
+    @Redirect(method = POSITIONING, at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockGunModel;getIronSightPath()Ljava/util/List;"), remap = true)
     private static List<BedrockPart> redirectGetIronSightPath(BedrockGunModel instance) {
         if (taczexpands$lastStack != null) {
             List<BedrockPart> subIronSightPath;
@@ -42,7 +45,7 @@ public abstract class MixinFirstPersonRenderGunEvent {
         return instance.getIronSightPath();
     }
 
-    @Redirect(method = "applyFirstPersonPositioningTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/tacz/guns/client/model/BedrockGunModel;Lnet/minecraft/world/item/ItemStack;FFLcom/tacz/guns/client/resource/pojo/display/gun/AdsPath;)V", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockAttachmentModel;getScopeViewPath(I)Ljava/util/List;"))
+    @Redirect(method = POSITIONING, at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockAttachmentModel;getScopeViewPath(I)Ljava/util/List;"), remap = true)
     private static List<BedrockPart> onGetScopeView(BedrockAttachmentModel instance, int viewSwitchCount) {
         List<BedrockPart> view = instance.getScopeViewPath(viewSwitchCount);
         ScopeManager.INSTANCE.setLastScopeModel(instance);

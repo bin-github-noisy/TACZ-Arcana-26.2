@@ -1,7 +1,6 @@
 package group.taczexpands.server.config.condition
 
-import group.taczexpands.server.bukkit.BukkitForge
-import group.taczexpands.server.bukkit.BukkitHelper
+import group.taczexpands.server.compat.BukkitReflectCompat
 import group.taczexpands.server.config.condition.base.Condition
 import group.taczexpands.server.context.Context
 import kotlinx.serialization.SerialName
@@ -15,9 +14,6 @@ data class HasPermission(val node: String) : Condition {
     }
 
     override fun check(context: Context): Boolean {
-        if (BukkitHelper.hasBukkit) {
-            return BukkitForge.hasPermission(context.self, node)
-        }
-        return false
+        return BukkitReflectCompat.hasPermission(context.self, node)
     }
 }

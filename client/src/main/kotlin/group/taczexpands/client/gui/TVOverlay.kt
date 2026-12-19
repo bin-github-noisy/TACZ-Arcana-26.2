@@ -222,7 +222,7 @@ object TVOverlay : IGuiOverlay {
 
     fun drawXCenteredShadowString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
         val width = font.width(text).toFloat()
-        graphics.drawString(font, text, (x - width / 2), y, color, true)
+        graphics.drawString(font, text, (x - width / 2).toInt(), y.toInt(), color, true)
     }
 
     fun drawXCenteredBoxedString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
@@ -236,7 +236,7 @@ object TVOverlay : IGuiOverlay {
         val backgroundColor = (Mth.clamp(mc.options.textBackgroundOpacity().get() * ((color shr 24) and 0xFF), 0.0, 255.0).toInt()) shl 24
         fillRect(graphics, x0, y, x0 + width1, y + height1, backgroundColor)
 
-        graphics.drawString(font, text, x - width / 2, y + 2, color, false)
+        graphics.drawString(font, text, (x - width / 2).toInt(), (y + 2).toInt(), color, false)
 
         RenderSystem.enableBlend()
     }
@@ -249,7 +249,7 @@ object TVOverlay : IGuiOverlay {
 
     fun drawYCenteredShadowString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
         val height = font.lineHeight
-        graphics.drawString(font, text, x, y - height / 2.0f, color, true)
+        graphics.drawString(font, text, x.toInt(), (y - height / 2.0f).toInt(), color, true)
     }
 
     fun drawYCenteredBoxedString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
@@ -263,7 +263,7 @@ object TVOverlay : IGuiOverlay {
         val backgroundColor = (Mth.clamp(mc.options.textBackgroundOpacity().get() * ((color shr 24) and 0xFF), 0.0, 255.0).toInt()) shl 24
         fillRect(graphics, x0, y - height / 2.0f, x0 + width1, y - height / 2.0f + height1, backgroundColor)
 
-        graphics.drawString(font, text, x, y - height / 2.0f + 2, color, false)
+        graphics.drawString(font, text, x.toInt(), (y - height / 2.0f + 2).toInt(), color, false)
 
         RenderSystem.enableBlend()
     }

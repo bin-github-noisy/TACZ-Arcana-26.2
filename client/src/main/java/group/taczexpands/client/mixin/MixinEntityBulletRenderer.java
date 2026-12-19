@@ -10,7 +10,6 @@ import com.tacz.guns.entity.EntityKineticBullet;
 import group.taczexpands.client.accessor.IAccessorAmmoEntityDisplay;
 import group.taczexpands.client.accessor.IAccessorBedrockAmmoModel;
 import group.taczexpands.client.accessor.IAccessorEntityKineticBullet;
-import group.taczexpands.client.mixin.accessor.IAccessorClientAmmoIndex;
 import group.taczexpands.client.render.HookManager;
 import group.taczexpands.common.accessor.IAccessorBullet;
 import net.minecraft.client.Minecraft;
@@ -38,7 +37,7 @@ public abstract class MixinEntityBulletRenderer {
     @Shadow
     public abstract void renderTracerAmmo(EntityKineticBullet bullet, float[] tracerColor, float partialTicks, PoseStack poseStack, int packedLight);
 
-    @Inject(method = "render(Lcom/tacz/guns/entity/EntityKineticBullet;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "render(Lcom/tacz/guns/entity/EntityKineticBullet;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"), cancellable = true, remap = true)
     public void rewriteRender(EntityKineticBullet bullet, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
         ci.cancel();
 
@@ -61,23 +60,10 @@ public abstract class MixinEntityBulletRenderer {
                 poseStack.translate(0, 1.5, 0);
                 poseStack.scale(-1, -1, 1);
 
-                var ammoDisplay = ((IAccessorClientAmmoIndex) ammoIndex).taczexpands$getDisplay();
-                if (ammoDisplay != null) {
-                    var ammoEntityDisplay = ammoDisplay.getAmmoEntity();
-                    if (ammoEntityDisplay != null && IAccessorAmmoEntityDisplay.hasAnimation(ammoEntityDisplay)) {
-                        var animated = ((IAccessorEntityKineticBullet) bullet).taczexpands$getAnimatedModel(ammoEntityDisplay);
-                        if (animated != null) {
-                            ammoEntityModel = animated.getKey();
-                            var controller = animated.getValue();
-                            controller.update();
-                        }
-                    }
-                }
-
                 ((IAccessorBedrockAmmoModel) ammoEntityModel).taczexpands$render(bullet, poseStack, ItemDisplayContext.GROUND, RenderType.entityTranslucentCull(textureLocation), packedLight, OverlayTexture.NO_OVERLAY);
-
                 poseStack.popPose();
             }
+
 
             if (bullet.isTracerAmmo() && bullet != Minecraft.getInstance().cameraEntity) {
                 float[] actualTracerColor = Objects.requireNonNullElse(tracerColor, ammoIndex.getTracerColor());
@@ -93,7 +79,7 @@ public abstract class MixinEntityBulletRenderer {
         });
     }
 
-    @Inject(method = "shouldRender(Lcom/tacz/guns/entity/EntityKineticBullet;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "shouldRender(Lcom/tacz/guns/entity/EntityKineticBullet;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z", at = @At("RETURN"), cancellable = true, remap = true)
     private void postShouldRender(EntityKineticBullet bullet, Frustum camera, double pCamX, double pCamY, double pCamZ, CallbackInfoReturnable<Boolean> cir) {
         var result = cir.getReturnValue();
         if (!result && ((IAccessorBullet) bullet).taczexpands$isHook() && bullet.getOwner() == Minecraft.getInstance().player) {

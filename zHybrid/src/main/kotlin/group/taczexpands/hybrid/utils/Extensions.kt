@@ -31,7 +31,7 @@ fun ByteArray.toIntArray(): IntArray {
 object Extensions {
     fun getJarFile(): File? {
         try {
-            return ModList.get().getModFileById(TACZExpandsCommon.MODID).file.filePath.toFile()
+            return ModList.get().getModFileById(TACZExpandsCommon.MODID)?.file?.filePath?.toFile()
         } catch (e: Exception) {
             return null
         }

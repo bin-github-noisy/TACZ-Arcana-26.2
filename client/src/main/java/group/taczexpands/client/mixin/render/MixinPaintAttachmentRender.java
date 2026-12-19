@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinPaintAttachmentRender {
     @Unique private static final String RENDER = "Lcom/tacz/guns/client/model/BedrockAttachmentModel;render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFLnet/minecraft/client/renderer/MultiBufferSource;)V";
 
-    @WrapOperation(method = "renderSlotAdapter", at = @At(value = "INVOKE", target = RENDER))
+    @WrapOperation(method = "renderSlotAdapter", at = @At(value = "INVOKE", target = RENDER), remap = true)
     private static void taczexpands$adapter(BedrockAttachmentModel model, ItemStack attachment,
             ItemStack gun, PoseStack pose, ItemDisplayContext context, RenderType type,
             int light, int overlay, float alpha, MultiBufferSource buffers, Operation<Void> original,
@@ -38,7 +38,7 @@ public abstract class MixinPaintAttachmentRender {
                 light, overlay, alpha, buffers);
     }
 
-    @WrapOperation(method = "renderVariantOverlay", at = @At(value = "INVOKE", target = RENDER))
+    @WrapOperation(method = "renderVariantOverlay", at = @At(value = "INVOKE", target = RENDER), remap = true)
     private static void taczexpands$variant(BedrockAttachmentModel model, ItemStack attachment,
             ItemStack gun, PoseStack pose, ItemDisplayContext context, RenderType type,
             int light, int overlay, float alpha, MultiBufferSource buffers, Operation<Void> original,
@@ -49,7 +49,7 @@ public abstract class MixinPaintAttachmentRender {
                 light, overlay, alpha, buffers);
     }
 
-    @WrapOperation(method = "lambda$renderAttachment$1", at = @At(value = "INVOKE", target = RENDER))
+    @WrapOperation(method = "lambda$renderAttachment$1", at = @At(value = "INVOKE", target = RENDER), remap = true)
     private static void taczexpands$body(BedrockAttachmentModel model, ItemStack attachment,
             ItemStack gun, PoseStack pose, ItemDisplayContext context, RenderType type,
             int light, int overlay, float alpha, MultiBufferSource buffers, Operation<Void> original,

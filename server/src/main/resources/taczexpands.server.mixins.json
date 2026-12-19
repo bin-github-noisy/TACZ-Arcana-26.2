@@ -2,9 +2,10 @@
   "required": true,
   "minVersion": "0.8",
   "package": "group.taczexpands.server.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_17",
   "refmap": "taczexpands.server.refmap.json",
   "mixins": [
+    "MixinClientMessagePlayerReloadGun",
     "MixinClientMessageRefitGun",
     "MixinClientMessageUnloadAttachment",
     "MixinDamageSource",
@@ -12,7 +13,6 @@
     "MixinEntityHurtByGunEventPre",
     "MixinEntityKineticBullet",
     "MixinEntityUtil",
-    "MixinGunAmmoUnloadHelper",
     "MixinLivingEntity",
     "MixinLivingEntityAim",
     "MixinLivingEntityCrawl",
@@ -29,8 +29,7 @@
     "accessor.IAccessorServerEntity",
     "accessor.IAccessorTrackedEntity",
     "compat.MixinAddonLiberatedInstall",
-    "compat.MixinAddonLiberatedUnload",
-    "compat.MixinAddonExternalRefit"
+    "compat.MixinAddonLiberatedUnload"
   ],
   "client": [
   ],

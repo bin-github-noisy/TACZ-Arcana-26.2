@@ -3,6 +3,7 @@ package group.taczexpands.server.config.condition
 import com.tacz.guns.api.DefaultAssets
 import com.tacz.guns.api.item.attachment.AttachmentType
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import group.taczexpands.server.config.condition.base.Condition
 import group.taczexpands.server.context.Context
 import group.taczexpands.server.util.checkContains
@@ -22,7 +23,7 @@ data class HasAttachment(val attachments: List<String>, val useRegex: Boolean = 
     }
 
     fun checkMatchAttachment(item: ItemStack): Boolean {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (item.item != gunItem) return false
 
         if (attachments.isEmpty()) return true

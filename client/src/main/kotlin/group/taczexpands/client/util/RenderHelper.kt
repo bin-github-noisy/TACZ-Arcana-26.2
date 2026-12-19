@@ -11,9 +11,9 @@ import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO
 import com.tacz.guns.client.resource.pojo.model.BonesItem
 import com.tacz.guns.util.RenderHelper
 import group.taczexpands.client.TACZExpandsClient
+import group.taczexpands.client.compat.RenderTargetStencilCompat
 import group.taczexpands.client.mixin.accessor.IAccessorBedrockPart
 import group.taczexpands.client.mixin.accessor.IAccessorBonesItem
-import group.taczexpands.client.mixin.accessor.IAccessorRenderTarget
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
 import org.joml.Matrix4f
@@ -209,11 +209,11 @@ object RenderHelper {
     }
 
     fun fitStencil(source: RenderTarget, sample: RenderTarget) {
-        if (source.isStencilEnabled != sample.isStencilEnabled) {
-            if (sample.isStencilEnabled) {
-                source.enableStencil()
+        if (RenderTargetStencilCompat.isStencilEnabled(source) != RenderTargetStencilCompat.isStencilEnabled(sample)) {
+            if (RenderTargetStencilCompat.isStencilEnabled(sample)) {
+                RenderTargetStencilCompat.enableStencil(source)
             } else {
-                (source as IAccessorRenderTarget).setStencilEnabled(false)
+                RenderTargetStencilCompat.disableStencil(source)
                 source.resize(source.viewWidth, source.viewHeight, Minecraft.ON_OSX)
             }
         }

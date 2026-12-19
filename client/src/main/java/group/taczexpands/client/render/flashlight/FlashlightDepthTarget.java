@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import group.taczexpands.client.compat.RenderTargetStencilCompat;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -35,6 +36,10 @@ public class FlashlightDepthTarget extends TextureTarget {
         protected int depthFormat() {
             return GL11.GL_DEPTH_COMPONENT;
         }
+    }
+
+    protected boolean isStencilEnabled() {
+        return RenderTargetStencilCompat.isStencilEnabled(this);
     }
 
     @Override

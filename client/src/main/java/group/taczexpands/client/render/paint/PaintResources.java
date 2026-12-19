@@ -181,15 +181,15 @@ public final class PaintResources {
     }
 
     static Gun gun(ResourceLocation id) {
-        return guns.get(id);
+        return id == null ? null : guns.get(id);
     }
 
     static Recipe recipe(ResourceLocation id) {
-        return recipes.get(id);
+        return id == null ? null : recipes.get(id);
     }
 
     static Attachment attachment(Object index) {
-        return attachments.get(index);
+        return index == null ? null : attachments.get(index);
     }
 
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
@@ -291,28 +291,6 @@ public final class PaintResources {
             }
             var valid = new PaintConfig.Recipe(channels[0], channels[1], channels[2], config.switchPbr(), config.base());
             if (!valid.empty()) nextRecipes.put(entry.getKey(), new Recipe(displayId, valid, inputs, patterns));
-        }
-        for (var entry : TimelessAPI.getAllCommonAttachmentVariantIndex()) {
-            Object clientIndex = ClientIndexManager.ATTACHMENT_VARIANT_INDEX.get(entry.getKey());
-            if (clientIndex == null) continue;
-            ResourceLocation displayId = entry.getValue().getPojo().getDisplay();
-            var display = ClientAssetsManager.INSTANCE.getAttachmentVariantDisplay(displayId);
-            if (!(display instanceof IAccessorPaintAttachmentDisplay extension)) continue;
-            extension.taczexpands$compilePaint(displayId,
-                    () -> defaults(manager, "attachment_variants", displayId), PaintResources::diagnostic);
-            prepareAttachment(nextAttachments, clientIndex, "variant", displayId,
-                    display, extension, manager, images, failed);
-        }
-        for (var entry : TimelessAPI.getAllCommonSlotAdapterIndex()) {
-            Object clientIndex = ClientIndexManager.SLOT_ADAPTER_INDEX.get(entry.getKey());
-            if (clientIndex == null) continue;
-            ResourceLocation displayId = entry.getValue().getPojo().getDisplay();
-            var display = ClientAssetsManager.INSTANCE.getSlotAdapterDisplay(displayId);
-            if (!(display instanceof IAccessorPaintAttachmentDisplay extension)) continue;
-            extension.taczexpands$compilePaint(displayId,
-                    () -> defaults(manager, "slot_adapters", displayId), PaintResources::diagnostic);
-            prepareAttachment(nextAttachments, clientIndex, "adapter", displayId,
-                    display, extension, manager, images, failed);
         }
         guns = Map.copyOf(nextGuns);
         recipes = Map.copyOf(nextRecipes);

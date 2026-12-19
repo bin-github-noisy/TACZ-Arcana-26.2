@@ -30,7 +30,7 @@ public class MixinLivingEntityAim {
         return aimTime;
     }
 
-    @Redirect(method = "zoom", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;"))
+    @Redirect(method = "zoom", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
     private ResourceLocation hookGetAttachmentId(IGun instance, ItemStack itemStack, AttachmentType attachmentType) {
         var scopeID = instance.getAttachmentId(itemStack, attachmentType);
         if (scopeID.equals(DefaultAssets.EMPTY_ATTACHMENT_ID)) {

@@ -43,7 +43,7 @@ public final class RotationNetwork {
     }
 
     public static boolean supported(ServerPlayer player) {
-        return CHANNEL.isRemotePresent(player.connection.connection);
+        return CHANNEL.isRemotePresent(player);
     }
 
     public static void send(ServerPlayer player, S2CRotationState packet) {

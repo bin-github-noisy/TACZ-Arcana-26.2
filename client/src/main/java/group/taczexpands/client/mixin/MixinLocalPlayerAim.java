@@ -3,12 +3,12 @@ package group.taczexpands.client.mixin;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.client.gameplay.LocalPlayerAim;
 import com.tacz.guns.client.gameplay.LocalPlayerDataHolder;
-import com.tacz.guns.network.NetworkHandler;
 import com.tacz.guns.network.message.ClientMessagePlayerAim;
 import group.taczexpands.client.config.RuntimeConfig;
 import group.taczexpands.client.input.KeyInputs;
 import group.taczexpands.client.network.NetworkManager;
 import group.taczexpands.common.accessor.IAccessorGunData;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,7 +43,7 @@ public class MixinLocalPlayerAim {
         if (shouldBlock && gunOperator.getSynReloadState().getStateType().isReloading() && data.clientIsAiming) {
             data.clientIsAiming = false;
             if (NetworkManager.INSTANCE.canSendPlayPacket()) {
-                NetworkHandler.CHANNEL.sendToServer(new ClientMessagePlayerAim(false));
+                ClientPlayNetworking.send(new ClientMessagePlayerAim(false));
             }
         }
     }

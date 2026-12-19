@@ -3,6 +3,7 @@ package group.taczexpands.server.skill
 import com.tacz.guns.api.DefaultAssets
 import com.tacz.guns.api.item.attachment.AttachmentType
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import group.taczexpands.common.network.v2.s2c.S2CActionLockState
 import group.taczexpands.server.accessor.IAccessorServerBullet
 import group.taczexpands.server.config.SelectorData
@@ -141,7 +142,7 @@ class Skill(val config: SkillConfig) {
 
     fun checkMatchGun(item: ItemStack): Boolean {
         if (config.guns.isNullOrEmpty()) return false
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (item.item != gunItem) return false
 
         val gunId = gunItem.getGunId(item).toString()
@@ -150,7 +151,7 @@ class Skill(val config: SkillConfig) {
 
     fun checkMatchAttachment(item: ItemStack): Boolean {
         if (config.attachments.isNullOrEmpty()) return false
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (item.item != gunItem) return false
 
 
@@ -167,7 +168,7 @@ class Skill(val config: SkillConfig) {
     }
 
     fun checkMatchConfig(item: ItemStack): Boolean {
-        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+        val gunItem = ModItems.MODERN_KINETIC_GUN
         if (item.item != gunItem) return false
         val skills = PackSkillsManager.getSkills(gunItem.getGunId(item))
         return if (config.flags.useRegex) skills.any { namePattern!!.matches(it) } else skills.contains(config.name)

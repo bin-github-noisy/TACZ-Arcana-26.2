@@ -3,6 +3,7 @@ package group.taczexpands.server.network.c2s
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.api.entity.IGunOperator
 import com.tacz.guns.init.ModItems
+import group.taczexpands.common.compat.get
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager
 import group.taczexpands.common.nbt.GunExtras
 import group.taczexpands.common.network.c2s.C2SActionKey
@@ -30,9 +31,19 @@ object C2SActionKeyImpl {
 
     private fun refreshUnderBarrelState(player: ServerPlayer) {
         val data = IGunOperator.fromLivingEntity(player).dataHolder
-        data.cancelGunScriptState()
-        data.gunScriptFailed = false
-        data.setCurrentGunItem { player.mainHandItem }
+        try {
+            data.javaClass.getMethod("cancelGunScriptState").invoke(data)
+        } catch (e: Throwable) {
+            try {
+                data.javaClass.getField("scriptData").set(data, null)
+            } catch (ignored: Throwable) {
+            }
+        }
+        try {
+            data.javaClass.getField("gunScriptFailed").setBoolean(data, false)
+        } catch (ignored: Throwable) {
+        }
+        data.currentGunItem = Supplier { player.mainHandItem }
     }
 
     @JvmStatic
@@ -67,7 +78,7 @@ object C2SActionKeyImpl {
                     Action.SWITCH_UNDERBARREL -> {
                         if (IGunOperator.fromLivingEntity(player).synReloadState.stateType.isReloading) return@enqueueWork
                         val mainHand = player.mainHandItem
-                        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                        val gunItem = ModItems.MODERN_KINETIC_GUN
                         if (mainHand.item == gunItem) {
                             val currentUsing = GunExtras.getUsingUnderBarrel(mainHand)
                             if (currentUsing) {
@@ -95,7 +106,7 @@ object C2SActionKeyImpl {
 
                     Action.LASER -> {
                         val mainHand = player.mainHandItem
-                        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                        val gunItem = ModItems.MODERN_KINETIC_GUN
                         if (mainHand.item == gunItem) {
                             GunExtras.setLaser(mainHand, !GunExtras.getLaser(mainHand))
                             AttachmentPropertyManager.postChangeEvent(player, mainHand)
@@ -106,7 +117,7 @@ object C2SActionKeyImpl {
 
                     Action.FLASHLIGHT -> {
                         val mainHand = player.mainHandItem
-                        val gunItem = ModItems.MODERN_KINETIC_GUN.get()
+                        val gunItem = ModItems.MODERN_KINETIC_GUN
                         if (mainHand.item == gunItem) {
                             GunExtras.setFlashlight(mainHand, !GunExtras.getFlashlight(mainHand))
                             player.inventoryMenu.broadcastChanges()

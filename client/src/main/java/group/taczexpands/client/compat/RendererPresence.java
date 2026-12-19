@@ -1,13 +1,13 @@
 package group.taczexpands.client.compat;
 
-import net.minecraftforge.fml.loading.FMLLoader;
+import net.fabricmc.loader.api.FabricLoader;
 
-/** Reads installed renderer mod IDs from the Forge loading list. */
+/** Reads installed renderer mod IDs from the Fabric loading list. */
 public final class RendererPresence {
-    public static final boolean OCULUS_PRESENT =
-            FMLLoader.getLoadingModList().getModFileById("oculus") != null;
+    public static final boolean OCULUS_PRESENT = FabricLoader.getInstance().isModLoaded("oculus");
     public static final boolean EMBEDDIUM_PRESENT =
-            FMLLoader.getLoadingModList().getModFileById("embeddium") != null;
+            FabricLoader.getInstance().isModLoaded("embeddium")
+                    || FabricLoader.getInstance().isModLoaded("sodium");
 
     private RendererPresence() {}
 }

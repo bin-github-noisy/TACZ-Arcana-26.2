@@ -13,7 +13,6 @@ import com.tacz.guns.client.model.functional.BeamRenderer;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import com.tacz.guns.client.resource.pojo.display.LaserConfig;
-import com.tacz.guns.compat.oculus.OculusCompat;
 import com.tacz.guns.config.client.RenderConfig;
 import com.tacz.guns.util.LaserColorUtil;
 import group.taczexpands.client.compat.CompatHelper;

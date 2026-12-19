@@ -1,13 +1,13 @@
 package group.taczexpands.client.network.s2c
 
-import com.tacz.guns.util.time.GunTime
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator
+import com.tacz.guns.client.gameplay.LocalPlayerReload
 import com.tacz.guns.entity.EntityKineticBullet
-import com.tacz.guns.network.NetworkHandler
 import com.tacz.guns.network.message.ClientMessagePlayerMelee
 import com.tacz.guns.network.message.ClientMessagePlayerShoot
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager
+import com.tacz.guns.util.time.GunTime
 import group.taczexpands.client.TACZExpandsClient
 import group.taczexpands.client.gui.FrostbiteOverlay
 import group.taczexpands.client.gui.GunContextManager
@@ -19,11 +19,14 @@ import group.taczexpands.client.input.ShakeManager
 import group.taczexpands.client.compat.sbm.SbmFirstPersonCompat
 import group.taczexpands.client.render.HookManager
 import group.taczexpands.client.util.Rotation
+import group.taczexpands.common.TACZExpandsCommon.Companion.LOGGER
 import group.taczexpands.common.nbt.GunExtras
 import group.taczexpands.common.network.s2c.S2CAction
 import group.taczexpands.common.util.getFixedLookAngle
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.minecraft.client.Minecraft
 import net.minecraft.client.player.Input
+import net.minecraft.client.player.LocalPlayer
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.network.NetworkEvent
 import java.util.function.BiConsumer
@@ -31,6 +34,17 @@ import java.util.function.Supplier
 
 object S2CActionImpl {
     var lastDrawStack: ItemStack = ItemStack.EMPTY
+
+    private fun cancelLocalReload(player: LocalPlayer) {
+        try {
+            player::class.java.getDeclaredField("tac\$reload").let {
+                it.isAccessible = true
+                (it.get(player) as LocalPlayerReload).cancelReload()
+            }
+        } catch (e: ReflectiveOperationException) {
+            LOGGER.error("Failed to access TacZ field 'tac\$reload' for force shoot", e)
+        }
+    }
 
     @JvmStatic
     fun getHandler(): BiConsumer<S2CAction, Supplier<NetworkEvent.Context>> {
@@ -105,10 +119,13 @@ object S2CActionImpl {
                     }
 
                     S2CAction.Action.BindCamera -> {
-                        val player = Minecraft.getInstance().player ?: return@enqueueWork
                         val entityID = packet.signal
-                        val entity = player.level().getEntity(entityID) as? EntityKineticBullet ?: return@enqueueWork
-                        RemoteCameraSession.bind(entity)
+                        val entity = Minecraft.getInstance().player?.level()?.getEntity(entityID) as? EntityKineticBullet
+                        if (entity == null) {
+                            RemoteCameraSession.requestBind(entityID)
+                        } else {
+                            RemoteCameraSession.bind(entity)
+                        }
                     }
 
                     S2CAction.Action.BindTarget -> {
@@ -148,11 +165,12 @@ object S2CActionImpl {
 
                     S2CAction.Action.ForceShoot -> {
                         val player = Minecraft.getInstance().player ?: return@enqueueWork
+                        cancelLocalReload(player)
                         if (packet.signal == 0) {
                             IClientPlayerGunOperator.fromLocalPlayer(player).shoot()
                         } else if (NetworkManager.canSendPlayPacket()) {
                             val timestamp = GunTime.nowMillis() - IClientPlayerGunOperator.fromLocalPlayer(player).dataHolder.clientBaseTimestamp
-                            NetworkHandler.CHANNEL.sendToServer(ClientMessagePlayerShoot(timestamp))
+                            ClientPlayNetworking.send(ClientMessagePlayerShoot(timestamp))
                         }
                     }
 
@@ -161,7 +179,7 @@ object S2CActionImpl {
                         if (packet.signal == 0) {
                             IClientPlayerGunOperator.fromLocalPlayer(player).melee()
                         } else if (NetworkManager.canSendPlayPacket()) {
-                            NetworkHandler.CHANNEL.sendToServer(ClientMessagePlayerMelee())
+                            ClientPlayNetworking.send(ClientMessagePlayerMelee())
                         }
                     }
                 }

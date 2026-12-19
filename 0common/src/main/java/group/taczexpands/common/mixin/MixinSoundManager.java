@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraftforge.network.PacketDistributor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,6 +37,6 @@ public class MixinSoundManager {
         serverLevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(pos), false).stream()
                 .filter(p -> p.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) < distance * distance)
                 .filter(p -> p.getId() != sourceEntity.getId())
-                .forEach(p -> NetworkHandler.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), soundMessage));
+                .forEach(p -> NetworkHandler.sendToClientPlayer(soundMessage, p));
     }
 }

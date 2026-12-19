@@ -7,12 +7,19 @@ import group.taczexpands.common.manager.PackAllowAttachmentsModifyManager
 import group.taczexpands.common.nbt.GunExtras
 import it.unimi.dsi.fastutil.Pair
 import net.minecraftforge.event.AddReloadListenerEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
+import group.taczexpands.common.eventbus.SubscribeEvent
 
 
 object CommonListener {
-    @SubscribeEvent
-    fun onEvalAttachmentCache(event: AttachmentPropertyEvent) {
+    fun register() {
+        AttachmentPropertyEvent.CALLBACK.register(object : AttachmentPropertyEvent.Callback {
+            override fun post(event: AttachmentPropertyEvent) {
+                onEvalAttachmentCache(event)
+            }
+        })
+    }
+
+    private fun onEvalAttachmentCache(event: AttachmentPropertyEvent) {
         try {
             val gunItem = event.gunItem
             if (GunExtras.getUsingUnderBarrel(gunItem)) {
