@@ -1,0 +1,22 @@
+﻿=== 按文件汇总错误数 ===
+  43  \client\src\main\java\group\taczexpands\client\compat\iris\IrisViewPipelines.java
+  24  \client\src\main\java\group\taczexpands\client\compat\iris\ScopeShaderPipelines.java
+  23  \client\src\main\java\group\taczexpands\client\mixin\compat\iris\MixinScopeChunkPrograms.java
+  5   \client\src\main\java\group\taczexpands\client\mixin\compat\iris\MixinScopePipelineManager.java
+  2   \client\src\main\java\group\taczexpands\client\mixin\compat\iris\IrisPipelineAccessor.java
+  1   \client\src\main\java\group\taczexpands\client\mixin\MixinIris.java
+  1   \client\src\main\java\group\taczexpands\client\mixin\MixinHandRenderer.java
+  1   \client\src\main\java\group\taczexpands\client\mixin\MixinIrisApiV0Impl.java
+
+=== 错误根因分类（按缺失包名） ===
+  69   找不到符号
+  7    IRIS包缺失: net.irisshaders.iris.pipeline
+  7    其他: package net.irisshaders.iris.compat.sodium.impl.sh
+  4    其他: package net.irisshaders.iris.shaderpack.materialma
+  4    其他: package me.jellysquid.mods.sodium.client.render.ch
+  3    Mixin无目标
+  2    其他: package net.irisshaders.iris.pipeline does not exi
+  1    包缺失: me.jellysquid.mods.sodium.client.gl.shader
+  1    其他: package me.jellysquid.mods.sodium.client.gl.shader
+  1    IRIS包缺失: net.irisshaders.iris.gl.buffer
+  1    IRIS包缺失: net.irisshaders.iris

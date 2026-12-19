@@ -1,0 +1,94 @@
+﻿=== 待恢复 mixin 的 @Mixin 目标与 require ===
+--- MixinMuzzleParticleManager.java ---
+    @Mixin(value = MuzzleParticleManager.class, remap = false)
+    @ModifyExpressionValue(method = "resolveShot", at = @At(value = "INVOKE", target =
+    @ModifyReturnValue(method = "resolveShot", at = @At("RETURN"))
+
+--- MixinScopeLensRenderer.java ---
+    @Mixin(value = ScopeLensRenderer.class, remap = false)
+    @WrapOperation(method = "beginFrame", at = @At(value = "INVOKE", target =
+    @WrapOperation(method = "drawLens", at = @At(value = "INVOKE", target =
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "render", at = @At(value = "INVOKE", target =
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target =
+    @ModifyArg(method = "render", at = @At(value = "INVOKE", target =
+    @WrapOperation(method = "drawLens", at = @At(value = "INVOKE", target =
+    @WrapOperation(method = "drawLens", at = @At(value = "INVOKE", target =
+
+--- MixinScopeThermalRenderer.java ---
+    @Mixin(value = ScopeThermalRenderer.class, remap = false)
+    @Inject(method = "onWorldStage", at = @At("HEAD"), cancellable = true)
+
+--- MixinSurfaceAttachmentVariant.java ---
+    @Mixin(value = ClientAttachmentVariantIndex.class, remap = false)
+    @Shadow private AttachmentDisplay display;
+    @Shadow private BedrockAttachmentModel attachmentModel;
+    @Inject(
+    method = "loadModelsIfNecessary",
+    at =
+
+--- MixinSurfaceGunDisplay.java ---
+    @Mixin(value = DisplayGunMeshGroup.class, remap = false)
+    @Inject(method = "tryRender(Lcom/tacz/guns/block/entity/GunDisplayBlockEntity;II)Z", at = @At("HEAD"), cancellable = true)
+
+--- MixinSurfaceGunItem.java ---
+    @Mixin(value = ExternalGunItemVboRenderer.class, remap = false)
+    @Inject(method = "tryRender", at = @At(value = "INVOKE",
+
+--- MixinExternalAttachmentLaser.java ---
+    @Mixin(value = ExternalGunEffects.class, remap = false)
+    @WrapOperation(method = "renderThirdPerson", at = @At(value = "INVOKE", target =
+    @Inject(method = "renderThirdPerson", at = @At("HEAD"))
+
+--- MixinExternalGunAppearance.java ---
+    @Mixin(value = ExternalGunAppearance.class, remap = false)
+    @Inject(method = "resolve(Lnet/minecraft/world/item/ItemStack;Z)Lcom/tacz/guns/client/renderer/external/ExternalGunAppearance$Resolution;",
+    at = @At("RETURN"), cancellable = true, remap = true)
+
+--- MixinGunAppearanceKey.java ---
+    @Mixin(targets = "com.tacz.guns.client.renderer.external.ExternalGunAppearance$GeometryKey", remap = false)
+    @ModifyReturnValue(method = "equals", at = @At("RETURN"))
+    @ModifyReturnValue(method = "hashCode", at = @At("RETURN"))
+
+--- MixinGunLaser.java ---
+    @Mixin(value = ExternalGunEffects.class, remap = false)
+    @WrapOperation(method = "renderThirdPerson", at = @At(value = "INVOKE", target =
+
+--- MixinPaintAttachmentRender.java ---
+    @Mixin(value = AttachmentRender.class, remap = false)
+    @WrapOperation(method = "renderSlotAdapter", at = @At(value = "INVOKE", target = RENDER), remap = true)
+    @WrapOperation(method = "renderVariantOverlay", at = @At(value = "INVOKE", target = RENDER), remap = true)
+    @WrapOperation(method = "lambda$renderAttachment$1", at = @At(value = "INVOKE", target = RENDER), remap = true)
+
+--- MixinPaintDisplayAttachments.java ---
+    @Mixin(value = DisplayGunGeometry.class, remap = false)
+    @WrapOperation(method = "forEachAttachmentModel", at = @At(value = "INVOKE", target = DRAW), slice = @Slice(to = @At(value = "INVOKE", target = VARIANT)), remap = true)
+    @WrapOperation(method = "forEachAttachmentModel", at = @At(value = "INVOKE", target = DRAW), slice = @Slice(from = @At(value = "INVOKE", target = VARIANT)), remap = true)
+
+--- IAccessorDisplayGunMeshGroup.java ---
+    @Mixin(value = DisplayGunMeshGroup.class, remap = false)
+    @Accessor("group") static WorldMeshGroup<?> taczexpands$getGroup() { throw new AssertionError(); }
+    @Accessor("APPEARANCES") static Map<?, ?> taczexpands$getAppearances() { throw new AssertionError(); }
+
+--- IAccessorDisplayGunRenderType.java ---
+    @Mixin(value = DisplayGunRenderType.class, remap = false)
+    @Accessor("CACHE") static Map<ResourceLocation, RenderType> taczexpands$getCache() { throw new AssertionError(); }
+
+--- ExternalGunRenderBridge.java ---
+
+=== compat/iris 目录实际文件 ===
+  FlashlightShaderState.java
+  IrisViewPipelines.java
+  ScopeShaderPipelines.java
+=== mixin/compat/iris 目录实际文件 ===
+  IrisPipelineAccessor.java
+  MixinHandRenderer.java
+  MixinScopeChunkPrograms.java
+  MixinScopeDisplayFrame.java
+  MixinScopeFrameCounter.java
+  MixinScopePipelineManager.java
+  MixinScopeTimer.java
+  MixinSurfaceTerrainBindings.java
+  MixinSurfaceTerrainRenderer.java
+=== compat/sbm 目录 ===
+  ExternalGunRenderBridge.java

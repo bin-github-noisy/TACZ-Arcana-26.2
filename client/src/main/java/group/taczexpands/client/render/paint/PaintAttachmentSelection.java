@@ -5,6 +5,8 @@ import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
+import com.tacz.guns.client.resource.index.ClientAttachmentVariantIndex;
+import com.tacz.guns.client.resource.index.ClientSlotAdapterIndex;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
@@ -42,6 +44,30 @@ public final class PaintAttachmentSelection {
         var lod = index.getLodModel();
         if (lod != null && lod.getLeft() != null && lod.getRight() != null) {
             result.add(new Selected(index, lod.getRight(), true));
+        }
+        return result;
+    }
+
+    public static Object body(ClientAttachmentIndex index, ClientAttachmentVariantIndex variant, boolean useLod) {
+        if (useLod) return index;
+        if (variant != null && variant.isReplaceMode()) return variant;
+        return index;
+    }
+
+    static List<Selected> layers(ClientAttachmentIndex index, ClientAttachmentVariantIndex variant,
+                                 ClientSlotAdapterIndex adapter, ResourceLocation lodTexture) {
+        List<Selected> result = new ArrayList<>();
+        if (adapter != null) {
+            result.add(new Selected(adapter, adapter.getModelTexture(), false));
+        }
+        if (variant != null) {
+            result.add(new Selected(variant, variant.getModelTexture(), false));
+        }
+        if (index != null) {
+            result.add(new Selected(index, index.getModelTexture(), false));
+            if (lodTexture != null) {
+                result.add(new Selected(index, lodTexture, true));
+            }
         }
         return result;
     }

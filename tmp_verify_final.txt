@@ -1,0 +1,122 @@
+﻿=== 产物: taczexpands-1.4.18-hybrid.jar  大小: 3.72 MB  时间: 12/19/2026 15:04:13 ===
+总条目: 1492
+
+=== 14 个恢复类是否在产物 ===
+  MISS  mixin/MixinMuzzleParticleManager
+  MISS  mixin/MixinScopeLensRenderer
+  MISS  mixin/MixinScopeThermalRenderer
+  MISS  mixin/MixinSurfaceAttachmentVariant
+  MISS  mixin/MixinSurfaceGunDisplay
+  MISS  mixin/MixinSurfaceGunItem
+  MISS  mixin/render/MixinExternalAttachmentLaser
+  MISS  mixin/render/MixinExternalGunAppearance
+  MISS  mixin/render/MixinGunAppearanceKey
+  MISS  mixin/render/MixinGunLaser
+  MISS  mixin/render/MixinPaintAttachmentRender
+  MISS  mixin/render/MixinPaintDisplayAttachments
+  MISS  mixin/accessor/IAccessorDisplayGunMeshGroup
+  MISS  mixin/accessor/IAccessorDisplayGunRenderType
+  MISS  compat/sbm/ExternalGunRenderBridge
+缺失数: 15
+
+=== mixins.json 配置条目 vs 实际类 ===
+  [配置了但类不存在] MixinAbstractContainerScreen
+  [配置了但类不存在] MixinAbstractGunItem
+  [配置了但类不存在] MixinAdsModifier
+  [配置了但类不存在] MixinAmmoEntityDisplay
+  [配置了但类不存在] MixinAmmoParticle
+  [配置了但类不存在] MixinAmmoParticleSpawner
+  [配置了但类不存在] MixinAnimationStateContext
+  [配置了但类不存在] MixinBeamRenderer
+  [配置了但类不存在] MixinBedrockAmmoModel
+  [配置了但类不存在] MixinBedrockAttachmentModel
+  [配置了但类不存在] MixinBedrockGunModel
+  [配置了但类不存在] MixinBedrockModelPOJO
+  [配置了但类不存在] MixinClientAssetsManager
+  [配置了但类不存在] MixinBedrockPart
+  [配置了但类不存在] MixinCameraSetupEvent
+  [配置了但类不存在] MixinClientAmmoIndex
+  [配置了但类不存在] MixinClientGunTooltip
+  [配置了但类不存在] MixinClientIndexManager
+  [配置了但类不存在] MixinClientPacketListener
+  [配置了但类不存在] MixinCompositeRenderType
+  [配置了但类不存在] MixinCompositeState
+  [配置了但类不存在] MixinEntity
+  [配置了但类不存在] MixinEntityBulletRenderer
+  [配置了但类不存在] MixinEntityKineticBullet
+  [配置了但类不存在] MixinFirstPersonRenderGunEvent
+  [配置了但类不存在] MixinFlashlightChunkStage
+  [配置了但类不存在] MixinFogRenderer
+  [配置了但类不存在] MixinFunctionalBedrockPart
+  [配置了但类不存在] MixinGameRenderer
+  [配置了但类不存在] MixinGunAnimationStateContext
+  [配置了但类不存在] MixinGunAttachmentSlot
+  [配置了但类不存在] MixinGunDisplay
+  [配置了但类不存在] MixinGunDisplayInstance
+  [配置了但类不存在] MixinGunHudOverlay
+  [配置了但类不存在] MixinGunItemRendererWrapper
+  [配置了但类不存在] MixinGunPackLoader
+  [配置了但类不存在] MixinGunPropertyDiagrams
+  [配置了但类不存在] MixinGunRefitScreen
+  [配置了但类不存在] MixinHeatBarOverlay
+  [配置了但类不存在] MixinInventory
+  [配置了但类不存在] MixinInventoryEvent
+  [配置了但类不存在] MixinItemInHandRenderer
+  [配置了但类不存在] MixinItemRenderer
+  [配置了但类不存在] MixinKeyboardInput
+  [配置了但类不存在] MixinLevelRenderer
+  [配置了但类不存在] MixinLightTexture
+  [配置了但类不存在] MixinLivingEntityRenderer
+  [配置了但类不存在] MixinLocalPlayerAim
+  [配置了但类不存在] MixinLocalPlayerArm
+  [配置了但类不存在] MixinLocalPlayerBolt
+  [配置了但类不存在] MixinLocalPlayerDataHolder
+  [配置了但类不存在] MixinLocalPlayerDraw
+  [配置了但类不存在] MixinLocalPlayerInspect
+  [配置了但类不存在] MixinLocalPlayerReload
+  [配置了但类不存在] MixinLocalPlayerShoot
+  [配置了但类不存在] MixinMinecraft
+  [配置了但类不存在] MixinMouseHandler
+  [配置了但类不存在] MixinModifiers
+  [配置了但类不存在] MixinMuzzleFlashRender
+  [配置了但类不存在] MixinObjectAnimationRunner
+  [配置了但类不存在] MixinOptionInstance
+  [配置了但类不存在] MixinPapiManager
+  [配置了但类不存在] MixinPostChain
+  [配置了但类不存在] MixinResourceManager
+  [配置了但类不存在] MixinShellRender
+  [配置了但类不存在] MixinSoundPlayManager
+  [配置了但类不存在] MixinTextureStateShard
+  [配置了但类不存在] MixinTimelessAPI
+  [配置了但类不存在] accessor.IAccessorBedrockPart
+  [配置了但类不存在] accessor.IAccessorBonesItem
+  [配置了但类不存在] accessor.IAccessorBlendState
+  [配置了但类不存在] accessor.IAccessorBooleanState
+  [配置了但类不存在] accessor.IAccessorCamera
+  [配置了但类不存在] accessor.IAccessorEntityRenderer
+  [配置了但类不存在] accessor.IAccessorGlStateManager
+  [配置了但类不存在] accessor.sbm.LegacyFirstPersonRenderHandlerInvoker
+  [配置了但类不存在] accessor.sbm.ModernFirstPersonRenderHandlerInvoker
+  [配置了但类不存在] accessor.IAccessorKeyMapping
+  [配置了但类不存在] accessor.IAccessorPostChain
+  [配置了但类不存在] accessor.IAccessorRenderSystem
+  [配置了但类不存在] MixinSurfaceCube
+  [配置了但类不存在] MixinSurfaceDisplay
+  [配置了但类不存在] MixinSurfaceAttachmentIndex
+  [配置了但类不存在] MixinSurfacePart
+  [配置了但类不存在] MixinAttachmentDisplay
+配置条目总数: 85  失效条目: 85
+
+=== refmap 是否覆盖新增 mixin ===
+refmap 映射类数: 56
+  无     mixin/render/MixinPaintAttachmentRender
+  无     mixin/MixinScopeLensRenderer
+  无     mixin/MixinSurfaceAttachmentVariant
+  无     mixin/render/MixinExternalGunAppearance
+
+=== Iris 相关确认已排除 ===
+  已排除  mixin/MixinIris.class
+  已排除  mixin/MixinIrisApiV0Impl.class
+  已排除  mixin/compat/iris/
+  已排除  compat/iris/IrisViewPipelines.class
+  已排除  compat/iris/ScopeShaderPipelines.class

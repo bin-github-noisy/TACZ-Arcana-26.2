@@ -1,0 +1,41 @@
+﻿=== forge 兼容层类：源码位置 / 是否编译 ===
+  \0common\src\main\kotlin\net\minecraftforge\client\event\ClientForgeEvents.kt
+  \0common\src\main\kotlin\net\minecraftforge\client\gui\overlay\GuiOverlayCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\client\gui\widget\ForgeSlider.kt
+  \0common\src\main\kotlin\net\minecraftforge\common\MinecraftForgeCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\event\entity\living\LivingEventCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\event\entity\player\PlayerEventCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\event\entity\EntityAttributeCreationEvent.kt
+  \0common\src\main\kotlin\net\minecraftforge\event\entity\EntityTravelToDimensionEvent.kt
+  \0common\src\main\kotlin\net\minecraftforge\event\server\ServerLifecycleEventCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\event\AddReloadListenerEvent.kt
+  \0common\src\main\kotlin\net\minecraftforge\event\RegisterCommandsEvent.kt
+  \0common\src\main\kotlin\net\minecraftforge\event\TickEvent.kt
+  \0common\src\main\kotlin\net\minecraftforge\fml\common\ModCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\fml\common\ModEventBusSubscriber.kt
+  \0common\src\main\kotlin\net\minecraftforge\fml\event\lifecycle\LifecycleCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\fml\loading\FMLPaths.kt
+  \0common\src\main\kotlin\net\minecraftforge\fml\ModCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\network\simple\SimpleChannel.kt
+  \0common\src\main\kotlin\net\minecraftforge\network\NetworkCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\network\NetworkingImpl.kt
+  \0common\src\main\kotlin\net\minecraftforge\registries\RegistryCompat.kt
+  \0common\src\main\kotlin\net\minecraftforge\server\ServerLifecycleHooks.kt
+  \0common\src\main\kotlin\thedarkcolour\kotlinforforge\forge\ModBusCompat.kt
+
+=== 这些 forge 类是否被编译 ===
+  [0common] 无 net/minecraftforge 编译产物
+  [0common] kotlin 侧: 88 个
+  [client] 无 net/minecraftforge 编译产物
+  [server] 无 net/minecraftforge 编译产物
+
+=== 0common 中 forge 兼容层源码文件数 ===
+  0common: 23
+  client: 3
+  server: 2
+
+=== 0common 的 java 源码目录结构（顶层包） ===
+  group  (63 java)
+
+=== client 的 java 源码顶层包 ===
+  group  (216 java)

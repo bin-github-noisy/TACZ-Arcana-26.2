@@ -20,17 +20,6 @@ sourceSets {
             exclude "group/taczexpands/client/mixin/compat/iris/**"
             exclude "group/taczexpands/client/compat/iris/ScopeShaderPipelines.java"
             exclude "group/taczexpands/client/compat/iris/IrisViewPipelines.java"
-            exclude "group/taczexpands/client/compat/sbm/**"
-            exclude "group/taczexpands/client/mixin/MixinMuzzleParticleManager.java"
-            exclude "group/taczexpands/client/mixin/MixinScopeLensRenderer.java"
-            exclude "group/taczexpands/client/mixin/MixinScopeThermalRenderer.java"
-            exclude "group/taczexpands/client/mixin/MixinSurfaceAttachmentVariant.java"
-            exclude "group/taczexpands/client/mixin/MixinSurfaceGunDisplay.java"
-            exclude "group/taczexpands/client/mixin/MixinSurfaceGunItem.java"
-            exclude "group/taczexpands/client/mixin/render/**"
-            exclude "group/taczexpands/client/mixin/accessor/IAccessorDisplayGunMeshGroup.java"
-            exclude "group/taczexpands/client/mixin/accessor/IAccessorDisplayGunRenderType.java"
-            exclude "group/taczexpands/client/render/paint/PaintAttachmentMaterials.java"
         }
         kotlin {
             srcDir project(":server").file("src/main/kotlin")
@@ -48,6 +37,7 @@ dependencies {
     compileOnly "org.apache.commons:commons-math3:3.6.1"
     compileOnly "com.github.FiguraMC.luaj:luaj-core:3.0.8-figura"
     compileOnly "com.github.FiguraMC.luaj:luaj-jse:3.0.8-figura"
+    compileOnly files("libs/tacz-nested/mae-1.1.4.jar")
 
     runtimeOnly "org.apache.commons:commons-math3:3.6.1"
     runtimeOnly "com.github.FiguraMC.luaj:luaj-core:3.0.8-figura"

@@ -1,0 +1,111 @@
+﻿=== 所有含 AttachmentRender 的类 ===
+  com/tacz/guns/client/model/functional/AttachmentRender.class
+
+=== 所有含 DisplayAttachments/RenderSlot 相关 ===
+  com/tacz/guns/util/datafixer/AttachmentIdFix.class
+  com/tacz/guns/compat/kubejs/events/GunKubeJSEvents$AttachmentPropertyEventJS.class
+  com/tacz/guns/api/modifier/IAttachmentModifier$DiagramsData.class
+  com/tacz/guns/client/resource/index/ClientAttachmentIndex.class
+  com/tacz/guns/client/renderer/item/AttachmentItemRenderer.class
+  com/tacz/guns/client/model/functional/AttachmentRender.class
+  com/tacz/guns/resource/pojo/data/attachment/VariantData.class
+  com/tacz/guns/resource/manager/AttachmentsTagManager$1.class
+  com/tacz/guns/compat/jrei/jei/category/GunAttachmentQueryCategory.class
+  com/tacz/guns/api/item/builder/AttachmentItemBuilder.class
+  com/tacz/guns/client/resource/index/ClientAttachmentIndex$1.class
+  com/tacz/guns/resource/manager/AttachmentDataManager.class
+  com/tacz/guns/resource/index/CommonAttachmentIndex.class
+  com/tacz/guns/util/AttachmentDataUtils.class
+  com/tacz/guns/compat/jrei/rei/category/GunAttachmentQueryCategory.class
+  com/tacz/guns/resource/pojo/AttachmentVariantIndexPOJO.class
+  com/tacz/guns/client/gui/GunRefitScreen$RefitAttachmentEntry.class
+  com/tacz/guns/util/AllowAttachmentTagMatcher.class
+  com/tacz/guns/compat/jrei/common/entry/GunAttachmentQueryEntry.class
+  com/tacz/guns/resource/serialize/BuiltInAttachmentSerializer.class
+  com/tacz/guns/network/message/ClientMessageSetAttachmentVariant.class
+  com/tacz/guns/item/AttachmentItem.class
+  com/tacz/guns/resource/pojo/data/attachment/SlotAdapterData.class
+  com/tacz/guns/api/item/IAttachment.class
+  com/tacz/guns/resource/pojo/data/attachment/AttachmentData.class
+  com/tacz/guns/compat/jrei/common/entry/AttachmentQueryEntry.class
+  com/tacz/guns/network/message/ClientMessageUnloadAttachment.class
+  com/tacz/guns/resource/pojo/data/attachment/MeleeData.class
+  com/tacz/guns/compat/jrei/rei/display/GunAttachmentQueryDisplay.class
+  com/tacz/guns/client/gui/components/refit/GunAttachmentSlot.class
+  com/tacz/guns/compat/jrei/rei/display/AttachmentQueryDisplay.class
+  com/tacz/guns/compat/kubejs/util/AttachmentNbtFactory.class
+  com/tacz/guns/client/gui/components/refit/InventoryAttachmentSlot.class
+  com/tacz/guns/client/model/BedrockAttachmentModel.class
+  com/tacz/guns/api/item/nbt/AttachmentItemDataAccessor.class
+  com/tacz/guns/client/model/BedrockAttachmentModel$OcularWrapper.class
+  com/tacz/guns/resource/pojo/data/attachment/EffectData.class
+  com/tacz/guns/compat/jrei/jei/category/AttachmentQueryCategory.class
+  com/tacz/guns/client/renderer/block/DisplayGunGeometry$AttachmentModelVisitor.class
+  com/tacz/guns/client/resource/index/ClientAttachmentVariantIndex.class
+  com/tacz/guns/resource/manager/AttachmentScriptManager$CompiledScript.class
+  com/tacz/guns/api/item/attachment/AttachmentType.class
+  com/tacz/guns/compat/jrei/common/entry/AttachmentQueryData$Gun.class
+  com/tacz/guns/client/renderer/external/ExternalGunAppearance$AttachmentModels.class
+  com/tacz/guns/compat/kubejs/events/TimelessForgeEventWrappers$AttachmentPropertyWrapper.class
+  com/tacz/guns/network/message/ClientMessageInstallVirtualAttachment.class
+  com/tacz/guns/resource/manager/AttachmentsTagManager.class
+  com/tacz/guns/client/resource/pojo/display/attachment/AttachmentLod.class
+  com/tacz/guns/client/tooltip/ClientAttachmentItemTooltip.class
+  com/tacz/guns/client/particle/MuzzleParticleManager$MuzzleAttachmentEffect.class
+  com/tacz/guns/client/resource/pojo/skin/attachment/AttachmentSkin.class
+  com/tacz/guns/util/DefaultGunAttachments.class
+  com/tacz/guns/api/event/common/AttachmentPropertyEvent$Callback.class
+  com/tacz/guns/command/sub/AttachmentLockCommand.class
+  com/tacz/guns/inventory/tooltip/AttachmentItemTooltip.class
+  com/tacz/guns/resource/manager/AttachmentScriptManager.class
+  com/tacz/guns/compat/jrei/common/entry/AttachmentQueryData$Attachment.class
+  com/tacz/guns/compat/jrei/rei/category/AttachmentQueryCategory.class
+  com/tacz/guns/util/AttachmentDataUtils$BooleanResolver.class
+  com/tacz/guns/resource/pojo/data/attachment/Modifier.class
+  com/tacz/guns/util/AllowAttachmentTagMatcher$Cache.class
+  com/tacz/guns/util/VirtualOemAttachment.class
+  com/tacz/guns/resource/serialize/CommonAttachmentIndexSerializer.class
+  com/tacz/guns/resource/modifier/AttachmentPropertyManager.class
+  com/tacz/guns/resource/modifier/AttachmentCacheProperty.class
+  com/tacz/guns/client/resource/pojo/display/attachment/AttachmentDisplay.class
+  com/tacz/guns/client/resource/index/ClientAttachmentSkinIndex.class
+  com/tacz/guns/api/modifier/IAttachmentModifier.class
+  com/tacz/guns/client/renderer/external/ExternalGunAppearance$AttachmentKey.class
+  com/tacz/guns/resource/pojo/AttachmentIndexPOJO.class
+  com/tacz/guns/compat/jrei/common/entry/AttachmentQueryData.class
+  com/tacz/guns/client/resource/pojo/display/attachment/ScopeLensConfig.class
+  com/tacz/guns/resource/index/CommonAttachmentVariantIndex.class
+  com/tacz/guns/resource/pojo/data/gun/BuiltInAttachment.class
+  com/tacz/guns/api/event/common/AttachmentPropertyEvent.class
+
+=== 源码 MixinPaintAttachmentRender 的 import ===
+  package group.taczexpands.client.mixin.render;
+  
+  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+  import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+  import com.llamalad7.mixinextras.sugar.Local;
+  import com.mojang.blaze3d.vertex.PoseStack;
+  import com.tacz.guns.client.model.BedrockAttachmentModel;
+  import com.tacz.guns.client.model.functional.AttachmentRender;
+  import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
+  import com.tacz.guns.client.resource.index.ClientAttachmentVariantIndex;
+  import com.tacz.guns.client.resource.index.ClientSlotAdapterIndex;
+  import com.tacz.guns.util.RenderDistance;
+  import group.taczexpands.client.render.paint.PaintResolver;
+  import group.taczexpands.client.render.paint.PaintAttachmentSelection;
+  import net.minecraft.client.renderer.MultiBufferSource;
+  import net.minecraft.client.renderer.RenderType;
+  import net.minecraft.resources.ResourceLocation;
+  import net.minecraft.world.item.ItemDisplayContext;
+  import net.minecraft.world.item.ItemStack;
+  import org.apache.commons.lang3.tuple.Pair;
+  import org.spongepowered.asm.mixin.Mixin;
+  import org.spongepowered.asm.mixin.Unique;
+  import org.spongepowered.asm.mixin.injection.At;
+  
+  /** All traditional attachment draws, including first person, preview and variant/adapter layers. */
+  @Mixin(value = AttachmentRender.class, remap = false)
+  public abstract class MixinPaintAttachmentRender {
+      @Unique private static final String RENDER = "Lcom/tacz/guns/client/model/BedrockAttachmentModel;render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFLnet/minecraft/client/renderer/MultiBufferSource;)V";
+  
+      @WrapOperation(method = "renderSlotAdapter", at = @At(value = "INVOKE", target = RENDER), remap = true)

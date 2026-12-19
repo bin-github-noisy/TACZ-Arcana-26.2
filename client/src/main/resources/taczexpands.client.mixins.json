@@ -92,7 +92,21 @@
     "MixinSurfaceDisplay",
     "MixinSurfaceAttachmentIndex",
     "MixinSurfacePart",
-    "MixinAttachmentDisplay"
+    "MixinAttachmentDisplay",
+    "MixinMuzzleParticleManager",
+    "MixinScopeLensRenderer",
+    "MixinScopeThermalRenderer",
+    "MixinSurfaceAttachmentVariant",
+    "MixinSurfaceGunDisplay",
+    "MixinSurfaceGunItem",
+    "accessor.IAccessorDisplayGunMeshGroup",
+    "accessor.IAccessorDisplayGunRenderType",
+    "render.MixinExternalAttachmentLaser",
+    "render.MixinExternalGunAppearance",
+    "render.MixinGunAppearanceKey",
+    "render.MixinGunLaser",
+    "render.MixinPaintAttachmentRender",
+    "render.MixinPaintDisplayAttachments"
   ],
   "injectors": {
     "defaultRequire": 1
