@@ -7,7 +7,7 @@ import group.taczexpands.common.network.c2s.C2SActionKey
 import group.taczexpands.common.util.getFixedLookAngle
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
-import net.minecraft.client.player.Input
+import net.minecraft.client.player.ClientInput
 
 object RemoteCameraSession {
     private const val MAX_PENDING_BIND_TICKS = 40
@@ -43,7 +43,7 @@ object RemoteCameraSession {
         if (!isActive) {
             originalCameraType = minecraft.options.cameraType
             InputManager.storeLocal()
-            player.input = Input()
+            player.input = ClientInput()
         }
         boundEntity = entity
         minecraft.cameraEntity = entity

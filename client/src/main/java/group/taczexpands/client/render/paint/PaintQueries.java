@@ -6,7 +6,7 @@ import com.tacz.guns.api.item.attachment.AttachmentType;
 import group.taczexpands.client.paint.PaintConfig;
 import group.taczexpands.common.paint.PaintConstants;
 import java.util.Locale;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /** Recipe and editable-region metadata for the paint editor. */
@@ -61,7 +61,7 @@ public final class PaintQueries {
         return gun == null ? fallback : gun.config().regionLabel(region);
     }
 
-    static ResourceLocation displayId(ItemStack stack) {
+    static Identifier displayId(ItemStack stack) {
         IGun gun = IGun.getIGunOrNull(stack);
         if (gun == null) return null;
         return TimelessAPI.getCommonGunIndex(gun.getGunId(stack))

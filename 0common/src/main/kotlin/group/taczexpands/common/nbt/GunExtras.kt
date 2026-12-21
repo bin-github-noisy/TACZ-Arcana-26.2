@@ -16,7 +16,7 @@ import group.taczexpands.common.compat.get
 import group.taczexpands.common.data.UnderBarrel
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.Tag
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 import java.util.*
@@ -26,37 +26,45 @@ object GunExtras {
 
     val GUN_UUID = "GunUUID"
 
-    fun getOrCreateRootTag(gun: ItemStack): CompoundTag {
-        val nbt = gun.orCreateTag
-        return nbt.getOrSet(GunKeys.ROOT) { CompoundTag() }!!
-    }
-
-    fun getUnderBarrelRootTag(gun: ItemStack): CompoundTag? {
-        val nbt = getOrCreateRootTag(gun)
-        return nbt.getOrDefault(GunKeys.UNDER_BARREL_ROOT)
-    }
-
-    fun getOrCreateUnderBarrelRootTag(gun: ItemStack): CompoundTag {
-        val nbt = getOrCreateRootTag(gun)
-        return nbt.getOrSet(GunKeys.UNDER_BARREL_ROOT) {
-            CompoundTag().also { newRoot ->
-                TimelessAPI.getCommonGunIndex(getUnderBarrel(gun)?.gunId).ifPresent {
-                    newRoot.putString(GunItemDataAccessor.GUN_FIRE_MODE_TAG, it.gunData.fireModeSet[0].name)
-                }
-            }
-        }!!
-    }
-
-    fun deleteUnderBarrelRootTag(gun: ItemStack) {
-        val nbt = getOrCreateRootTag(gun)
-        if (nbt.has(GunKeys.UNDER_BARREL_ROOT)) {
-            nbt.unset(GunKeys.UNDER_BARREL_ROOT)
+    fun updateRootTag(gun: ItemStack, block: (CompoundTag) -> Unit) {
+        gun.updateCustomTag { itemTag ->
+            val root = itemTag.getOrSet(GunKeys.ROOT) { CompoundTag() }!!
+            block(root)
+            if (root.isEmpty) itemTag.unset(GunKeys.ROOT)
         }
     }
 
+    fun updateUnderBarrelRootTag(gun: ItemStack, block: (CompoundTag) -> Unit) {
+        gun.updateCustomTag { itemTag ->
+            val root = itemTag.getOrSet(GunKeys.ROOT) { CompoundTag() }!!
+            val underBarrel = root.getOrSet(GunKeys.UNDER_BARREL_ROOT) { CompoundTag() }!!
+            block(underBarrel)
+            if (underBarrel.isEmpty) root.unset(GunKeys.UNDER_BARREL_ROOT)
+        }
+    }
+
+    fun getOrCreateRootTag(gun: ItemStack): CompoundTag {
+        var root: CompoundTag? = null
+        updateRootTag(gun) { root = it }
+        return root ?: CompoundTag()
+    }
+
+    fun getUnderBarrelRootTag(gun: ItemStack): CompoundTag? {
+        return getRootTag(gun)?.getOrDefault(GunKeys.UNDER_BARREL_ROOT)
+    }
+
+    fun getOrCreateUnderBarrelRootTag(gun: ItemStack): CompoundTag {
+        var root: CompoundTag? = null
+        updateUnderBarrelRootTag(gun) { root = it }
+        return root ?: CompoundTag()
+    }
+
+    fun deleteUnderBarrelRootTag(gun: ItemStack) {
+        updateRootTag(gun) { it.unset(GunKeys.UNDER_BARREL_ROOT) }
+    }
+
     fun getRootTag(gun: ItemStack): CompoundTag? {
-        val nbt = gun.orCreateTag
-        return nbt.getOrDefault(GunKeys.ROOT)
+        return gun.customTag().getOrDefault(GunKeys.ROOT)
     }
 
     fun getRootTag(nbt: CompoundTag): CompoundTag? {
@@ -78,11 +86,10 @@ object GunExtras {
     }
 
     fun checkUUID(gun: ItemStack) {
-        val tag = getOrCreateRootTag(gun)
-        tag.getOrSet(GunKeys.GUN_UUID, { UUID.randomUUID().toString() })
+        updateRootTag(gun) { it.getOrSet(GunKeys.GUN_UUID, { UUID.randomUUID().toString() }) }
     }
 
-    fun getCurrentExtraAmmoId(gun: ItemStack): ResourceLocation? {
+    fun getCurrentExtraAmmoId(gun: ItemStack): Identifier? {
         if (!getUsingUnderBarrel(gun)) {
             val tag = getRootTag(gun) ?: return null
             return tag.getOrDefault(GunKeys.EXTRA_AMMO)
@@ -92,13 +99,11 @@ object GunExtras {
         }
     }
 
-    fun setCurrentExtraAmmoId(gun: ItemStack, ammo: ResourceLocation?) {
+    fun setCurrentExtraAmmoId(gun: ItemStack, ammo: Identifier?) {
         if (!getUsingUnderBarrel(gun)) {
-            val tag = getOrCreateRootTag(gun)
-            tag.set(GunKeys.EXTRA_AMMO, ammo)
+            updateRootTag(gun) { it.set(GunKeys.EXTRA_AMMO, ammo) }
         } else {
-            val tag = getOrCreateUnderBarrelRootTag(gun)
-            tag.set(GunKeys.EXTRA_AMMO, ammo)
+            updateUnderBarrelRootTag(gun) { it.set(GunKeys.EXTRA_AMMO, ammo) }
         }
     }
 
@@ -108,10 +113,11 @@ object GunExtras {
     }
 
     fun setOverrideBulletAmount(gun: ItemStack, value: Int?) {
-        val tag = getOrCreateRootTag(gun)
-        if (value != null)
-            tag.set(GunKeys.OVERRIDE_BULLET_AMOUNT, value)
-        else tag.unset(GunKeys.OVERRIDE_BULLET_AMOUNT)
+        updateRootTag(gun) { tag ->
+            if (value != null)
+                tag.set(GunKeys.OVERRIDE_BULLET_AMOUNT, value)
+            else tag.unset(GunKeys.OVERRIDE_BULLET_AMOUNT)
+        }
     }
 
     fun getDurabilityDamage(gun: ItemStack): Int {
@@ -120,8 +126,7 @@ object GunExtras {
     }
 
     fun setDurabilityDamage(gun: ItemStack, value: Int) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.DURABILITY_DAMAGE, value)
+        updateRootTag(gun) { it.set(GunKeys.DURABILITY_DAMAGE, value) }
     }
 
     fun getOverrideThermalImaging(gun: ItemStack): Boolean? {
@@ -130,8 +135,7 @@ object GunExtras {
     }
 
     fun setOverrideThermalImaging(gun: ItemStack, value: Boolean?) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.OVERRIDE_THERMAL_IMAGING, value)
+        updateRootTag(gun) { it.set(GunKeys.OVERRIDE_THERMAL_IMAGING, value) }
     }
 
     fun getOverrideNightVision(gun: ItemStack): Boolean? {
@@ -140,8 +144,7 @@ object GunExtras {
     }
 
     fun setOverrideNightVision(gun: ItemStack, value: Boolean?) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.OVERRIDE_NIGHT_VISION, value)
+        updateRootTag(gun) { it.set(GunKeys.OVERRIDE_NIGHT_VISION, value) }
     }
 
     fun getOverrideMonochrome(gun: ItemStack): Boolean? {
@@ -151,8 +154,7 @@ object GunExtras {
     }
 
     fun setOverrideMonochrome(gun: ItemStack, value: Boolean?) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.OVERRIDE_MONOCHROME, value)
+        updateRootTag(gun) { it.set(GunKeys.OVERRIDE_MONOCHROME, value) }
     }
 
     fun getOverrideTexture(gun: ItemStack): String? {
@@ -161,8 +163,7 @@ object GunExtras {
     }
 
     fun setOverrideTexture(gun: ItemStack, value: String?) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.OVERRIDE_TEXTURE, value)
+        updateRootTag(gun) { it.set(GunKeys.OVERRIDE_TEXTURE, value) }
     }
 
     fun getOverrideGunShieldBlockingPower(gun: ItemStack): Float? {
@@ -171,8 +172,7 @@ object GunExtras {
     }
 
     fun setOverrideGunShieldBlockingPower(gun: ItemStack, value: Float?) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.OVERRIDE_GUN_SHIELD_BLOCKING_POWER, value)
+        updateRootTag(gun) { it.set(GunKeys.OVERRIDE_GUN_SHIELD_BLOCKING_POWER, value) }
     }
 
     fun getLaser(gun: ItemStack): Boolean {
@@ -181,8 +181,7 @@ object GunExtras {
     }
 
     fun setLaser(gun: ItemStack, value: Boolean) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.LASER, value)
+        updateRootTag(gun) { it.set(GunKeys.LASER, value) }
     }
 
     fun getFlashlight(gun: ItemStack): Boolean {
@@ -192,8 +191,7 @@ object GunExtras {
     }
 
     fun setFlashlight(gun: ItemStack, value: Boolean) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.FLASHLIGHT, value)
+        updateRootTag(gun) { it.set(GunKeys.FLASHLIGHT, value) }
     }
 
     fun getEnforcingSimpleLocking(gun: ItemStack): Boolean {
@@ -202,8 +200,7 @@ object GunExtras {
     }
 
     fun setEnforcingSimpleLocking(gun: ItemStack, value: Boolean) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.ENFORCING_SIMPLE_LOCK_MODE, value)
+        updateRootTag(gun) { it.set(GunKeys.ENFORCING_SIMPLE_LOCK_MODE, value) }
     }
 
     fun getMissileFlightProfileType(gun: ItemStack): Int? {
@@ -212,12 +209,12 @@ object GunExtras {
     }
 
     fun setMissileFlightProfileType(gun: ItemStack, value: Int) {
-        val tag = getOrCreateRootTag(gun)
-
-        if (value >= 0)
-            tag.set(GunKeys.MISSILE_FLIGHT_PROFILE_TYPE, value)
-        else
-            tag.unset(GunKeys.MISSILE_FLIGHT_PROFILE_TYPE)
+        updateRootTag(gun) { tag ->
+            if (value >= 0)
+                tag.set(GunKeys.MISSILE_FLIGHT_PROFILE_TYPE, value)
+            else
+                tag.unset(GunKeys.MISSILE_FLIGHT_PROFILE_TYPE)
+        }
     }
 
     fun getRPMModifier(shooter: LivingEntity?, gun: ItemStack): Float {
@@ -226,8 +223,7 @@ object GunExtras {
     }
 
     fun setRPMModifier(gun: ItemStack, value: Float) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.RPM_MODIFIER, value)
+        updateRootTag(gun) { it.set(GunKeys.RPM_MODIFIER, value) }
     }
 
     fun getAimShakeXModifier(shooter: LivingEntity?, gun: ItemStack): Float {
@@ -257,8 +253,7 @@ object GunExtras {
     }
 
     fun setRecoilModifier(gun: ItemStack, type: InaccuracyType?, value: Float) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.getRecoilKey(type), value)
+        updateRootTag(gun) { it.set(GunKeys.getRecoilKey(type), value) }
     }
 
     fun getSpreadModifier(shooter: LivingEntity?, gun: ItemStack, type: InaccuracyType?): Float {
@@ -273,8 +268,7 @@ object GunExtras {
     }
 
     fun setSpreadModifier(gun: ItemStack, type: InaccuracyType?, value: Float) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.getSpreadKey(type), value)
+        updateRootTag(gun) { it.set(GunKeys.getSpreadKey(type), value) }
     }
 
     fun getJumpSpreadModifier(shooter: LivingEntity?, gun: ItemStack): Float {
@@ -284,8 +278,7 @@ object GunExtras {
     }
 
     fun setJumpSpreadModifier(gun: ItemStack, value: Float) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.JUMP_SPREAD_MODIFIER, value)
+        updateRootTag(gun) { it.set(GunKeys.JUMP_SPREAD_MODIFIER, value) }
     }
 
     fun getReloadTimeModifier(shooter: LivingEntity?, gun: ItemStack): Float {
@@ -299,8 +292,7 @@ object GunExtras {
     }
 
     fun setReloadTimeModifier(gun: ItemStack, value: Float) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.RELOAD_TIME_MODIFIER, value)
+        updateRootTag(gun) { it.set(GunKeys.RELOAD_TIME_MODIFIER, value) }
     }
 
     fun getAimTimeModifier(shooter: LivingEntity?, gun: ItemStack): Float {
@@ -314,8 +306,7 @@ object GunExtras {
     }
 
     fun setAimTimeModifier(gun: ItemStack, value: Float) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.AIM_TIME_MODIFIER, value)
+        updateRootTag(gun) { it.set(GunKeys.AIM_TIME_MODIFIER, value) }
     }
 
     fun getDrawTimeModifier(shooter: LivingEntity?, gun: ItemStack): Float {
@@ -329,8 +320,7 @@ object GunExtras {
     }
 
     fun setDrawTimeModifier(gun: ItemStack, value: Float) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.DRAW_TIME_MODIFIER, value)
+        updateRootTag(gun) { it.set(GunKeys.DRAW_TIME_MODIFIER, value) }
     }
 
     fun getBoltTimeModifier(shooter: LivingEntity?, gun: ItemStack): Float {
@@ -344,8 +334,7 @@ object GunExtras {
     }
 
     fun setBoltTimeModifier(gun: ItemStack, value: Float) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.BOLT_TIME_MODIFIER, value)
+        updateRootTag(gun) { it.set(GunKeys.BOLT_TIME_MODIFIER, value) }
     }
 
     fun getUsingUnderBarrel(gun: ItemStack): Boolean {
@@ -354,8 +343,7 @@ object GunExtras {
     }
 
     fun setUsingUnderBarrel(gun: ItemStack, value: Boolean) {
-        val tag = getOrCreateRootTag(gun)
-        tag.set(GunKeys.USING_UNDER_BARREL, value)
+        updateRootTag(gun) { it.set(GunKeys.USING_UNDER_BARREL, value) }
     }
 
     fun getExtraUnderBarrel(gun: ItemStack): UnderBarrel? {
@@ -389,7 +377,7 @@ object GunExtras {
         return getExtraUnderBarrel(gun) ?: getBuiltinUnderBarrel(gun) ?: getGunDataUnderBarrel(gun)
     }
 
-    fun getAttachmentId(gun: ItemStack, type: AttachmentType): ResourceLocation {
+    fun getAttachmentId(gun: ItemStack, type: AttachmentType): Identifier {
         val attachmentTag: CompoundTag? = getAttachmentTag(gun, type)
         if (attachmentTag != null) {
             return AttachmentItemDataAccessor.getAttachmentIdFromTag(attachmentTag)
@@ -397,7 +385,7 @@ object GunExtras {
         return DefaultAssets.EMPTY_ATTACHMENT_ID
     }
 
-    fun getBuiltInAttachmentId(gun: ItemStack, type: AttachmentType): ResourceLocation {
+    fun getBuiltInAttachmentId(gun: ItemStack, type: AttachmentType): Identifier {
         val iGun = IGun.getIGunOrNull(gun)
         if (iGun == null) {
             return DefaultAssets.EMPTY_ATTACHMENT_ID
@@ -406,7 +394,7 @@ object GunExtras {
             if (index != null) {
                 val builtin = index.gunData.builtInAttachments
                 if (builtin.containsKey(type)) {
-                    return builtin[type]?.defaultAttachment ?: DefaultAssets.EMPTY_ATTACHMENT_ID
+                    return builtin[type] ?: DefaultAssets.EMPTY_ATTACHMENT_ID
                 }
             }
 
@@ -418,15 +406,10 @@ object GunExtras {
         if (!allowAttachmentType(gun, type)) {
             return null
         }
-        val nbt = gun.getOrCreateTag()
+        val nbt = gun.customTag()
         val key = GunItemDataAccessor.GUN_ATTACHMENT_BASE + type.name
-        if (nbt.contains(key, Tag.TAG_COMPOUND.toInt())) {
-            val allItemStackTag = nbt.getCompound(key)
-            if (allItemStackTag.contains("tag", Tag.TAG_COMPOUND.toInt())) {
-                return allItemStackTag.getCompound("tag")
-            }
-        }
-        return null
+        val allItemStackTag = nbt.getCompound(key).orElse(null) ?: return null
+        return allItemStackTag.getCompound("tag").orElse(null)
     }
 
     fun allowAttachmentType(gun: ItemStack, type: AttachmentType): Boolean {
@@ -444,25 +427,25 @@ object GunExtras {
         }
     }
 
-    fun getGunId(gun: ItemStack): ResourceLocation {
-        val nbt = gun.getOrCreateTag()
-        if (nbt.contains(GunItemDataAccessor.GUN_ID_TAG, Tag.TAG_STRING.toInt())) {
-            val gunId = ResourceLocation.tryParse(nbt.getString(GunItemDataAccessor.GUN_ID_TAG))
+    fun getGunId(gun: ItemStack): Identifier {
+        val nbt = gun.customTag()
+        if (nbt.contains(GunItemDataAccessor.GUN_ID_TAG)) {
+            val gunId = Identifier.tryParse(nbt.getStringOr(GunItemDataAccessor.GUN_ID_TAG, ""))
             return Objects.requireNonNullElse(gunId, DefaultAssets.EMPTY_GUN_ID)
         }
         return DefaultAssets.EMPTY_GUN_ID
     }
 
-    private fun getOriginalGunDisplayId(gun: ItemStack): ResourceLocation {
-        val nbt: CompoundTag = gun.orCreateTag
-        if (nbt.contains("GunDisplayId", 8)) {
-            return ResourceLocation.tryParse(nbt.getString("GunDisplayId")) ?: DefaultAssets.DEFAULT_GUN_DISPLAY_ID
+    private fun getOriginalGunDisplayId(gun: ItemStack): Identifier {
+        val nbt: CompoundTag = gun.customTag()
+        if (nbt.contains("GunDisplayId")) {
+            return Identifier.tryParse(nbt.getStringOr("GunDisplayId", "")) ?: DefaultAssets.DEFAULT_GUN_DISPLAY_ID
         } else {
             return DefaultAssets.DEFAULT_GUN_DISPLAY_ID
         }
     }
 
-    fun getSoundGunDisplayId(gun: ItemStack): ResourceLocation? {
+    fun getSoundGunDisplayId(gun: ItemStack): Identifier? {
         if (getUnderBarrel(gun) != null && !getUsingUnderBarrel(gun)) {
             return getOriginalGunDisplayId(gun)
         }

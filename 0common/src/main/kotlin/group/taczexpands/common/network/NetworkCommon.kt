@@ -14,7 +14,7 @@ import group.taczexpands.common.network.s2c.S2CSendVariable
 import group.taczexpands.common.network.s2c.S2CShake
 import group.taczexpands.common.network.s2c.S2CSound
 import net.minecraft.network.FriendlyByteBuf
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraftforge.network.NetworkDirection
 import net.minecraftforge.network.NetworkEvent
 import net.minecraftforge.network.NetworkRegistry
@@ -27,7 +27,7 @@ import java.util.function.Supplier
 object NetworkCommon {
     val VERSION = "2.0"
     val CHANNEL = NetworkRegistry.newSimpleChannel(
-        ResourceLocation(TACZExpandsCommon.MODID, "main"),
+        Identifier.fromNamespaceAndPath(TACZExpandsCommon.MODID, "main"),
         { VERSION },
         { it == VERSION },
         { it == VERSION })

@@ -8,7 +8,7 @@ import group.taczexpands.client.accessor.IAccessorSurfaceDisplay;
 import group.taczexpands.client.render.surface.ModelTargets;
 import group.taczexpands.client.render.surface.SurfaceConfig;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,7 +23,7 @@ import java.util.List;
 @Mixin(value = ClientAttachmentIndex.class, remap = false)
 public class MixinSurfaceAttachmentIndex implements IAccessorSurfaceDisplay {
     @Shadow private BedrockAttachmentModel attachmentModel;
-    @Shadow private Pair<BedrockAttachmentModel, ResourceLocation> lodModel;
+    @Shadow private Pair<BedrockAttachmentModel, Identifier> lodModel;
     @Unique private List<SurfaceConfig.Face> taczexpands$surfaceFaces = List.of();
 
     @Inject(method = "checkTextureAndModel", at = @At("TAIL"))

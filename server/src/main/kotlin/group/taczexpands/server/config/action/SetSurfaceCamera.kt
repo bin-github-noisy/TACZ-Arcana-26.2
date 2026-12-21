@@ -22,7 +22,7 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 
 /** A scalar literal or expression in JSON/YAML, evaluated for each recipient at execution. */
@@ -66,7 +66,7 @@ data class SetSurfaceCamera(
 ) : Action {
     init {
         require(remove || identifier != null) { "SetSurfaceCamera requires an identifier" }
-        require(identifier == null || ResourceLocation.tryParse(identifier) != null) { "Invalid surface identifier" }
+        require(identifier == null || Identifier.tryParse(identifier) != null) { "Invalid surface identifier" }
         require(space == null || space in setOf("world", "player", "entity", "bone")) { "Invalid surface camera space" }
         require(anchor == null || space == null || space == "entity") { "anchor belongs to entity space" }
         require(bone == null || bone.isNotBlank() && (space == null || space == "bone")) { "bone belongs to bone space" }

@@ -2,7 +2,7 @@ package group.taczexpands.client.render.paint;
 
 import group.taczexpands.client.paint.PaintParameters;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -15,16 +15,16 @@ final class PaintTextureCache {
 
     private PaintTextureCache() {}
 
-    private record Key(long epoch, String kind, ResourceLocation display, ResourceLocation model,
-                       ResourceLocation original, ResourceLocation mask, ResourceLocation recipe,
+    private record Key(long epoch, String kind, Identifier display, Identifier model,
+                       Identifier original, Identifier mask, Identifier recipe,
                        PaintParameters.Resolved parameters) {}
 
-    static ResourceLocation resolve(String kind, ResourceLocation display, ResourceLocation model,
-                                    ResourceLocation original, ResourceLocation mask,
-                                    ResourceLocation recipe, PaintInput input) {
+    static Identifier resolve(String kind, Identifier display, Identifier model,
+                                    Identifier original, Identifier mask,
+                                    Identifier recipe, PaintInput input) {
         Key key = new Key(PaintResources.epoch(), kind, display, model, original, mask, recipe, input.parameters());
         PaintEntry entry = entries.computeIfAbsent(key, ignored -> PaintEntry.create(
-                new ResourceLocation("taczexpands", "paint/generated/" + sequence++), input));
+                Identifier.fromNamespaceAndPath("taczexpands", "paint/generated/" + sequence++), input));
         entry.texture().touch();
         return entry.location();
     }
@@ -47,8 +47,8 @@ final class PaintTextureCache {
     }
 }
 
-record PaintEntry(ResourceLocation location, PaintTexture texture) {
-    static PaintEntry create(ResourceLocation location, PaintInput input) {
+record PaintEntry(Identifier location, PaintTexture texture) {
+    static PaintEntry create(Identifier location, PaintInput input) {
         PaintTexture texture = new PaintTexture(input);
         Minecraft.getInstance().getTextureManager().register(location, texture);
         return new PaintEntry(location, texture);

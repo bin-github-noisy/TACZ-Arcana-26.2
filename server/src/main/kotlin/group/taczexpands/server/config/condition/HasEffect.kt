@@ -7,8 +7,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import net.minecraft.commands.arguments.RangeArgument.Ints
-import net.minecraft.resources.ResourceLocation
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.Identifier
 
 @Serializable
 @SerialName("HasEffect")
@@ -33,13 +33,8 @@ data class EffectData(val effect: String, @SerialName("timeRange") val range: St
 
     @Transient
     val effectType by lazy {
-        val location = ResourceLocation(effect)
-        val registry = ForgeRegistries.MOB_EFFECTS
-        if (!registry.containsKey(location)) {
-            throw Exception("Unknown effect type $effect.")
-        }
-
-        registry.getValue(location)!!
+        val location = Identifier.parse(effect)
+        BuiltInRegistries.MOB_EFFECT.get(location).orElseThrow { Exception("Unknown effect type $effect.") }
     }
 
     fun check(context: Context): Boolean {

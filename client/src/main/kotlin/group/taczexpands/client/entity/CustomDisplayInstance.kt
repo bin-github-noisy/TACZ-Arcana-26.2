@@ -7,9 +7,9 @@ import com.tacz.guns.client.model.BedrockAnimatedModel
 import com.tacz.guns.client.resource.ClientAssetsManager
 import com.tacz.guns.client.resource.pojo.model.BedrockVersion
 import group.taczexpands.common.entity.CustomDisplayEntity
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 
-class CustomDisplayInstance(val entity: CustomDisplayEntity, val modelID: ResourceLocation, val textureID: ResourceLocation, val animationID: ResourceLocation?, val animationName: String?, val animationDelay: Int) {
+class CustomDisplayInstance(val entity: CustomDisplayEntity, val modelID: Identifier, val textureID: Identifier, val animationID: Identifier?, val animationName: String?, val animationDelay: Int) {
     var model: BedrockAnimatedModel
     var controller: AnimationController?
     var animationPlayed = false
@@ -52,7 +52,7 @@ class CustomDisplayInstance(val entity: CustomDisplayEntity, val modelID: Resour
     fun onDeath() {
         if (!deathAnimationPlayed) {
             if (entity.renderData.contains("deathAnimationName")) {
-                val animationName = entity.renderData.getString("deathAnimationName")
+                val animationName = entity.renderData.getStringOr("deathAnimationName", "")
                 deathAnimationPlayed = true
                 if (animationName != null && animationName != "") {
                     controller?.runAnimation(0, animationName, ObjectAnimation.PlayType.PLAY_ONCE_HOLD, 0f)

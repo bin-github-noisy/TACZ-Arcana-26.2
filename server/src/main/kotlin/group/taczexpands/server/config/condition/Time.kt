@@ -19,6 +19,6 @@ data class Time(val range: String) : Condition {
     val timeRange = RangeArgument.Ints().parse(StringReader(range))
 
     override fun check(context: Context): Boolean {
-        return timeRange.matches(context.self.level().dayTime.toInt())
+        return timeRange.matches((context.self.level().getDefaultClockTime() % 24000L).toInt())
     }
 }

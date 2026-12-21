@@ -1,11 +1,11 @@
 package group.taczexpands.common.data;
 
 import com.google.gson.annotations.SerializedName;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class UnderBarrel {
     @SerializedName("gun")
-    public ResourceLocation gunId = null;
+    public Identifier gunId = null;
 
     @SerializedName("gun_display_namespace")
     public String gunDisplayNamespace = null;
@@ -19,12 +19,12 @@ public class UnderBarrel {
     @SerializedName("animation_lock_time")
     public float animationLockTime = 0.0f;
 
-    public ResourceLocation getDisplayId(ResourceLocation original) {
+    public Identifier getDisplayId(Identifier original) {
         var location = original;
         var namespace = location.getNamespace();
         if (gunDisplayNamespace != null) {
             namespace = gunDisplayNamespace;
         }
-        return new ResourceLocation(namespace, gunDisplayPrefix + location.getPath());
+        return Identifier.fromNamespaceAndPath(namespace, gunDisplayPrefix + location.getPath());
     }
 }

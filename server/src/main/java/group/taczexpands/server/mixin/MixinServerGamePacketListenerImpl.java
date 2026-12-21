@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -30,9 +30,9 @@ public abstract class MixinServerGamePacketListenerImpl {
 
     @Inject(method = "handleContainerClick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;resetLastActionTime()V", shift = At.Shift.AFTER), cancellable = true)
     private void taczexpands$cancelContainerDrop(ServerboundContainerClickPacket packet, CallbackInfo callbackInfo) {
-        ClickType clickType = packet.getClickType();
-        boolean dropsFromSlot = clickType == ClickType.THROW;
-        boolean dropsCarriedItem = packet.getSlotNum() == -999 && (clickType == ClickType.PICKUP || clickType == ClickType.QUICK_MOVE);
+        ContainerInput clickType = packet.containerInput();
+        boolean dropsFromSlot = clickType == ContainerInput.THROW;
+        boolean dropsCarriedItem = packet.slotNum() == -999 && (clickType == ContainerInput.PICKUP || clickType == ContainerInput.QUICK_MOVE);
         if ((dropsFromSlot || dropsCarriedItem) && taczexpands$isDropLocked()) {
             player.containerMenu.sendAllDataToRemote();
             callbackInfo.cancel();

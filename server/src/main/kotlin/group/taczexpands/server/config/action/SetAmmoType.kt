@@ -20,7 +20,7 @@ import group.taczexpands.server.skill.SkillManager
 import group.taczexpands.server.skill.TriggerType
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import kotlin.jvm.optionals.getOrNull
 
@@ -89,7 +89,7 @@ data class SetAmmoType @JvmOverloads constructor(
         data.selector.getTargets(context).forEach { target ->
             target as? ServerPlayer ?: return@forEach
             if (ammoType != null) {
-                select(target, ResourceLocation(ammoType))
+                select(target, Identifier.parse(ammoType))
             } else if (index != null) {
                 val mainHand = target.mainHandItem
                 val gunItem = ModItems.MODERN_KINETIC_GUN
@@ -109,7 +109,7 @@ data class SetAmmoType @JvmOverloads constructor(
         }
     }
 
-    private fun select(player: ServerPlayer, ammoId: ResourceLocation) {
+    private fun select(player: ServerPlayer, ammoId: Identifier) {
         if (!preserveLoadedAmmo) {
             IGunOperator.fromLivingEntity(player).cancelReload()
             C2SSwitchAmmoImpl.setAmmoType(player, ammoId, true)

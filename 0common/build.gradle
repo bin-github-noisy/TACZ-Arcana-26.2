@@ -3,14 +3,10 @@ base {
 }
 
 loom {
-    mixin {
-        defaultRefmapName = "${mod_id}.common.refmap.json"
-    }
 }
 
 dependencies {
-    modCompileOnly rootProject.ext.tacz_dependency
-    modCompileOnly rootProject.files("client/libs/tacz-nested/simplebedrockmodel-fabric-2.6.3+mc1.20.1.jar")
+    compileOnly rootProject.ext.tacz_dependency
 
     compileOnly("com.charleskorn.kaml:kaml:0.104.0")
     compileOnly "com.ezylang:EvalEx:3.6.0"

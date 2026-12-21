@@ -8,14 +8,14 @@ import group.taczexpands.client.network.NetworkManager
 import group.taczexpands.common.entity.EntityKineticBulletShared
 import group.taczexpands.common.network.c2s.C2SActionKey
 import net.minecraft.client.Minecraft
-import net.minecraft.client.player.Input
+import net.minecraft.client.player.ClientInput
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec3
 import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.sin
 
-class InputData(val xRot: Float, val yRot: Float, val yBodyRot: Float, val yHeadRot: Float, val input: Input, val camYRot: Float, val camXRot: Float) {}
+class InputData(val xRot: Float, val yRot: Float, val yBodyRot: Float, val yHeadRot: Float, val input: ClientInput, val camYRot: Float, val camXRot: Float) {}
 
 object InputManager {
     var sendCameraInput = false
@@ -39,7 +39,7 @@ object InputManager {
         val player = Minecraft.getInstance().player ?: return
 
 
-        val camera = Minecraft.getInstance().gameRenderer.mainCamera
+        val camera = Minecraft.getInstance().gameRenderer.mainCamera()
 
         inputData = InputData(
             player.xRot,
@@ -47,8 +47,8 @@ object InputManager {
             player.yBodyRot,
             player.yHeadRot,
             player.input,
-            camera.yRot,
-            camera.xRot
+            camera.yRot(),
+            camera.xRot()
         )
         cameraStateSynchronized = false
     }
@@ -64,7 +64,7 @@ object InputManager {
             player.yBodyRot = data.yBodyRot
             player.input = data.input
 
-            val camera = Minecraft.getInstance().gameRenderer.mainCamera
+            val camera = Minecraft.getInstance().gameRenderer.mainCamera()
             (camera as IAccessorCamera).invokeSetRotation(data.camYRot, data.camXRot)
         }
     }
@@ -96,7 +96,7 @@ object InputManager {
             val clampModifier = missile.entityData.get(EntityKineticBulletShared.TV_ROTATION_CLAMP_MODIFIER_DATA_ACCESSOR)
             val accelerationLimit = missile.entityData.get(EntityKineticBulletShared.ACCELERATION_LIMIT_DATA_ACCESSOR)
             if (accelerationLimit > 0.0f) {
-                val partialTicks = Minecraft.getInstance().getDeltaFrameTime()
+                val partialTicks = Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false)
                 val currentSpeed = missile.entityData.get(EntityKineticBulletShared.TV_SPEED_DATA_ACCESSOR)
 
                 val missileYaw = -(Mth.lerp(partialTicks, missile.yRotO, missile.yRot))

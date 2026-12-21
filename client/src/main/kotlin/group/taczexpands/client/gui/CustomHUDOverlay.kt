@@ -1,15 +1,14 @@
 package group.taczexpands.client.gui
 
-import com.mojang.blaze3d.systems.RenderSystem
 import group.taczexpands.client.override.BeamRendererOverride
 import group.taczexpands.client.render.surface.HudRouting
 import group.taczexpands.client.render.surface.SurfaceEngine
 import group.taczexpands.client.render.surface.SurfaceRenderer
 import group.taczexpands.common.network.v2.s2c.S2CAddHUD
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.renderer.GameRenderer
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.resources.Identifier
 import net.minecraftforge.client.gui.overlay.ForgeGui
 import net.minecraftforge.client.gui.overlay.IGuiOverlay
 import org.joml.Vector4f
@@ -55,7 +54,7 @@ object CustomHUDOverlay : IGuiOverlay {
         byFeed[identifier]?.values?.toList() ?: emptyList()
     }
 
-    override fun render(gui: ForgeGui, guiGraphics: GuiGraphics, partialTick: Float, screenWidth: Int, screenHeight: Int) {
+    override fun render(gui: ForgeGui, guiGraphics: GuiGraphicsExtractor, partialTick: Float, screenWidth: Int, screenHeight: Int) {
         val snapshot = synchronized(components) { ArrayList(components.values) }
         var elements: Collection<S2CAddHUD> = snapshot
         if (snapshot.stream().anyMatch { it.identifier.startsWith("surface:") }) {
@@ -64,7 +63,7 @@ object CustomHUDOverlay : IGuiOverlay {
         renderElements(elements, guiGraphics, screenWidth, screenHeight)
     }
 
-    fun renderElements(elements: Collection<S2CAddHUD>, guiGraphics: GuiGraphics, screenWidth: Int, screenHeight: Int) {
+    fun renderElements(elements: Collection<S2CAddHUD>, guiGraphics: GuiGraphicsExtractor, screenWidth: Int, screenHeight: Int) {
         val mc = Minecraft.getInstance()
         if (mc.player == null || mc.level == null) return
         val poseStack = guiGraphics.pose()
@@ -73,7 +72,7 @@ object CustomHUDOverlay : IGuiOverlay {
             val targetX: Float
             val targetY: Float
             if (hud.renderSpace == S2CAddHUD.RenderSpace.WORLD) {
-                val cameraPos = mc.gameRenderer.mainCamera.position
+                val cameraPos = mc.gameRenderer.mainCamera().position()
                 val rx = hud.x - cameraPos.x
                 val ry = hud.y - cameraPos.y
                 val rz = hud.z - cameraPos.z
@@ -93,41 +92,42 @@ object CustomHUDOverlay : IGuiOverlay {
                 S2CAddHUD.Alignment.CENTER -> S2CAddHUD.Anchor.CENTER
                 S2CAddHUD.Alignment.RIGHT -> S2CAddHUD.Anchor.CENTER_RIGHT
             }
-            poseStack.pushPose()
+            poseStack.pushMatrix()
             try {
-                poseStack.translate(targetX, targetY, 0f)
-                poseStack.scale(hud.scale, hud.scale, 1f)
+                poseStack.translate(targetX, targetY)
+                poseStack.scale(hud.scale, hud.scale)
                 val textureLocation = if (hud.feed != null) SurfaceEngine.hudTexture(hud.feed)
-                    else hud.imagePath?.let { ResourceLocation.tryParse(it) }
+                    else hud.imagePath?.let { Identifier.tryParse(it) }
                 if (textureLocation != null) {
                     val imgWidth = hud.imageWidth
                     val imgHeight = hud.imageHeight
-                    poseStack.pushPose()
+                    poseStack.pushMatrix()
                     try {
-                        poseStack.translate(-getAnchorX(pivot, imgWidth), -getAnchorY(pivot, imgHeight), 0f)
-                        RenderSystem.setShader { GameRenderer.getPositionTexShader() }
-                        RenderSystem.setShaderTexture(0, textureLocation)
-                        RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
+                        poseStack.translate(-getAnchorX(pivot, imgWidth), -getAnchorY(pivot, imgHeight))
                         if (hud.feed != null) {
                             // Framebuffers store their first row at the bottom.
-                            guiGraphics.blit(textureLocation, 0, 0, imgWidth, imgHeight,
-                                0f, imgHeight.toFloat(), imgWidth, -imgHeight, imgWidth, imgHeight)
-                        } else guiGraphics.blit(textureLocation, 0, 0, 0f, 0f, imgWidth, imgHeight, imgWidth, imgHeight)
+                            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, textureLocation, 0, 0, 0f, imgHeight.toFloat(),
+                                imgWidth, imgHeight, imgWidth, -imgHeight, imgWidth, imgHeight)
+                        } else {
+                            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, textureLocation, 0, 0, 0f, 0f,
+                                imgWidth, imgHeight, imgWidth, imgHeight, imgWidth, imgHeight)
+                        }
                     } finally {
-                        poseStack.popPose()
+                        poseStack.popMatrix()
                     }
                 }
-                if (hud.text != null) {
-                    poseStack.pushPose()
+                val text = hud.text
+                if (text != null) {
+                    poseStack.pushMatrix()
                     try {
-                        poseStack.translate(-getAnchorX(pivot, mc.font.width(hud.text)), -getAnchorY(pivot, 8), 0f)
-                        guiGraphics.drawString(mc.font, hud.text, 0, 0, 0xFFFFFF, true)
+                        poseStack.translate(-getAnchorX(pivot, mc.font.width(text)), -getAnchorY(pivot, 8))
+                        guiGraphics.text(mc.font, text, 0, 0, 0xFFFFFF, true)
                     } finally {
-                        poseStack.popPose()
+                        poseStack.popMatrix()
                     }
                 }
             } finally {
-                poseStack.popPose()
+                poseStack.popMatrix()
             }
         }
     }

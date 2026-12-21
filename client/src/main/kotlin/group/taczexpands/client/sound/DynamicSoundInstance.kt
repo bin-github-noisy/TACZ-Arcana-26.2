@@ -8,7 +8,7 @@ import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.client.sounds.SoundManager
 import net.minecraft.client.sounds.WeighedSoundEvents
 import net.minecraft.resources.FileToIdConverter
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.Entity
@@ -22,7 +22,7 @@ class DynamicSoundInstance(
     private val baseVolume: Float,
     pitch: Float,
     val distance: Int,
-    val soundName: ResourceLocation,
+    val soundName: Identifier,
     val mono: Boolean,
     pos: Vec3,
     private val entity: Entity?
@@ -70,8 +70,9 @@ class DynamicSoundInstance(
 
     override fun resolve(manager: SoundManager): WeighedSoundEvents? {
         val events = super.resolve(manager)
-        if (events != null) {
-            val taczSound = TaczSound(soundName, TACZ_SOUND_LISTER.idToFile(soundName), super.getSound())
+        val template = super.getSound()
+        if (events != null && template != null) {
+            val taczSound = TaczSound(soundName, TACZ_SOUND_LISTER.idToFile(soundName), template)
             redirectedSound = taczSound
             this.sound = taczSound
         } else {
@@ -81,7 +82,7 @@ class DynamicSoundInstance(
     }
 
     override fun getSound(): Sound {
-        return redirectedSound ?: super.getSound()
+        return redirectedSound ?: super.getSound()!!
     }
 
     private fun computeVolume(): Float {
@@ -96,24 +97,24 @@ class DynamicSoundInstance(
     }
 
     private class TaczSound(
-        private val soundLocation: ResourceLocation,
-        private val soundPath: ResourceLocation,
+        private val soundLocation: Identifier,
+        private val soundPath: Identifier,
         template: Sound
     ) : Sound(
-        soundLocation.toString(),
+        soundLocation,
         template.getVolume(),
         template.getPitch(),
         template.getWeight(),
         Type.FILE,
         template.shouldStream(),
-        false,
+        template.shouldPreload(),
         template.getAttenuationDistance()
     ) {
-        override fun getLocation(): ResourceLocation {
+        override fun getLocation(): Identifier {
             return soundLocation
         }
 
-        override fun getPath(): ResourceLocation {
+        override fun getPath(): Identifier {
             return soundPath
         }
     }

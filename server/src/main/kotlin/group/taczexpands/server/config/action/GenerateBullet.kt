@@ -20,7 +20,7 @@ import group.taczexpands.server.listener.PlayerListener
 import group.taczexpands.server.skill.Skill
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.Mth
@@ -78,7 +78,7 @@ data class GenerateBullet(
         targets.forEach { target ->
             if (target !is LivingEntity) return@forEach
             val level = target.level() as? ServerLevel ?: return@forEach
-            val gunId = ResourceLocation(gunId)
+            val gunId = Identifier.parse(gunId)
             val gunIndex = TimelessAPI.getCommonGunIndex(gunId).getOrNull() ?: return@forEach
 
             if (setLockingTarget) {
@@ -93,11 +93,11 @@ data class GenerateBullet(
 
                 val cameraData = MissileManager.tvGuidancePlayers[target]
                 if (cameraData != null) {
-                    if (cameraData.bullet == null || !cameraData.bullet!!.isRemoved) {
-                        return
-                    } else {
-                        MissileManager.tvGuidancePlayers.remove(target)
+                    val activeBullet = cameraData.bullet
+                    if (activeBullet != null && !activeBullet.isRemoved) {
+                        return@forEach
                     }
+                    MissileManager.tvGuidancePlayers.remove(target)
                 }
 
                 MissileManager.tvGuidancePlayers[target] = CameraData()

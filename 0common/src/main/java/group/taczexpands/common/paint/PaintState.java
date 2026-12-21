@@ -54,15 +54,16 @@ public final class PaintState {
     }
 
     public static PaintState read(CompoundTag attachmentTag) {
-        if (attachmentTag == null || !attachmentTag.contains("Extras", Tag.TAG_COMPOUND))
+        if (attachmentTag == null || !attachmentTag.contains("Extras"))
             return DEFAULT;
-        CompoundTag extras = attachmentTag.getCompound("Extras");
-        if (!extras.contains("Paint", Tag.TAG_COMPOUND)) return DEFAULT;
-        CompoundTag paint = extras.getCompound("Paint");
-        if (!paint.contains("Version", Tag.TAG_INT) || !paint.contains("Q", Tag.TAG_INT_ARRAY))
+        CompoundTag extras = attachmentTag.getCompoundOrEmpty("Extras");
+        if (!extras.contains("Paint")) return DEFAULT;
+        CompoundTag paint = extras.getCompoundOrEmpty("Paint");
+        if (!paint.contains("Version") || !paint.contains("Q"))
             return DEFAULT;
-        int version = paint.getInt("Version");
-        int[] values = paint.getIntArray("Q");
+        int version = paint.getIntOr("Version", 0);
+        int[] values = paint.getIntArray("Q").orElse(null);
+        if (values == null) return DEFAULT;
         if (version == 1 && values.length == 12) {
             values = Arrays.copyOf(values, SIZE);
             Arrays.fill(values, 12, SIZE, -1);
@@ -81,11 +82,11 @@ public final class PaintState {
         if (attachmentTag == null)
             throw new IllegalArgumentException("Missing installed attachment tag");
         if (isDefault()) {
-            if (attachmentTag.contains("Extras", Tag.TAG_COMPOUND))
-                attachmentTag.getCompound("Extras").remove("Paint");
+            if (attachmentTag.contains("Extras"))
+                attachmentTag.getCompoundOrEmpty("Extras").remove("Paint");
             return;
         }
-        CompoundTag extras = attachmentTag.getCompound("Extras");
+        CompoundTag extras = attachmentTag.getCompoundOrEmpty("Extras");
         CompoundTag paint = new CompoundTag();
         paint.putInt("Version", VERSION);
         paint.putIntArray("Q", values());

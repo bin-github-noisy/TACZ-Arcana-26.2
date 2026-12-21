@@ -11,61 +11,56 @@ public final class SurfaceVertexConsumer implements VertexConsumer {
     }
 
     @Override
-    public VertexConsumer vertex(double x, double y, double z) {
-        delegate.vertex(x, y, z);
+    public VertexConsumer addVertex(float x, float y, float z) {
+        delegate.addVertex(x, y, z);
         return this;
     }
 
     @Override
-    public VertexConsumer color(int red, int green, int blue, int alpha) {
-        delegate.color(red, green, blue, alpha);
+    public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+        delegate.setColor(red, green, blue, alpha);
         return this;
     }
 
     @Override
-    public VertexConsumer uv(float u, float v) {
-        delegate.uv(u, v);
+    public VertexConsumer setColor(int packedColor) {
+        delegate.setColor(packedColor);
         return this;
     }
 
     @Override
-    public VertexConsumer overlayCoords(int u, int v) {
-        delegate.overlayCoords(u, v);
+    public VertexConsumer setUv(float u, float v) {
+        delegate.setUv(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer uv2(int u, int v) {
-        delegate.uv2(u, v);
+    public VertexConsumer setUv1(int u, int v) {
+        delegate.setUv1(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer normal(float x, float y, float z) {
-        delegate.normal(x, y, z);
+    public VertexConsumer setUv2(int u, int v) {
+        delegate.setUv2(u, v);
         return this;
     }
 
     @Override
-    public void endVertex() {
-        delegate.endVertex();
+    public VertexConsumer setNormal(float x, float y, float z) {
+        delegate.setNormal(x, y, z);
+        return this;
     }
 
     @Override
-    public void defaultColor(int red, int green, int blue, int alpha) {
-        delegate.defaultColor(red, green, blue, alpha);
+    public VertexConsumer setLineWidth(float width) {
+        delegate.setLineWidth(width);
+        return this;
     }
 
     @Override
-    public void unsetDefaultColor() {
-        delegate.unsetDefaultColor();
-    }
-
-    @Override
-    public void vertex(float x, float y, float z, float red, float green, float blue,
-                       float alpha, float u, float v, int overlay, int light,
-                       float normalX, float normalY, float normalZ) {
-        delegate.vertex(x, y, z, red, green, blue, alpha, u, v, overlay, light,
-                normalX, normalY, normalZ);
+    public void addVertex(float x, float y, float z, int color, float u, float v, int overlay,
+                          int light, float normalX, float normalY, float normalZ) {
+        delegate.addVertex(x, y, z, color, u, v, overlay, light, normalX, normalY, normalZ);
     }
 }

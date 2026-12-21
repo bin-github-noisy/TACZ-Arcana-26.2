@@ -19,8 +19,11 @@ import group.taczexpands.common.data.HookData
 import group.taczexpands.common.network.c2s.C2SActionKey
 import group.taczexpands.common.network.v2.c2s.C2SMouseScroll
 import group.taczexpands.common.network.v2.s2c.S2CActionLockState
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+import net.minecraft.resources.Identifier
+import net.minecraft.world.entity.player.Input
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent
 import net.minecraftforge.client.event.InputEvent
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent
@@ -29,60 +32,62 @@ import group.taczexpands.common.eventbus.SubscribeEvent
 import org.lwjgl.glfw.GLFW
 
 object KeyInputs {
+    private val GUN_CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("taczexpands", "gun"))
+
     val SwitchAmmoKey = KeyMapping(
         "key.taczexpands.switch_ammo.desc",
         InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_K,
-        "key.category.tacz"
+        GLFW.GLFW_KEY_V,
+        GUN_CATEGORY
     )
 
     val SwitchUnderBarrelKey = KeyMapping(
         "key.taczexpands.switch_under_barrel.desc",
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_I,
-        "key.category.tacz"
+        GUN_CATEGORY
     )
 
     val Action1Key = KeyMapping(
         "key.taczexpands.action_1.desc",
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_1,
-        "key.category.tacz"
+        GUN_CATEGORY
     )
 
     val Action2Key = KeyMapping(
         "key.taczexpands.action_2.desc",
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_2,
-        "key.category.tacz"
+        GUN_CATEGORY
     )
 
     val Action3Key = KeyMapping(
         "key.taczexpands.action_3.desc",
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_3,
-        "key.category.tacz"
+        GUN_CATEGORY
     )
 
     val Action4Key = KeyMapping(
         "key.taczexpands.action_4.desc",
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_4,
-        "key.category.tacz"
+        GUN_CATEGORY
     )
 
     val ToggleLaserKey = KeyMapping(
         "key.taczexpands.toggle_laser.desc",
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_5,
-        "key.category.tacz"
+        GUN_CATEGORY
     )
 
     val ToggleFlashlightKey = KeyMapping(
         "key.taczexpands.toggle_flashlight.desc",
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_KP_6,
-        "key.category.tacz"
+        GUN_CATEGORY
     )
 
     fun init(event: RegisterKeyMappingsEvent) {
@@ -97,8 +102,7 @@ object KeyInputs {
     }
 
     fun matches(key: KeyMapping, event: InputEvent.Key): Boolean {
-        if (key.matches(event.key, event.scanCode)) return true
-        return false
+        return key.matches(KeyEvent(event.key, event.scanCode, event.modifiers))
     }
 
     fun rotate(yaw: Float, pitch: Float, relative: Boolean) {
@@ -122,7 +126,7 @@ object KeyInputs {
                             val ammoList = (listOf(IAccessorGunData.getCurrentBaseAmmo(it.gunData, mainHand)?.ammoId ?: it.gunData.ammoId)
                                     + extraList.filter { !it.isHide }.map { it.ammoId }).distinct()
                             if (ammoList.size > 1) {
-                                Minecraft.getInstance().setScreen(SelectAmmoScreen(ammoList))
+                                Minecraft.getInstance().gui.setScreen(SelectAmmoScreen(ammoList))
                             }
                         }
                     }
@@ -149,7 +153,7 @@ object KeyInputs {
         }
         if (event.action == GLFW.GLFW_RELEASE) {
             if (matches(SwitchAmmoKey, event)) {
-                val currentScreen = Minecraft.getInstance().screen
+                val currentScreen = Minecraft.getInstance().gui.screen()
                 if (currentScreen is SelectAmmoScreen) {
                     currentScreen.doClose()
                 }
@@ -177,11 +181,11 @@ object KeyInputs {
     fun isInGame(): Boolean {
         val mc = Minecraft.getInstance()
 
-        if (mc.overlay != null) {
+        if (mc.gui.overlay() != null) {
             return false
         }
 
-        if (mc.screen != null) {
+        if (mc.gui.screen() != null) {
             return false
         }
 
@@ -361,20 +365,24 @@ object KeyInputs {
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return
         if (walkCancelTicks > 0) {
-            player.input.forwardImpulse = 0f
-            player.input.leftImpulse = 0f
-            player.input.up = false
-            player.input.down = false
-            player.input.left = false
-            player.input.right = false
+            player.input.keyPresses = Input.EMPTY
         }
 
         if (jumpCancelTicks > 0) {
-            player.input.jumping = false
+            val keys = player.input.keyPresses
+            player.input.keyPresses = Input(
+                keys.forward(),
+                keys.backward(),
+                keys.left(),
+                keys.right(),
+                false,
+                keys.shift(),
+                keys.sprint()
+            )
         }
 
         if (sprintCancelTicks > 0) {
-            mc.options.keySprint.isDown = false
+            mc.options.keySprint.setDown(false)
             player.isSprinting = false
         }
     }
@@ -453,7 +461,7 @@ object KeyInputs {
 
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return
-        val isJumpKeyDown = player.input.jumping
+        val isJumpKeyDown = player.input.keyPresses.jump()
         if (isJumpKeyDown != lastJumpKeyDown) {
             if (isJumpKeyDown) {
                 HookManager.tryRelease()

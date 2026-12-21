@@ -4,7 +4,9 @@ import group.taczexpands.client.paint.PaintParameters;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleToIntFunction;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import group.taczexpands.client.compat.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.gui.widget.ForgeSlider;
 
@@ -84,7 +86,8 @@ final class PaintSlider extends ForgeSlider {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+        GuiGraphics graphics = new GuiGraphics(extractor);
         var font = Minecraft.getInstance().font;
         var skin = PaintTheme.skin();
         boolean hot = active && isHoveredOrFocused();
@@ -120,9 +123,10 @@ final class PaintSlider extends ForgeSlider {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         if (!active || !visible) return false;
-        boolean handled = super.keyPressed(keyCode, scanCode, modifiers);
+        boolean handled = super.keyPressed(event);
+        int keyCode = event.key();
         return handled || keyCode == 262 || keyCode == 263;
     }
 

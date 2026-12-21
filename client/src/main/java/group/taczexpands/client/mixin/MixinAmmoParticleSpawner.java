@@ -19,7 +19,7 @@ public abstract class MixinAmmoParticleSpawner {
 
     @Inject(method = "addParticle", at = @At("HEAD"), cancellable = true)
     private static void createParticle(EntityKineticBullet bullet, CallbackInfo ci) {
-        if (bullet != Minecraft.getInstance().cameraEntity) {
+        if (bullet != Minecraft.getInstance().getCameraEntity()) {
 
         } else {
             ci.cancel();

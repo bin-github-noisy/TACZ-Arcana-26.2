@@ -1,17 +1,17 @@
 plugins {
     id "java"
     id "idea"
-    id "fabric-loom" version "${loom_version}" apply false
-    id "org.jetbrains.kotlin.jvm" version "2.2.21" apply false
-    id "org.jetbrains.kotlin.plugin.serialization" version "2.2.21" apply false
+    id "net.fabricmc.fabric-loom" version "${loom_version}" apply false
+    id "org.jetbrains.kotlin.jvm" version "2.4.20" apply false
+    id "org.jetbrains.kotlin.plugin.serialization" version "2.4.20" apply false
 }
 
 group = "group.taczexpands"
 version = readVersion()
-ext.tacz_dependency = "maven.modrinth:1j76DVHU:LlLnMHGP"
+ext.tacz_dependency = files("${rootDir}/libs/tacz-refabricated-26.2-1.2.0.jar")
 ext.taczMinimumVersion = "1.2.0"
-ext.taczModelLibrary = "simplebedrockmodel-2.6.2-forge-mc1.20.1.jar"
-ext.forgeconfigapiport_dependency = "maven.modrinth:ohNO6lps:HvR3IdRE"
+ext.forgeconfigapiport_dependency = "maven.modrinth:ohNO6lps:rSd3GiG8"
+ext.playeranimationlibrary_dependency = "maven.modrinth:ha1mEyJS:akwsPdPB"
 
 configurations {
     taczCompileInput
@@ -39,7 +39,7 @@ ext.taczJar = providers.provider {
 subprojects {
     apply plugin: "java"
     apply plugin: "idea"
-    apply plugin: "fabric-loom"
+    apply plugin: "net.fabricmc.fabric-loom"
     apply plugin: "org.jetbrains.kotlin.jvm"
     apply plugin: "org.jetbrains.kotlin.plugin.serialization"
 
@@ -47,7 +47,7 @@ subprojects {
     version = rootProject.version
 
     java {
-        toolchain.languageVersion = JavaLanguageVersion.of(17)
+        toolchain.languageVersion = JavaLanguageVersion.of(25)
     }
 
     sourceSets.main.resources {
@@ -70,12 +70,6 @@ subprojects {
         }
 
         maven {
-            name = "ParchmentMC"
-            url = "https://maven.parchmentmc.org"
-            content { includeGroup "org.parchmentmc.data" }
-        }
-
-        maven {
             url 'https://jitpack.io'
             content {
                 includeGroup "com.github.mcmodderanchor"
@@ -86,21 +80,20 @@ subprojects {
 
     dependencies {
         minecraft "com.mojang:minecraft:${minecraft_version}"
-        mappings loom.layered {
-            officialMojangMappings()
-            parchment("org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip")
-        }
 
-        modImplementation "net.fabricmc:fabric-loader:${loader_version}"
-        modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-        modImplementation "net.fabricmc:fabric-language-kotlin:${fabric_language_kotlin_version}"
-        modImplementation rootProject.ext.forgeconfigapiport_dependency
+        implementation "net.fabricmc:fabric-loader:${loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+        implementation "net.fabricmc:fabric-language-kotlin:${fabric_language_kotlin_version}"
+        implementation rootProject.ext.forgeconfigapiport_dependency
+        compileOnly rootProject.ext.playeranimationlibrary_dependency
+        runtimeOnly rootProject.ext.playeranimationlibrary_dependency
 
         compileOnly "com.google.code.findbugs:jsr305:3.0.2"
     }
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = "UTF-8"
+        options.compilerArgs.addAll(["-Xmaxerrs", "2000", "-Xmaxwarns", "2000"])
     }
 
     tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {

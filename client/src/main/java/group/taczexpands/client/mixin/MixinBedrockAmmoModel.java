@@ -19,7 +19,7 @@ import group.taczexpands.client.accessor.IAccessorBedrockAmmoModel;
 import group.taczexpands.client.override.ModelTranslateListenerOverride;
 import group.taczexpands.common.accessor.IAccessorBullet;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -60,8 +60,8 @@ public abstract class MixinBedrockAmmoModel extends BedrockModel implements IAcc
             var bullet = (IAccessorBullet) entity;
             if (bullet.taczexpands$isHook()) {
                 var tempPoseStack = new PoseStack();
-                tempPoseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(Minecraft.getInstance().getFrameTime(), entity.yRotO, entity.getYRot()) - 180.0F));
-                tempPoseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(Minecraft.getInstance().getFrameTime(), entity.xRotO, entity.getXRot())));
+                tempPoseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), entity.yRotO, entity.getYRot()) - 180.0F));
+                tempPoseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), entity.xRotO, entity.getXRot())));
                 tempPoseStack.translate(0, 1.5, 0);
                 tempPoseStack.scale(-1, -1, 1);
                 if (taczexpands$hookPath != null) {
@@ -74,7 +74,7 @@ public abstract class MixinBedrockAmmoModel extends BedrockModel implements IAcc
             }
         }
 
-        this.render(poseStack, transformType, renderType, light, overlay);
+        this.submit(poseStack, transformType, group.taczexpands.client.compat.MultiBufferSource.currentCollector(), renderType, light, overlay);
     }
 
     @Override

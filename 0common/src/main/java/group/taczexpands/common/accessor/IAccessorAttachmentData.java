@@ -8,7 +8,7 @@ import com.tacz.guns.init.ModItems;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
 import group.taczexpands.common.data.AttachmentExtraHolder;
 import group.taczexpands.common.data.Flashlight;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,7 +48,7 @@ public interface IAccessorAttachmentData {
     }
 
     @Nullable
-    static AttachmentExtraHolder getExtraHolder(ResourceLocation attachmentId) {
+    static AttachmentExtraHolder getExtraHolder(Identifier attachmentId) {
         var optional = TimelessAPI.getCommonAttachmentIndex(attachmentId);
         if (optional.isPresent()) {
             return getExtraHolder(optional.get().getData());

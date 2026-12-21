@@ -19,7 +19,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.damagesource.DamageSource
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.max
@@ -70,9 +70,9 @@ data class Hurt(
                 if (currentHurt - lastHurt < cooldown) return@forEach
                 cooldownGroups[cooldownGroup] = currentHurt
             }
-            val damageTypes = target.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-            val damageType = damageTypes.getHolder(ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation(type))).getOrNull()
-                ?: damageTypes.getHolder(ModDamageTypes.BULLET).get()
+            val damageTypes = target.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+            val damageType = damageTypes.get(ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.parse(type))).orElse(null)
+                ?: damageTypes.get(ModDamageTypes.BULLET).orElseThrow()
             val damageSource = DamageSource(damageType, data.dataList[1].selector.getTarget(context), data.dataList[2].selector.getTarget(context))
             val parsedAmount = data.dataList[3].expression.get(context, target).numberValue.toFloat()
             val damageAmount = if (modifier == HurtModifier.VALUE) parsedAmount else max(0.0f, parsedAmount * target.getHealth())

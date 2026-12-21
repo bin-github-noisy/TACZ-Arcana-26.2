@@ -21,9 +21,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /** Owns refit integration, the editing target, private draft and ordered network submission. */
@@ -32,7 +33,7 @@ public final class PaintEditorController {
     private final IAccessorPaintRefitScreen host;
     private int slot;
     private String uuid;
-    private ResourceLocation moduleId;
+    private Identifier moduleId;
     private PaintState draft, submitted;
     private PaintConfig.Recipe recipe;
     private boolean invalid = true, previewDirty;
@@ -47,8 +48,8 @@ public final class PaintEditorController {
     public static void beforeRefit(int gunSlot, AttachmentType type) {
         var mc = Minecraft.getInstance();
         if (type.name().equals(PaintConstants.MODULE) && mc.player != null
-                && mc.player.getInventory().selected == gunSlot
-                && mc.screen instanceof GunRefitScreen screen) {
+                && mc.player.getInventory().getSelectedSlot() == gunSlot
+                && mc.gui.screen() instanceof GunRefitScreen screen) {
             ((IAccessorPaintRefitScreen) screen).taczexpands$invalidatePaint();
         }
     }
@@ -75,7 +76,7 @@ public final class PaintEditorController {
         PaintConfig.Recipe current = PaintQueries.recipe(gun);
         boolean[] regions = PaintQueries.editableRegions(gun);
         if (targetUuid == null || targetUuid.isEmpty() || current == null || !hasRegions(regions)) return null;
-        slot = player.getInventory().selected;
+        slot = player.getInventory().getSelectedSlot();
         uuid = targetUuid;
         moduleId = accessor.getAttachmentId(gun, module);
         draft = submitted = PaintState.read(accessor.getAttachmentTag(gun, module));
@@ -96,7 +97,7 @@ public final class PaintEditorController {
     boolean targetValid() {
         if (invalid) return false;
         var player = Minecraft.getInstance().player;
-        if (player == null || player.getInventory().selected != slot) return false;
+        if (player == null || player.getInventory().getSelectedSlot() != slot) return false;
         ItemStack gun = player.getMainHandItem();
         IGun accessor = IGun.getIGunOrNull(gun);
         AttachmentType module = AttachmentType.valueOf(PaintConstants.MODULE);
@@ -179,8 +180,8 @@ public final class PaintEditorController {
         return panel != null && panel.hasPointerCapture();
     }
 
-    public boolean mouseReleased(double x, double y, int button) {
-        return panel != null && panel.mouseReleased(x, y, button);
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return panel != null && panel.mouseReleased(event);
     }
 
     // In paint mode the left property-diagram column hosts the paint editor. TacZ's
@@ -213,7 +214,7 @@ public final class PaintEditorController {
         if (button == null || switchingDiagrams) return false;
         switchingDiagrams = true;
         try {
-            button.onPress();
+            button.onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0));
         } finally {
             switchingDiagrams = false;
         }

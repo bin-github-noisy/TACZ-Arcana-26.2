@@ -7,7 +7,7 @@ import com.tacz.guns.resource.network.DataType;
 import group.taczexpands.common.accessor.IAccessorCommonDataManager;
 import group.taczexpands.common.data.GunExtraAmmo;
 import group.taczexpands.common.data.ResistanceTable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -24,23 +24,23 @@ public abstract class MixinCommonNetworkCache implements IAccessorCommonDataMana
     protected abstract <T> T parse(String json, Class<T> dataClass);
 
     @Unique
-    public Map<ResourceLocation, GunExtraAmmo> taczexpands$ammoData = new HashMap<>();
+    public Map<Identifier, GunExtraAmmo> taczexpands$ammoData = new HashMap<>();
 
     @Unique
-    public Map<ResourceLocation, ResistanceTable> taczexpands$resistanceTable = new HashMap<>();
+    public Map<Identifier, ResistanceTable> taczexpands$resistanceTable = new HashMap<>();
 
     @Inject(method = "fromNetwork(Ljava/util/Map;)V", at = @At("HEAD"))
-    public void preFromNetwork(Map<DataType, Map<ResourceLocation, String>> cache, CallbackInfo ci) {
+    public void preFromNetwork(Map<DataType, Map<Identifier, String>> cache, CallbackInfo ci) {
         taczexpands$ammoData.clear();
         taczexpands$resistanceTable.clear();
 
     }
 
     @Inject(method = "fromNetwork(Lcom/tacz/guns/resource/network/DataType;Ljava/util/Map;)V", at = @At("HEAD"), cancellable = true)
-    public void preFromNetwork(DataType type, Map<ResourceLocation, String> data, CallbackInfo ci) {
+    public void preFromNetwork(DataType type, Map<Identifier, String> data, CallbackInfo ci) {
         if (type == DataType.valueOf("AMMO_DATA")) {
             ci.cancel();
-            for (Map.Entry<ResourceLocation, String> entry : data.entrySet()) {
+            for (Map.Entry<Identifier, String> entry : data.entrySet()) {
                 try {
                     taczexpands$ammoData.put(entry.getKey(), parse(entry.getValue(), GunExtraAmmo.class));
                 } catch (IllegalArgumentException | JsonParseException exception) {
@@ -49,7 +49,7 @@ public abstract class MixinCommonNetworkCache implements IAccessorCommonDataMana
             }
         } else if (type == DataType.valueOf("RESISTANCE_TABLE_DATA")) {
             ci.cancel();
-            for (Map.Entry<ResourceLocation, String> entry : data.entrySet()) {
+            for (Map.Entry<Identifier, String> entry : data.entrySet()) {
                 try {
                     taczexpands$resistanceTable.put(entry.getKey(), parse(entry.getValue(), ResistanceTable.class));
                 } catch (IllegalArgumentException | JsonParseException exception) {
@@ -62,12 +62,12 @@ public abstract class MixinCommonNetworkCache implements IAccessorCommonDataMana
     }
 
     @Override
-    public GunExtraAmmo taczexpands$getAmmoData(ResourceLocation id) {
+    public GunExtraAmmo taczexpands$getAmmoData(Identifier id) {
         return taczexpands$ammoData.get(id);
     }
 
     @Override
-    public ResistanceTable taczexpands$getResistanceTableData(ResourceLocation id) {
+    public ResistanceTable taczexpands$getResistanceTableData(Identifier id) {
         return taczexpands$resistanceTable.get(id);
     }
 }

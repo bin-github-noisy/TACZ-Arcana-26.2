@@ -5,7 +5,7 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.entity.shooter.LivingEntityAim;
 import group.taczexpands.common.nbt.GunExtras;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
@@ -30,8 +30,8 @@ public class MixinLivingEntityAim {
         return aimTime;
     }
 
-    @Redirect(method = "zoom", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
-    private ResourceLocation hookGetAttachmentId(IGun instance, ItemStack itemStack, AttachmentType attachmentType) {
+    @Redirect(method = "zoom", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getAttachmentId(Lnet/minecraft/world/item/ItemStack;Lcom/tacz/guns/api/item/attachment/AttachmentType;)Lnet/minecraft/resources/Identifier;", remap = true))
+    private Identifier hookGetAttachmentId(IGun instance, ItemStack itemStack, AttachmentType attachmentType) {
         var scopeID = instance.getAttachmentId(itemStack, attachmentType);
         if (scopeID.equals(DefaultAssets.EMPTY_ATTACHMENT_ID)) {
             scopeID = instance.getBuiltInAttachmentId(itemStack, attachmentType);

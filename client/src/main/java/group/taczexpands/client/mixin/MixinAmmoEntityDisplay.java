@@ -7,7 +7,7 @@ import com.tacz.guns.client.resource.pojo.display.ammo.AmmoEntityDisplay;
 import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
 import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
 import group.taczexpands.client.accessor.IAccessorAmmoEntityDisplay;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -15,14 +15,14 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(value = AmmoEntityDisplay.class, remap = false)
 public class MixinAmmoEntityDisplay implements IAccessorAmmoEntityDisplay {
     @Shadow
-    private ResourceLocation modelLocation;
+    private Identifier modelLocation;
 
     @Shadow
-    protected ResourceLocation modelTexture;
+    protected Identifier modelTexture;
 
     @Unique
     @SerializedName("animation")
-    public ResourceLocation taczexpands$animation;
+    public Identifier taczexpands$animation;
 
     @Unique
     @SerializedName("animation_name")
@@ -33,7 +33,7 @@ public class MixinAmmoEntityDisplay implements IAccessorAmmoEntityDisplay {
     public int taczexpands$animationDelay = 0;
 
     @Override
-    public ResourceLocation taczexpands$getAnimation() {
+    public Identifier taczexpands$getAnimation() {
         return taczexpands$animation;
     }
 

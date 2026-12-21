@@ -3,8 +3,8 @@ package group.taczexpands.client.gui.paint;
 import group.taczexpands.client.config.PaintUiConfig;
 import java.util.function.DoubleToIntFunction;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import group.taczexpands.client.compat.GuiGraphics;
+import net.minecraft.resources.Identifier;
 
 /** Paint editor skins and drawing helpers. Skins share a common layout. */
 public final class PaintTheme {
@@ -70,7 +70,7 @@ public final class PaintTheme {
      * Real recipe pattern as the region would show it: tiles sized by the pattern scale, then the
      * base color laid over with (1 - mix) opacity, mirroring the compositor's linear blend.
      */
-    public static void pattern(GuiGraphics graphics, int x0, int y0, int x1, int y1, ResourceLocation texture,
+    public static void pattern(GuiGraphics graphics, int x0, int y0, int x1, int y1, Identifier texture,
                                int rgb, double mix, double scale) {
         int tile = Math.max(4, (int) Math.round((y1 - y0) * scale));
         graphics.enableScissor(x0, y0, x1, y1);

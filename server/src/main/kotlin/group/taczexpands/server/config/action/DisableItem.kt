@@ -36,7 +36,7 @@ data class DisableItem(
     override fun execute(skill: Skill, context: Context, data: PrepareData) {
         data.dataList[0].selector.getTargets(context).forEach { target ->
             if (target is ServerPlayer) {
-                target.cooldowns.addCooldown(target.mainHandItem.item, data.dataList[1].expression.get(context, target).numberValue.toInt())
+                target.cooldowns.addCooldown(target.mainHandItem, data.dataList[1].expression.get(context, target).numberValue.toInt())
 
                 if (GunShieldManager.getShield(target) != null) {
                     SkillManager.trigger(TriggerType.ON_SHIELD_DISABLED, Context(target))

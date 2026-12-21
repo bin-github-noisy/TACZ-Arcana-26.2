@@ -7,6 +7,7 @@ import com.tacz.guns.client.model.bedrock.BedrockPart;
 import group.taczexpands.client.gui.GunContextManager;
 import group.taczexpands.client.gui.ScopeManager;
 import group.taczexpands.client.render.scope.ScopeLensComposition;
+import group.taczexpands.client.compat.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
@@ -33,16 +34,16 @@ public abstract class MixinFunctionalBedrockPart extends BedrockPart {
         super(name);
     }
 
-    @ModifyVariable(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V",
-            at = @At("HEAD"), argsOnly = true, remap = true)
+    @ModifyVariable(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V",
+            at = @At("HEAD"), argsOnly = true, index = 3, remap = true)
     private VertexConsumer taczexpands$trackingConsumer(VertexConsumer original) {
         return name != null && name.startsWith("util_track_")
                 ? ScopeLensComposition.trackingConsumer(original,
-                        Minecraft.getInstance().renderBuffers().bufferSource()) : original;
+                        MultiBufferSource.immediate()) : original;
     }
 
-    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", at = @At("HEAD"), cancellable = true, remap = true)
-    public void onPreRender(PoseStack poseStack, ItemDisplayContext transformType, VertexConsumer consumer, int light, int overlay, float red, float green, float blue, float alpha, CallbackInfo ci) {
+    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", at = @At("HEAD"), cancellable = true, remap = true)
+    public void onPreRender(PoseStack poseStack, ItemDisplayContext transformType, VertexConsumer consumer, VertexConsumer emissive, int light, int overlay, float red, float green, float blue, float alpha, CallbackInfo ci) {
         if (this.name == null) return;
 
         if (this.name.startsWith("util_api_")) {
@@ -73,8 +74,8 @@ public abstract class MixinFunctionalBedrockPart extends BedrockPart {
 
     }
 
-    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", at = @At("TAIL"), cancellable = true, remap = true)
-    public void onPostRender(PoseStack poseStack, ItemDisplayContext transformType, VertexConsumer consumer, int light, int overlay, float red, float green, float blue, float alpha, CallbackInfo ci) {
+    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", at = @At("TAIL"), cancellable = true, remap = true)
+    public void onPostRender(PoseStack poseStack, ItemDisplayContext transformType, VertexConsumer consumer, VertexConsumer emissive, int light, int overlay, float red, float green, float blue, float alpha, CallbackInfo ci) {
         if (this.name != null) {
             if (this.name.startsWith("util_track_") || this.name.startsWith("drop_point")) {
                 this.offsetX = taczexpands$storedOffsetX;

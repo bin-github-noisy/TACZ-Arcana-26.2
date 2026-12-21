@@ -16,6 +16,7 @@ import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
+import net.minecraft.world.phys.shapes.CollisionContext
 
 
 fun <T> modifyProperty(owner: LivingEntity, id: String, type: Class<T>, original: T): T {
@@ -48,8 +49,9 @@ fun predictBullet(
         Float.MAX_VALUE
     )
 
-    val startPos = owner.getEyePosition(mc.getDeltaFrameTime())
-    val startVelocity = owner.getViewVector(mc.getDeltaFrameTime()).scale(processedSpeed.toDouble())
+    val partialTick = mc.deltaTracker.getGameTimeDeltaPartialTick(false)
+    val startPos = owner.getEyePosition(partialTick)
+    val startVelocity = owner.getViewVector(partialTick).scale(processedSpeed.toDouble())
 
     var currentPos = startPos
     var currentVelocity = startVelocity
@@ -63,7 +65,7 @@ fun predictBullet(
                 nextPos,
                 ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE,
-                null
+                CollisionContext.empty()
             )
         )
         currentPos = nextPos

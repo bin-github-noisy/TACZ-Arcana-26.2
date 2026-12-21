@@ -61,5 +61,5 @@ object GunScriptAPIClient {
 
     fun getGuiScaledHeight(): Int = Minecraft.getInstance().window.guiScaledHeight
 
-    fun getGuiScale(): Double = Minecraft.getInstance().window.guiScale
+    fun getGuiScale(): Double = Minecraft.getInstance().window.guiScale.toDouble()
 }

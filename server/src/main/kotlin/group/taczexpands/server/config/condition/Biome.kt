@@ -5,8 +5,8 @@ import group.taczexpands.server.context.Context
 import group.taczexpands.server.util.checkContains
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.minecraft.resources.ResourceLocation
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.resources.Identifier
+import net.minecraft.core.registries.BuiltInRegistries
 import kotlin.jvm.optionals.getOrNull
 
 @Serializable
@@ -19,6 +19,6 @@ data class Biome(val biomes: List<String>, val useRegex: Boolean = false) : Cond
 
     override fun check(context: Context): Boolean {
         val level = context.self.level()
-        return biomes.checkContains(level.getBiome(context.self.blockPosition().below()).unwrapKey().getOrNull()?.location()?.toString() ?: "", useRegex)
+        return biomes.checkContains(level.getBiome(context.self.blockPosition().below()).unwrapKey().getOrNull()?.identifier()?.toString() ?: "", useRegex)
     }
 }

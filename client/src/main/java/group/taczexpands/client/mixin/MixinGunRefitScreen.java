@@ -9,9 +9,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import group.taczexpands.client.accessor.IAccessorPaintRefitScreen;
 import group.taczexpands.client.gui.paint.PaintEditorController;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
@@ -37,8 +39,8 @@ public abstract class MixinGunRefitScreen extends Screen implements IAccessorPai
         taczexpands$paint.initialize();
     }
 
-    @Inject(method = "render", at = @At("HEAD"), remap = true)
-    private void taczexpands$paintValidate(CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At("HEAD"), remap = true)
+    private void taczexpands$paintValidate(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         taczexpands$paint.validate();
     }
 
@@ -48,12 +50,12 @@ public abstract class MixinGunRefitScreen extends Screen implements IAccessorPai
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
-        if (button == 0 && taczexpands$paint.hasPointerCapture()) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 0 && taczexpands$paint.hasPointerCapture()) {
             setDragging(false);
-            return taczexpands$paint.mouseReleased(x, y, button);
+            return taczexpands$paint.mouseReleased(event);
         }
-        return super.mouseReleased(x, y, button);
+        return super.mouseReleased(event);
     }
 
     @Override

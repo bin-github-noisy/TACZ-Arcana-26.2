@@ -12,9 +12,9 @@ import com.tacz.guns.client.resource.index.ClientSlotAdapterIndex;
 import com.tacz.guns.util.RenderDistance;
 import group.taczexpands.client.render.paint.PaintResolver;
 import group.taczexpands.client.render.paint.PaintAttachmentSelection;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import group.taczexpands.client.compat.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.Pair;
@@ -32,8 +32,8 @@ public abstract class MixinPaintAttachmentRender {
             ItemStack gun, PoseStack pose, ItemDisplayContext context, RenderType type,
             int light, int overlay, float alpha, MultiBufferSource buffers, Operation<Void> original,
             @Local(argsOnly = true) ClientSlotAdapterIndex index) {
-        ResourceLocation base = index.getModelTexture();
-        ResourceLocation texture = PaintResolver.resolveAttachment(gun, index, base, false);
+        Identifier base = index.getModelTexture();
+        Identifier texture = PaintResolver.resolveAttachment(gun, index, base, false);
         original.call(model, attachment, gun, pose, context, taczexpands$type(type, base, texture),
                 light, overlay, alpha, buffers);
     }
@@ -43,8 +43,8 @@ public abstract class MixinPaintAttachmentRender {
             ItemStack gun, PoseStack pose, ItemDisplayContext context, RenderType type,
             int light, int overlay, float alpha, MultiBufferSource buffers, Operation<Void> original,
             @Local(argsOnly = true) ClientAttachmentVariantIndex index) {
-        ResourceLocation base = index.getModelTexture();
-        ResourceLocation texture = PaintResolver.resolveAttachment(gun, index, base, false);
+        Identifier base = index.getModelTexture();
+        Identifier texture = PaintResolver.resolveAttachment(gun, index, base, false);
         original.call(model, attachment, gun, pose, context, taczexpands$type(type, base, texture),
                 light, overlay, alpha, buffers);
     }
@@ -55,20 +55,20 @@ public abstract class MixinPaintAttachmentRender {
             int light, int overlay, float alpha, MultiBufferSource buffers, Operation<Void> original,
             @Local(argsOnly = true) ClientAttachmentIndex index,
             @Local ClientAttachmentVariantIndex variant,
-            @Local Pair<BedrockAttachmentModel, ResourceLocation> lod) {
+            @Local Pair<BedrockAttachmentModel, Identifier> lod) {
         // Mirror the native selection: a base attachment LOD wins over a replace variant.
         boolean useLod = lod != null && !context.firstPerson()
                 && !RenderDistance.inRenderHighPolyModelDistance(pose);
         Object selected = PaintAttachmentSelection.body(index, variant, useLod);
-        ResourceLocation base = useLod ? lod.getRight()
+        Identifier base = useLod ? lod.getRight()
                 : selected == variant ? variant.getModelTexture() : index.getModelTexture();
-        ResourceLocation texture = PaintResolver.resolveAttachment(gun, selected, base, useLod);
+        Identifier texture = PaintResolver.resolveAttachment(gun, selected, base, useLod);
         original.call(model, attachment, gun, pose, context, taczexpands$type(type, base, texture),
                 light, overlay, alpha, buffers);
     }
 
-    @Unique private static RenderType taczexpands$type(RenderType original, ResourceLocation base,
-                                                       ResourceLocation texture) {
+    @Unique private static RenderType taczexpands$type(RenderType original, Identifier base,
+                                                       Identifier texture) {
         if (texture == null || texture.equals(base)) return original;
         return original == RenderType.entityTranslucent(base)
                 ? RenderType.entityTranslucent(texture) : RenderType.entityCutout(texture);

@@ -32,14 +32,15 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.Holder
 import net.minecraft.core.Registry
+import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.boss.EnderDragonPart
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.projectile.ProjectileUtil
 import net.minecraft.world.item.ItemStack
@@ -51,7 +52,7 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
 import org.slf4j.Logger
 import java.util.function.BiFunction
 import java.util.function.Function
@@ -166,20 +167,9 @@ fun ItemStack.equalsLore(other: ItemStack): Boolean {
 }
 
 fun ItemStack.getRawLore(): List<String>? {
-    val item = this
-
-    if (!item.hasTag()) return null
-    val tag = item.tag!!
-    if (!tag.contains("display", 10)) return null
-    val displayTag = tag.getCompound("display")
-    if (!displayTag.contains("Lore", 9)) return null
-    val loreList = displayTag.getList("Lore", 8)
-    if (loreList.size <= 0) return null
-
-
-    return IntRange(0, loreList.size - 1).map {
-        loreList.getString(it)
-    }
+    val lore = this.get(DataComponents.LORE) ?: return null
+    if (lore.lines().isEmpty()) return null
+    return lore.lines().map { it.string }
 }
 
 fun Player.hasSolidGroundInFront(): Boolean {
@@ -481,12 +471,12 @@ fun MissileData.getTargetableEntityPredicator(): BiFunction<ServerPlayer, Entity
                 }
             } else {
                 if (line.startsWith("#")) {
-                    val tagKey = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation(line.removePrefix("#")))
+                    val tagKey = TagKey.create(Registries.ENTITY_TYPE, Identifier.parse(line.removePrefix("#")))
                     BiFunction<ServerPlayer, Entity, Boolean> { player, entity ->
-                        return@BiFunction entity.type.`is`(tagKey)
+                        return@BiFunction entity.type.builtInRegistryHolder().`is`(tagKey)
                     }
                 } else {
-                    val type = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation(line))
+                    val type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(line))
                     if (type == null) {
                         BiFunction<ServerPlayer, Entity, Boolean> { player, entity ->
                             return@BiFunction false
@@ -510,15 +500,15 @@ fun MissileData.getTargetableEntityPredicator(): BiFunction<ServerPlayer, Entity
     return this.targetableEntityPredicatorCache!!
 }
 
-data class TypeHolder<T>(val resourceKey: ResourceKey<Registry<T>>, val rawString: String) {
+data class TypeHolder<T : Any>(val resourceKey: ResourceKey<Registry<T>>, val rawString: String) {
     var tagKey: TagKey<T>? = null
-    var location: ResourceLocation? = null
+    var location: Identifier? = null
 
     init {
         if (rawString.startsWith("#")) {
-            tagKey = TagKey.create(resourceKey, ResourceLocation(rawString.removePrefix("#")))
+            tagKey = TagKey.create(resourceKey, Identifier.parse(rawString.removePrefix("#")))
         } else {
-            location = ResourceLocation(rawString)
+            location = Identifier.parse(rawString)
         }
     }
 
@@ -548,13 +538,13 @@ fun BulletExtraHolder.getBlockResistance(blockState: BlockState): BlockResistanc
 
         this.resistanceTable.blockResistanceCache = Function { blockState ->
             resolvedTable.forEach { (holder, resistance) ->
-                if (holder.`is`(blockState.blockHolder)) {
+                if (holder.`is`(blockState.typeHolder())) {
                     return@Function resistance
                 }
             }
 
             BulletManager.blockResistanceTable.forEach { (holder, resistance) ->
-                if (holder.`is`(blockState.blockHolder)) {
+                if (holder.`is`(blockState.typeHolder())) {
                     return@Function resistance
                 }
             }

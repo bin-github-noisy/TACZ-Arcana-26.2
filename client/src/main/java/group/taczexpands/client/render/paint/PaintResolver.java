@@ -15,22 +15,22 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /** Selects the static override or MODULE material for each rendered surface. */
 public final class PaintResolver {
     private PaintResolver() {}
-    public static ResourceLocation resolve(ItemStack stack, GunDisplayInstance display,
-                                            ResourceLocation original, boolean useGunLod) {
+    public static Identifier resolve(ItemStack stack, GunDisplayInstance display,
+                                            Identifier original, boolean useGunLod) {
         return resolve(stack, display, original, useGunLod, true);
     }
-    public static ResourceLocation resolve(ItemStack stack, GunDisplayInstance display,
-                                            ResourceLocation original, boolean useGunLod, boolean legacyAllowed) {
+    public static Identifier resolve(ItemStack stack, GunDisplayInstance display,
+                                            Identifier original, boolean useGunLod, boolean legacyAllowed) {
         if (display == null || original == null) return original;
         var displayId = GunDisplayIds.id(display);
         if (displayId == null) displayId = PaintQueries.displayId(stack);
-        ResourceLocation override = staticOverride(stack);
+        Identifier override = staticOverride(stack);
         if (displayId == null) return override != null && legacyAllowed ? override : original;
         var gun = PaintResources.gun(displayId);
         boolean independent = independentLod(display, gun, original, useGunLod);
@@ -45,8 +45,8 @@ public final class PaintResolver {
     }
 
     /** The selected base/variant/adapter index owns its UV, original texture and mask. */
-    public static ResourceLocation resolveAttachment(ItemStack gun, Object index,
-                                                      ResourceLocation original, boolean useLod) {
+    public static Identifier resolveAttachment(ItemStack gun, Object index,
+                                                      Identifier original, boolean useLod) {
         if (original == null) return null;
         var attachment = PaintResources.attachment(index);
         var recipe = PaintQueries.preparedRecipe(gun);
@@ -59,10 +59,10 @@ public final class PaintResolver {
                 surface, recipe, original);
     }
 
-    private static ResourceLocation painted(ItemStack stack, String kind, ResourceLocation display,
-                                             ResourceLocation model, PaintConfig.Surface config,
+    private static Identifier painted(ItemStack stack, String kind, Identifier display,
+                                             Identifier model, PaintConfig.Surface config,
                                              PaintResources.Surface surface, PaintResources.Recipe recipe,
-                                             ResourceLocation original) {
+                                             Identifier original) {
         if (!PaintResources.ready(surface, recipe)) return original;
         IGun item = IGun.getIGunOrNull(stack);
         var resolved = PaintParameters.resolve(recipe.config(), PaintState.read(
@@ -87,7 +87,7 @@ public final class PaintResolver {
     }
 
     private static boolean independentLod(GunDisplayInstance display, PaintResources.Gun gun,
-                                           ResourceLocation original, boolean useGunLod) {
+                                           Identifier original, boolean useGunLod) {
         if (!useGunLod) return false;
         if (!Objects.equals(original, display.getModelTexture())) return true;
         if (gun != null) return gun.far() != gun.near();
@@ -98,13 +98,13 @@ public final class PaintResolver {
                 && !Objects.equals(raw.getModelLocation(), raw.getGunLod().getModelLocation());
     }
 
-    private static final Map<String, Optional<ResourceLocation>> overrides = new HashMap<>();
+    private static final Map<String, Optional<Identifier>> overrides = new HashMap<>();
 
-    private static ResourceLocation staticOverride(ItemStack stack) {
+    private static Identifier staticOverride(ItemStack stack) {
         String value = GunExtras.INSTANCE.getOverrideTexture(stack);
         if (value == null) return null;
         return overrides.computeIfAbsent(value, key -> {
-            ResourceLocation location = ResourceLocation.tryParse(key);
+            Identifier location = Identifier.tryParse(key);
             return location != null && Minecraft.getInstance().getResourceManager().getResource(location).isPresent()
                     ? Optional.of(location) : Optional.empty();
         }).orElse(null);

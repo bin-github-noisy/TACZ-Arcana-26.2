@@ -1,18 +1,13 @@
 package group.taczexpands.client.gui
 
-import com.mojang.blaze3d.platform.GlStateManager
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexFormat
 import com.tacz.guns.entity.EntityKineticBullet
 import group.taczexpands.client.input.InputManager
 import group.taczexpands.common.entity.EntityKineticBulletShared
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.renderer.GameRenderer
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.resources.Identifier
 import net.minecraft.util.Mth
 import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraftforge.client.gui.overlay.ForgeGui
@@ -36,28 +31,23 @@ object TVOverlay : IGuiOverlay {
 
     val cardinalDirections = setOf(0, 90, 180, 270)
 
-    override fun render(gui: ForgeGui, guiGraphics: GuiGraphics, partialTicks: Float, screenWidth: Int, screenHeight: Int) {
+    override fun render(gui: ForgeGui, guiGraphics: GuiGraphicsExtractor, partialTicks: Float, screenWidth: Int, screenHeight: Int) {
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return
         val cameraEntity = mc.cameraEntity
         if (cameraEntity !is EntityKineticBullet) return
 
-        val camera = mc.gameRenderer.mainCamera
+        val camera = mc.gameRenderer.mainCamera()
 
         gui.setupOverlayRenderState(true, false)
 
         val textureID = cameraEntity.entityData.get(EntityKineticBulletShared.OVERLAY_TEXTURE_DATA_ACCESSOR)
         if (!textureID.isNullOrEmpty()) {
-            RenderSystem.disableDepthTest()
-            RenderSystem.depthMask(false)
-            guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f)
-            guiGraphics.blit(ResourceLocation(textureID), 0, 0, -90, 0.0f, 0.0f, screenWidth, screenHeight, screenWidth, screenHeight)
-            RenderSystem.depthMask(true)
-            RenderSystem.enableDepthTest()
-            guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f)
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse(textureID), 0, 0, 0f, 0f,
+                screenWidth, screenHeight, screenWidth, screenHeight, screenWidth, screenHeight)
         }
 
-        var yaw = camera.yRot % 360
+        var yaw = camera.yRot() % 360
         if (yaw < 0) yaw += 360
 
         xCenterPos = mc.window.guiScaledWidth / 2.0f
@@ -194,7 +184,7 @@ object TVOverlay : IGuiOverlay {
         drawXCenteredString(guiGraphics, mc.font, yaw.toInt().toString(), xCenterPos, yCompassBar + compassBarWidth + compassBarWidth / 2.0f, 0xffffff)
     }
 
-    private fun drawFullSizeDirection(graphics: GuiGraphics, yaw: Float, angle: Float, text: String?) {
+    private fun drawFullSizeDirection(graphics: GuiGraphicsExtractor, yaw: Float, angle: Float, text: String?) {
         val nDist = angleDistance(yaw, angle)
         if (abs(nDist) <= 90) {
             val nPos = xCenterPos + nDist * (compassBarLength / 180.0f)
@@ -206,7 +196,7 @@ object TVOverlay : IGuiOverlay {
         }
     }
 
-    private fun drawHalfSizeDirection(graphics: GuiGraphics, yaw: Float, angle: Float) {
+    private fun drawHalfSizeDirection(graphics: GuiGraphicsExtractor, yaw: Float, angle: Float) {
         val nDist = angleDistance(yaw, angle)
         if (abs(nDist) <= 90) {
             val nPos = xCenterPos + nDist * (compassBarLength / 180.0f)
@@ -214,18 +204,18 @@ object TVOverlay : IGuiOverlay {
         }
     }
 
-    fun drawXCenteredString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
+    fun drawXCenteredString(graphics: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, color: Int) {
         if (Minecraft.getInstance().options.backgroundForChatOnly().get())
             drawXCenteredShadowString(graphics, font, text, x, y, color)
         else drawXCenteredBoxedString(graphics, font, text, x, y, color)
     }
 
-    fun drawXCenteredShadowString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
+    fun drawXCenteredShadowString(graphics: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, color: Int) {
         val width = font.width(text).toFloat()
-        graphics.drawString(font, text, (x - width / 2).toInt(), y.toInt(), color, true)
+        graphics.text(font, text, (x - width / 2).toInt(), y.toInt(), color, true)
     }
 
-    fun drawXCenteredBoxedString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
+    fun drawXCenteredBoxedString(graphics: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, color: Int) {
         val mc = Minecraft.getInstance()
         val width = font.width(text)
         val height = font.lineHeight
@@ -236,23 +226,21 @@ object TVOverlay : IGuiOverlay {
         val backgroundColor = (Mth.clamp(mc.options.textBackgroundOpacity().get() * ((color shr 24) and 0xFF), 0.0, 255.0).toInt()) shl 24
         fillRect(graphics, x0, y, x0 + width1, y + height1, backgroundColor)
 
-        graphics.drawString(font, text, (x - width / 2).toInt(), (y + 2).toInt(), color, false)
-
-        RenderSystem.enableBlend()
+        graphics.text(font, text, (x - width / 2).toInt(), (y + 2).toInt(), color, false)
     }
 
-    fun drawYCenteredString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
+    fun drawYCenteredString(graphics: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, color: Int) {
         if (Minecraft.getInstance().options.backgroundForChatOnly().get())
             drawYCenteredShadowString(graphics, font, text, x, y, color)
         else drawYCenteredBoxedString(graphics, font, text, x, y, color)
     }
 
-    fun drawYCenteredShadowString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
+    fun drawYCenteredShadowString(graphics: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, color: Int) {
         val height = font.lineHeight
-        graphics.drawString(font, text, x.toInt(), (y - height / 2.0f).toInt(), color, true)
+        graphics.text(font, text, x.toInt(), (y - height / 2.0f).toInt(), color, true)
     }
 
-    fun drawYCenteredBoxedString(graphics: GuiGraphics, font: Font, text: String, x: Float, y: Float, color: Int) {
+    fun drawYCenteredBoxedString(graphics: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, color: Int) {
         val mc = Minecraft.getInstance()
         val width = font.width(text)
         val height = font.lineHeight
@@ -263,9 +251,7 @@ object TVOverlay : IGuiOverlay {
         val backgroundColor = (Mth.clamp(mc.options.textBackgroundOpacity().get() * ((color shr 24) and 0xFF), 0.0, 255.0).toInt()) shl 24
         fillRect(graphics, x0, y - height / 2.0f, x0 + width1, y - height / 2.0f + height1, backgroundColor)
 
-        graphics.drawString(font, text, x.toInt(), (y - height / 2.0f + 2).toInt(), color, false)
-
-        RenderSystem.enableBlend()
+        graphics.text(font, text, x.toInt(), (y - height / 2.0f + 2).toInt(), color, false)
     }
 
     private fun angleDistance(yaw: Float, other: Float): Float {
@@ -277,27 +263,7 @@ object TVOverlay : IGuiOverlay {
         }
     }
 
-    private fun fillRect(graphics: GuiGraphics, x0: Float, y0: Float, x1: Float, y1: Float, color: Int) {
-        RenderSystem.enableBlend()
-
-        RenderSystem.defaultBlendFunc()
-        RenderSystem.setShader(GameRenderer::getPositionColorShader)
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
-
-        val a = (color shr 24 and 255)
-        val r = (color shr 16 and 255)
-        val g = (color shr 8 and 255)
-        val b = (color and 255)
-        val tess = Tesselator.getInstance()
-        val builder = tess.builder
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR)
-        val matrix = graphics.pose().last().pose()
-        builder.vertex(matrix, x0, y1, 0.0f).color(r, g, b, a).endVertex()
-        builder.vertex(matrix, x1, y1, 0.0f).color(r, g, b, a).endVertex()
-        builder.vertex(matrix, x1, y0, 0.0f).color(r, g, b, a).endVertex()
-        builder.vertex(matrix, x0, y0, 0.0f).color(r, g, b, a).endVertex()
-        tess.end()
-
-        RenderSystem.defaultBlendFunc()
+    private fun fillRect(graphics: GuiGraphicsExtractor, x0: Float, y0: Float, x1: Float, y1: Float, color: Int) {
+        graphics.fill(x0.toInt(), y0.toInt(), x1.toInt(), y1.toInt(), color)
     }
 }

@@ -17,10 +17,10 @@ public class MixinClientIndexManager {
         ModelTargets.clear();
     }
 
+    // Paint and model targets are published from the gun display apply tail instead: the gun
+    // display table is reloaded after this method runs, so reading it here would see nothing.
     @Inject(method = "reload", at = @At("TAIL"))
      private static void onReload(CallbackInfo ci) {
         CustomDisplayManager.INSTANCE.onReload();
-        PaintResources.reload();
-        ModelTargets.refresh();
     }
 }

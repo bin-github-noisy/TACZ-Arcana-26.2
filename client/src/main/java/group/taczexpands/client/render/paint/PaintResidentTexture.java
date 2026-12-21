@@ -2,22 +2,23 @@ package group.taczexpands.client.render.paint;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
 import group.taczexpands.client.paint.PaintPbr;
-import group.taczexpands.client.render.ShaderTextureReferences;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 
-/** The actual GL owner tracked by the optional renderer's texture registry. */
+/** The actual GPU texture owner tracked by the optional renderer's texture registry. */
 public final class PaintResidentTexture extends DynamicTexture {
     private final PaintPbr.Sources pbr;
     private Uploaded normal, specular;
     private Runnable pbrRequest;
 
     PaintResidentTexture(PaintTexture.Prepared pixels, Runnable pbrRequest) {
-        super(pixels.color());
+        super(() -> "arcana paint resident", pixels.color());
         this.pbr = pixels.pbr();
         this.pbrRequest = pbrRequest;
-        // DynamicTexture has uploaded the image; only the GL texture is needed afterward.
+        // DynamicTexture has uploaded the image; only the GPU texture is needed afterward.
         setPixels(null);
         boolean complete = false;
         try {
@@ -43,25 +44,21 @@ public final class PaintResidentTexture extends DynamicTexture {
     public AbstractTexture normal() { return normal; }
     public AbstractTexture specular() { return specular; }
 
-    @Override public void setFilter(boolean blur, boolean mipmap) {
-        super.setFilter(blur, mipmap);
-        if (normal != null) normal.setFilter(blur, mipmap);
-        if (specular != null) specular.setFilter(blur, mipmap);
+    public void setFilter(boolean blur, boolean mipmap) {
+        applyFilter(blur, mipmap);
+        if (normal != null) normal.applyFilter(blur, mipmap);
+        if (specular != null) specular.applyFilter(blur, mipmap);
+    }
+
+    private void applyFilter(boolean blur, boolean mipmap) {
+        FilterMode filter = blur ? FilterMode.LINEAR : FilterMode.NEAREST;
+        this.sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE,
+                AddressMode.CLAMP_TO_EDGE, filter, filter, mipmap);
     }
 
     @Override public void close() {
-        // DynamicTexture.close skips releaseId when its CPU image is already absent.
-        super.close();
-        releaseId();
-    }
-
-    @Override public void releaseId() {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(this::releaseId);
-            return;
-        }
-        ShaderTextureReferences.clear(id);
-        super.releaseId();
+        if (getPixels() == null) releaseTextures();
+        else super.close();
         if (normal != null) normal.close();
         if (specular != null) specular.close();
     }
@@ -69,12 +66,17 @@ public final class PaintResidentTexture extends DynamicTexture {
     /** Generated maps share the resident's lifetime and release their upload buffers immediately. */
     private static final class Uploaded extends DynamicTexture {
         Uploaded(NativeImage image) {
-            super(image);
+            super(() -> "arcana paint map", image);
             setPixels(null);
         }
+        void applyFilter(boolean blur, boolean mipmap) {
+            FilterMode filter = blur ? FilterMode.LINEAR : FilterMode.NEAREST;
+            this.sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE,
+                    AddressMode.CLAMP_TO_EDGE, filter, filter, mipmap);
+        }
         @Override public void close() {
-            ShaderTextureReferences.clear(id);
-            releaseId();
+            if (getPixels() == null) releaseTextures();
+            else super.close();
         }
     }
 }

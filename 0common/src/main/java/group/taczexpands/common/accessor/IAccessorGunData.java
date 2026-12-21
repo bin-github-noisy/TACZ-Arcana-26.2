@@ -8,7 +8,7 @@ import group.taczexpands.common.data.GunExtraAmmo;
 import group.taczexpands.common.data.GunExtraHolder;
 import group.taczexpands.common.data.SwitchAmmoCondition;
 import group.taczexpands.common.nbt.GunExtras;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -59,7 +59,7 @@ public interface IAccessorGunData {
         return IAccessorGunData.getExtraHolder(gunIndex.getGunData());
     }
 
-    static boolean isValidAmmoId(GunData gunData, ItemStack gunItemStack, ResourceLocation location) {
+    static boolean isValidAmmoId(GunData gunData, ItemStack gunItemStack, Identifier location) {
         if (location == null) return false;
         if (getCurrentBaseAmmo(gunData, gunItemStack) == null && gunData.getAmmoId().equals(location)) {
             return true;
@@ -71,7 +71,7 @@ public interface IAccessorGunData {
     }
 
     @Nullable
-    static GunExtraAmmo getExtraAmmo(GunData gunData, ItemStack gunItemStack, ResourceLocation location, boolean containsBaseOverride) {
+    static GunExtraAmmo getExtraAmmo(GunData gunData, ItemStack gunItemStack, Identifier location, boolean containsBaseOverride) {
         if (location == null) return null;
         var list = getExtraAmmoList(gunData, gunItemStack);
         if (list == null) return null;
@@ -84,7 +84,15 @@ public interface IAccessorGunData {
     static GunExtraAmmo getCurrentExtraAmmo(GunData gunData, ItemStack gunItem) {
         if (gunItem == null) return null;
         var location = GunExtras.INSTANCE.getCurrentExtraAmmoId(gunItem);
-        return getExtraAmmo(gunData, gunItem, location, false);
+        var extra = getExtraAmmo(gunData, gunItem, location, false);
+        if (extra != null) return extra;
+        if (GunExtras.INSTANCE.getUsingUnderBarrel(gunItem)) {
+            var list = getExtraAmmoList(gunData, gunItem);
+            if (list != null && !list.isEmpty()) {
+                return list.get(0);
+            }
+        }
+        return null;
     }
 
     @Nullable
@@ -100,7 +108,7 @@ public interface IAccessorGunData {
         return getCurrentBaseAmmo(gunData, gunItem);
     }
 
-    static ResourceLocation getCurrentAmmoId(GunData gunData, ItemStack gunItem) {
+    static Identifier getCurrentAmmoId(GunData gunData, ItemStack gunItem) {
         var extraAmmo = getCurrentExtraAmmo(gunData, gunItem);
         if (extraAmmo == null) {
             var baseAmmo = getCurrentBaseAmmo(gunData, gunItem);
@@ -119,7 +127,15 @@ public interface IAccessorGunData {
                 return baseAmmo.getAmmoAmount();
             }
             return gunData.getAmmoAmount();
-        } else return extraAmmo.getAmmoAmount();
+        }
+        if (extraAmmo.isReferenceHidden()) {
+            var baseAmmo = getCurrentBaseAmmo(gunData, gunItem);
+            if (baseAmmo != null) {
+                return baseAmmo.getAmmoAmount();
+            }
+            return gunData.getAmmoAmount();
+        }
+        return extraAmmo.getAmmoAmount();
     }
 
     static int[] getCurrentExtendedMagAmmoAmount(GunData gunData, ItemStack gunItem) {
@@ -130,7 +146,15 @@ public interface IAccessorGunData {
                 return baseAmmo.getExtendedMagAmmoAmount();
             }
             return gunData.getExtendedMagAmmoAmount();
-        } else return extraAmmo.getExtendedMagAmmoAmount();
+        }
+        if (extraAmmo.isReferenceHidden()) {
+            var baseAmmo = getCurrentBaseAmmo(gunData, gunItem);
+            if (baseAmmo != null) {
+                return baseAmmo.getExtendedMagAmmoAmount();
+            }
+            return gunData.getExtendedMagAmmoAmount();
+        }
+        return extraAmmo.getExtendedMagAmmoAmount();
     }
 
     static BulletData getCurrentBulletData(GunData gunData, ItemStack gunItem) {

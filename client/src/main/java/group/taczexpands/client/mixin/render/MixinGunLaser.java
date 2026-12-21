@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.client.model.ExternalGunModel;
 import com.tacz.guns.client.renderer.external.ExternalGunEffects;
 import group.taczexpands.client.compat.sbm.ExternalGunRenderBridge;
-import net.minecraft.client.renderer.MultiBufferSource;
+import group.taczexpands.client.compat.MultiBufferSource;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

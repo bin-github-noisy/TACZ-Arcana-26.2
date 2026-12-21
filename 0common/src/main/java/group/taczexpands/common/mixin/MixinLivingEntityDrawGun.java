@@ -4,7 +4,7 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.entity.shooter.LivingEntityDrawGun;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import group.taczexpands.common.nbt.GunExtras;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
@@ -23,8 +23,8 @@ public class MixinLivingEntityDrawGun {
     @Unique
     ItemStack taczexpands$lastDrawItem = null;
 
-    @Redirect(method = "getDrawCoolDown", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
-    public ResourceLocation storeGetDrawItemStack(IGun instance, ItemStack itemStack) {
+    @Redirect(method = "getDrawCoolDown", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/Identifier;", remap = true))
+    public Identifier storeGetDrawItemStack(IGun instance, ItemStack itemStack) {
         taczexpands$lastDrawItem = itemStack;
         return instance.getGunId(itemStack);
     }
@@ -45,14 +45,14 @@ public class MixinLivingEntityDrawGun {
     @Unique
     private static ItemStack taczexpands$lastPutAwayItem = null;
 
-    @Redirect(method = "updatePutAwayTime", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
-    public ResourceLocation storeGetPutAwayItemStack(IGun instance, ItemStack itemStack) {
+    @Redirect(method = "updatePutAwayTime", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/Identifier;", remap = true))
+    public Identifier storeGetPutAwayItemStack(IGun instance, ItemStack itemStack) {
         taczexpands$lastShooter = shooter;
         taczexpands$lastPutAwayItem = itemStack;
         return instance.getGunId(itemStack);
     }
 
-    @Redirect(method = "lambda$updatePutAwayTime$1", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getPutAwayTime()F"))
+    @Redirect(method = "lambda$updatePutAwayTime$0", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getPutAwayTime()F"))
     private static float modifyPutAwayTime(GunData instance) {
         var putAwayTime = instance.getPutAwayTime();
         Float modifier = GunExtras.INSTANCE.getDrawTimeModifier(taczexpands$lastShooter, taczexpands$lastPutAwayItem);

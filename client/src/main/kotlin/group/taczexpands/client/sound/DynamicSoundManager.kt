@@ -3,7 +3,7 @@ package group.taczexpands.client.sound
 import group.taczexpands.common.TACZExpandsCommon
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.FileToIdConverter
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import java.util.ArrayDeque
 import java.util.concurrent.ConcurrentHashMap
 
@@ -13,8 +13,8 @@ object DynamicSoundManager {
 
     private val taczSoundLister = FileToIdConverter("tacz_sounds", ".ogg")
     private val cache = ConcurrentHashMap<String, ArrayDeque<DynamicSoundInstance>>()
-    private val soundResourceExistsCache = ConcurrentHashMap<ResourceLocation, Boolean>()
-    private val missingSoundWarned = ConcurrentHashMap.newKeySet<ResourceLocation>()
+    private val soundResourceExistsCache = ConcurrentHashMap<Identifier, Boolean>()
+    private val missingSoundWarned = ConcurrentHashMap.newKeySet<Identifier>()
 
     private var tickCount = 0
 
@@ -95,7 +95,7 @@ object DynamicSoundManager {
         }
     }
 
-    private fun hasSoundResource(minecraft: Minecraft, soundId: ResourceLocation): Boolean {
+    private fun hasSoundResource(minecraft: Minecraft, soundId: Identifier): Boolean {
         val exists = soundResourceExistsCache.computeIfAbsent(soundId) {
             minecraft.resourceManager.getResource(taczSoundLister.idToFile(it)).isPresent
         }

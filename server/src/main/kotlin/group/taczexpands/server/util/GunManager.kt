@@ -28,7 +28,7 @@ import group.taczexpands.server.context.Context
 import group.taczexpands.server.network.NetworkManager.sendToPlayer
 import group.taczexpands.server.skill.SkillManager
 import group.taczexpands.server.skill.TriggerType
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
@@ -257,7 +257,7 @@ object GunManager {
         return AttachmentExtras.getIsGenerated(attachmentItem) || VirtualOemAttachmentCompat.isMarked(attachmentItem)
     }
 
-    private fun unloadAmmoForAttachmentChange(iGun: IGun, gunItem: ItemStack, player: ServerPlayer, gunData: GunData?, ammoId: ResourceLocation?) {
+    private fun unloadAmmoForAttachmentChange(iGun: IGun, gunItem: ItemStack, player: ServerPlayer, gunData: GunData?, ammoId: Identifier?) {
         iGun.dropAllAmmo(player, gunItem)
         iGun.setCurrentAmmoCount(gunItem, 0)
         if (!iGun.hasBulletInBarrel(gunItem)) return

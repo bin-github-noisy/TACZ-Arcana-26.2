@@ -3,15 +3,12 @@ base {
 }
 
 loom {
-    mixin {
-        defaultRefmapName = "${mod_id}.server.refmap.json"
-    }
 }
 
 dependencies {
-    compileOnly project(":0common")
+    implementation project(":0common")
 
-    modCompileOnly rootProject.ext.tacz_dependency
+    implementation rootProject.ext.tacz_dependency
 
     include implementation("com.charleskorn.kaml:kaml:[0.104.0,0.105.0)") {
         exclude module: "kotlin-stdlib"
@@ -31,11 +28,10 @@ dependencies {
         exclude module: "kotlinx-serialization-core-jvm"
         exclude module: "okio-jvm"
     }
-    include implementation("com.squareup.okio:okio:[3.16.4,3.16.5)") {
+    include implementation("com.squareup.okio:okio-jvm:[3.16.4,3.16.5)") {
         exclude module: "kotlin-stdlib"
         exclude module: "kotlinx-serialization-json"
         exclude module: "kotlinx-serialization-core-jvm"
-        exclude module: "okio-jvm"
     }
     include implementation("net.thauvin.erik.urlencoder:urlencoder-lib:[1.6.0,1.6.1)") {
         exclude module: "kotlin-stdlib"

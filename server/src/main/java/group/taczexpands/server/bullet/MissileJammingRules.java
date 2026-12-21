@@ -6,12 +6,12 @@ import group.taczexpands.common.accessor.IAccessorGunData;
 import java.util.*;
 import java.util.function.Predicate;
 import kotlin.Pair;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public final class MissileJammingRules {
     private MissileJammingRules() {}
@@ -48,15 +48,15 @@ public final class MissileJammingRules {
                 double radius = Double.parseDouble(parts[2]);
                 if (!Double.isFinite(efficiency) || !Double.isFinite(radius) || efficiency < 0 || radius < 0) continue;
                 boolean tag = parts[0].startsWith("#");
-                ResourceLocation id = ResourceLocation.tryParse(tag ? parts[0].substring(1) : parts[0]);
+                Identifier id = Identifier.tryParse(tag ? parts[0].substring(1) : parts[0]);
                 if (id == null) continue;
                 Predicate<Entity> matches;
                 if (tag) {
                     TagKey<EntityType<?>> key = TagKey.create(Registries.ENTITY_TYPE, id);
-                    matches = entity -> entity.getType().is(key);
+                    matches = entity -> entity.getType().builtInRegistryHolder().is(key);
                 } else {
-                    if (!ForgeRegistries.ENTITY_TYPES.containsKey(id)) continue;
-                    EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(id);
+                    if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)) continue;
+                    EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(id);
                     if (type == null) continue;
                     matches = entity -> entity.getType() == type;
                 }

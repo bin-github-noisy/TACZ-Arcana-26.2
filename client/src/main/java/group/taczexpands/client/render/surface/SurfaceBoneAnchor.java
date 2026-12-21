@@ -194,7 +194,7 @@ public final class SurfaceBoneAnchor {
             Vector3f offset = new Vector3f(0, -1.5f, 0);
             if (index.getModelTexture() != null) add(layers, index.getAttachmentModel(), mount, offset);
         }
-        return new Equipment(mc.player, mc.level, mc.player.getInventory().selected, model, List.copyOf(layers));
+        return new Equipment(mc.player, mc.level, mc.player.getInventory().getSelectedSlot(), model, List.copyOf(layers));
     }
 
     private static void add(List<Layer> layers, BedrockModel model, String mount, Vector3f offset) {

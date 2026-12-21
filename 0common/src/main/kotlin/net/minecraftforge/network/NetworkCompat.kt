@@ -2,7 +2,7 @@ package net.minecraftforge.network
 
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
@@ -55,15 +55,15 @@ class NetworkEvent {
 }
 
 class PacketTarget internal constructor(
-    private val action: (ResourceLocation, FriendlyByteBuf) -> Unit
+    private val action: (Identifier, FriendlyByteBuf) -> Unit
 ) {
-    internal fun send(channel: ResourceLocation, buf: FriendlyByteBuf) {
+    internal fun send(channel: Identifier, buf: FriendlyByteBuf) {
         action(channel, buf)
     }
 }
 
 class PacketDistributor<T> internal constructor(
-    private val action: (ResourceLocation, FriendlyByteBuf, T) -> Unit
+    private val action: (Identifier, FriendlyByteBuf, T) -> Unit
 ) {
     fun with(input: Supplier<T>): PacketTarget {
         return PacketTarget { channel, buf -> action(channel, buf, input.get()) }
@@ -124,7 +124,7 @@ class PacketDistributor<T> internal constructor(
             }
         }
 
-        private fun sendToTracking(channel: ResourceLocation, buf: FriendlyByteBuf, entity: Entity, includeSelf: Boolean) {
+        private fun sendToTracking(channel: Identifier, buf: FriendlyByteBuf, entity: Entity, includeSelf: Boolean) {
             val server = ServerLifecycleHooks.getCurrentServerOrNull() ?: return
             if (includeSelf && entity is ServerPlayer) {
                 ServerNetworking.send(entity, channel, buf)
@@ -146,7 +146,7 @@ object NetworkRegistry {
 
     @JvmStatic
     fun newSimpleChannel(
-        name: ResourceLocation,
+        name: Identifier,
         networkProtocolVersion: Supplier<String>,
         clientAcceptedVersions: java.util.function.Predicate<String>,
         serverAcceptedVersions: java.util.function.Predicate<String>

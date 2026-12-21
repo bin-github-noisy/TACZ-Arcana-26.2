@@ -1,9 +1,6 @@
 package group.taczexpands.client
 
 import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.VertexFormat
 import com.tacz.guns.api.item.attachment.AttachmentType
 import com.tacz.guns.client.particle.AmmoParticleSpawner
 import com.tacz.guns.entity.EntityKineticBullet
@@ -29,7 +26,6 @@ import group.taczexpands.client.network.s2c.S2CRotationStateHandler
 import group.taczexpands.client.override.BeamRendererOverride
 import group.taczexpands.client.render.Flashlight
 import group.taczexpands.client.render.HookManager
-import group.taczexpands.client.render.ShaderResourceProvider
 import group.taczexpands.client.render.paint.PaintResources
 import group.taczexpands.client.render.particle.SnowstormParticles
 import group.taczexpands.client.render.surface.SurfaceBackend
@@ -45,21 +41,11 @@ import group.taczexpands.common.nbt.GunExtras
 import group.taczexpands.common.network.RotationNetwork
 import group.taczexpands.common.util.sendModMessage
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry
-import net.minecraft.Util
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
-import net.minecraft.client.renderer.RenderStateShard
-import net.minecraft.client.renderer.RenderStateShard.TextureStateShard
-import net.minecraft.client.renderer.RenderStateShard.TransparencyStateShard
-import net.minecraft.client.renderer.RenderType
-import net.minecraft.client.renderer.RenderType.CompositeState
-import net.minecraft.client.renderer.ShaderInstance
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.resources.PreparableReloadListener
-import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.util.Mth
-import net.minecraft.util.profiling.ProfilerFiller
 import net.minecraft.world.phys.Vec3
 import group.taczexpands.common.compat.forge.Dist
 import net.minecraftforge.client.event.*
@@ -72,16 +58,14 @@ import group.taczexpands.common.eventbus.SubscribeEvent
 import net.minecraftforge.fml.DistExecutor
 import net.minecraftforge.fml.ModLoadingContext
 import net.minecraftforge.fml.common.EventBusSubscriber.Bus
-import net.minecraftforge.fml.config.ModConfig
+import net.neoforged.fml.config.ModConfig
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
 import org.slf4j.Logger
 import thedarkcolour.kotlinforforge.forge.MOD_BUS
 import java.io.File
-import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
-import java.util.function.Function
 import java.util.function.Supplier
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -106,67 +90,6 @@ class TACZExpandsClient {
         var _configPath: File? = null
         val configPath: File
             get() = _configPath!!
-
-        var _blitScreenScopeShader: ShaderInstance? = null
-        var _thermalImagingShaderArmor: ShaderInstance? = null
-        var _thermalImagingShaderEntity: ShaderInstance? = null
-        var _thermalImagingShaderEntityTranslucent: ShaderInstance? = null
-        var _CursorShader: ShaderInstance? = null
-
-        fun getBlitScreenScopeShader(): ShaderInstance {
-            if (_blitScreenScopeShader == null) {
-                _blitScreenScopeShader = ShaderInstance(
-                    ShaderResourceProvider,
-                    "taczexpands_blit_screen_scope",
-                    DefaultVertexFormat.BLIT_SCREEN
-                )
-            }
-            return _blitScreenScopeShader!!
-        }
-
-        fun getThermalImagingShaderArmor(): ShaderInstance {
-            if (_thermalImagingShaderArmor == null) {
-                _thermalImagingShaderArmor = ShaderInstance(
-                    ShaderResourceProvider,
-                    "taczexpands_rendertype_armor_cutout_no_cull",
-                    DefaultVertexFormat.NEW_ENTITY
-                )
-            }
-            return _thermalImagingShaderArmor!!
-        }
-
-        fun getThermalImagingShaderEntity(): ShaderInstance {
-            if (_thermalImagingShaderEntity == null) {
-                _thermalImagingShaderEntity = ShaderInstance(
-                    ShaderResourceProvider,
-                    "taczexpands_rendertype_entity_cutout_no_cull",
-                    DefaultVertexFormat.NEW_ENTITY
-                )
-            }
-            return _thermalImagingShaderEntity!!
-        }
-
-        fun getThermalImagingShaderEntityTranslucent(): ShaderInstance {
-            if (_thermalImagingShaderEntityTranslucent == null) {
-                _thermalImagingShaderEntityTranslucent = ShaderInstance(
-                    ShaderResourceProvider,
-                    "taczexpands_rendertype_entity_translucent",
-                    DefaultVertexFormat.NEW_ENTITY
-                )
-            }
-            return _thermalImagingShaderEntityTranslucent!!
-        }
-
-        fun getCursorShader(): ShaderInstance {
-            if (_CursorShader == null) {
-                _CursorShader = ShaderInstance(
-                    ShaderResourceProvider,
-                    "taczexpands_rendertype_cursor",
-                    DefaultVertexFormat.NEW_ENTITY
-                )
-            }
-            return _CursorShader!!
-        }
 
         fun isAdvancedRendering(): Boolean {
             if (!ClientConfig.enableRenderFunc.get()) return false
@@ -232,25 +155,6 @@ class TACZExpandsClient {
                 )?.nightVision ?: return false
             }
             return false
-        }
-
-        val CURSOR: Function<ResourceLocation, RenderType> = Util.memoize { p_286173_: ResourceLocation? ->
-            val `rendertype$compositestate` = CompositeState.builder()
-                .setShaderState(RenderStateShard.ShaderStateShard(::getCursorShader))
-                .setTextureState(TextureStateShard(p_286173_, false, false))
-                .setTransparencyState(TransparencyStateShard("no_transparency", {
-                    RenderSystem.disableBlend()
-                }, {})).setLightmapState(RenderStateShard.LightmapStateShard(true))
-                .setOverlayState(RenderStateShard.OverlayStateShard(true)).createCompositeState(true)
-            RenderType.create(
-                "cursor",
-                DefaultVertexFormat.NEW_ENTITY,
-                VertexFormat.Mode.QUADS,
-                256,
-                true,
-                false,
-                `rendertype$compositestate`
-            )
         }
     }
 
@@ -331,14 +235,14 @@ class TACZExpandsClient {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     fun onCameraSetup(event: ViewportEvent.ComputeCameraAngles) {
-        val entity = event.camera.entity
+        val entity = event.camera.entity()
         if (entity is EntityKineticBullet) {
             InputManager.updateClamp()
             if (!entity.entityData.get(EntityKineticBulletShared.TV_ROTATION_LOCK_DATA_ACCESSOR)) {
                 event.yaw = InputManager.yaw
                 event.pitch = InputManager.pitch
             } else {
-                val partialTicks = Minecraft.getInstance().getDeltaFrameTime()
+                val partialTicks = Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false)
                 val missileYaw = -(Mth.lerp(partialTicks, entity.yRotO, entity.yRot))
                 val missilePitch = -(Mth.lerp(partialTicks, entity.xRotO, entity.xRot))
 
@@ -401,27 +305,19 @@ class TACZExpandsClient {
             if (player == mc.cameraEntity) {
                 val pPartialTick = event.partialTick
                 val pEntity = player
-                val pCamPos = event.camera.position
+                val pCamPos = event.camera.position()
                 val d0 = Mth.lerp(pPartialTick.toDouble(), pEntity.xOld, pEntity.getX())
                 val d1 = Mth.lerp(pPartialTick.toDouble(), pEntity.yOld, pEntity.getY())
                 val d2 = Mth.lerp(pPartialTick.toDouble(), pEntity.zOld, pEntity.getZ())
 
-                val renderer = mc.entityRenderDispatcher.getRenderer(pEntity)
-                val renderOffset = renderer.getRenderOffset(pEntity, pPartialTick)
                 val pX = d0 - pCamPos.x
                 val pY = d1 - pCamPos.y
                 val pZ = d2 - pCamPos.z
                 val pPoseStack = event.poseStack
-                val buffer = mc.renderBuffers().bufferSource()
 
-                val x: Double = pX + renderOffset.x()
-                val y: Double = pY + renderOffset.y()
-                val z: Double = pZ + renderOffset.z()
                 pPoseStack.pushPose()
-                pPoseStack.translate(x, y, z)
-                HookManager.render(pEntity, pPartialTick, pPoseStack, buffer)
-                buffer.endLastBatch()
-                buffer.endBatch(RenderType.leash())
+                pPoseStack.translate(pX.toFloat(), pY.toFloat(), pZ.toFloat())
+                HookManager.render(pEntity, pPartialTick, pPoseStack, event.submitNodeCollector)
                 pPoseStack.popPose()
             }
         }
@@ -493,70 +389,14 @@ class TACZExpandsClient {
         PaintResources.registerReloadListeners(event)
         event.registerReloadListener(object : PreparableReloadListener {
             override fun reload(
+                sharedState: PreparableReloadListener.SharedState,
+                prepareExecutor: Executor,
                 stage: PreparableReloadListener.PreparationBarrier,
-                p1: ResourceManager,
-                p2: ProfilerFiller,
-                p3: ProfilerFiller,
-                p4: Executor,
                 gameExecutor: Executor
             ): CompletableFuture<Void> {
                 return CompletableFuture.runAsync({
-                    RenderSystem.recordRenderCall {
-                        Flashlight.reset()
-                        DynamicSoundManager.clearSoundResourceCache()
-                        if (_blitScreenScopeShader != null) {
-                            _blitScreenScopeShader!!.close()
-                            _blitScreenScopeShader = null
-                        }
-                        if (_thermalImagingShaderArmor != null) {
-                            _thermalImagingShaderArmor!!.close()
-                            _thermalImagingShaderArmor = null
-                        }
-                        if (_thermalImagingShaderEntity != null) {
-                            _thermalImagingShaderEntity!!.close()
-                            _thermalImagingShaderEntity = null
-                        }
-                        if (_thermalImagingShaderEntityTranslucent != null) {
-                            _thermalImagingShaderEntityTranslucent!!.close()
-                            _thermalImagingShaderEntityTranslucent = null
-                        }
-
-                        if (_CursorShader != null) {
-                            _CursorShader!!.close()
-                            _CursorShader = null
-                        }
-                        try {
-                            _blitScreenScopeShader = ShaderInstance(
-                                ShaderResourceProvider,
-                                "taczexpands_blit_screen_scope",
-                                DefaultVertexFormat.BLIT_SCREEN
-                            )
-                            _thermalImagingShaderArmor = ShaderInstance(
-                                ShaderResourceProvider,
-                                "taczexpands_rendertype_armor_cutout_no_cull",
-                                DefaultVertexFormat.NEW_ENTITY
-                            )
-                            _thermalImagingShaderEntity = ShaderInstance(
-                                ShaderResourceProvider,
-                                "taczexpands_rendertype_entity_cutout_no_cull",
-                                DefaultVertexFormat.NEW_ENTITY
-                            )
-
-                            _thermalImagingShaderEntityTranslucent = ShaderInstance(
-                                ShaderResourceProvider,
-                                "taczexpands_rendertype_entity_translucent",
-                                DefaultVertexFormat.NEW_ENTITY
-                            )
-                            _CursorShader = ShaderInstance(
-                                ShaderResourceProvider,
-                                "taczexpands_rendertype_cursor",
-                                DefaultVertexFormat.NEW_ENTITY
-                            )
-
-                        } catch (e: IOException) {
-                            LOGGER.error("Failed to load Arcana shader resources", e)
-                        }
-                    }
+                    Flashlight.reset()
+                    DynamicSoundManager.clearSoundResourceCache()
                 }, gameExecutor).thenCompose(stage::wait)
             }
 

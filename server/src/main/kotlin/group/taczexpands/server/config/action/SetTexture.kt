@@ -15,7 +15,7 @@ import group.taczexpands.server.skill.Skill
 import group.taczexpands.server.util.GunManager
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 
 @Serializable

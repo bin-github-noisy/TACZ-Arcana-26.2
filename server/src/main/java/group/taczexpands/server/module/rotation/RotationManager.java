@@ -60,7 +60,7 @@ public final class RotationManager {
             position = player.position();
             pose = player.getPose();
             heldItem = player.getMainHandItem();
-            selectedSlot = player.getInventory().selected;
+            selectedSlot = player.getInventory().getSelectedSlot();
             dimension = player.level().dimension();
 
             double yaw = spec.getYawReference().equals("CURRENT") ? player.getYRot() : spec.getYawCenter();
@@ -80,7 +80,7 @@ public final class RotationManager {
                 || (spec.getReleaseOnMove() && player.position().distanceToSqr(position) > MOVEMENT_RELEASE_DISTANCE_SQUARED)
                 || (spec.getReleaseOnPoseChange() && player.getPose() != pose)
                 || (spec.getReleaseOnItemChange()
-                    && (player.getMainHandItem() != heldItem || player.getInventory().selected != selectedSlot));
+                    && (player.getMainHandItem() != heldItem || player.getInventory().getSelectedSlot() != selectedSlot));
         }
     }
 
@@ -165,7 +165,7 @@ public final class RotationManager {
         var entries = STATES.get(player);
         List<RotationLimit> limits = entries == null ? List.of() : entries.values().stream().map(entry -> entry.limit).toList();
         RotationNetwork.send(player, new S2CRotationState(REVISION.incrementAndGet(), player.getId(),
-            player.level().dimension().location().toString(), limits));
+            player.level().dimension().identifier().toString(), limits));
     }
 
     public static void tick(TickEvent.ServerTickEvent event) {

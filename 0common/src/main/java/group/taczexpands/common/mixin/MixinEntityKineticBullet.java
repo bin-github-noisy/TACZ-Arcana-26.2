@@ -9,9 +9,12 @@ import group.taczexpands.common.accessor.IAccessorBulletData;
 import group.taczexpands.common.data.HookData;
 import group.taczexpands.common.entity.EntityKineticBulletShared;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -111,20 +114,20 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
         return taczexpands$isHook;
     }
 
-    @Override
-    protected void defineSynchedData() {
-        this.entityData.define(EntityKineticBulletShared.INSTANCE.getIS_MISSILE_TICK_DATA_ACCESSOR(), false);
-        this.entityData.define(EntityKineticBulletShared.INSTANCE.getOVERLAY_TEXTURE_DATA_ACCESSOR(), "");
-        this.entityData.define(EntityKineticBulletShared.INSTANCE.getTV_SPEED_DATA_ACCESSOR(), 0.0f);
-        this.entityData.define(EntityKineticBulletShared.INSTANCE.getMAX_SPEED_DATA_ACCESSOR(), 10.0f);
-        this.entityData.define(EntityKineticBulletShared.INSTANCE.getACCELERATION_LIMIT_DATA_ACCESSOR(), 0.0f);
-        this.entityData.define(EntityKineticBulletShared.INSTANCE.getTV_ROTATION_CLAMP_DATA_ACCESSOR(), false);
-        this.entityData.define(EntityKineticBulletShared.INSTANCE.getTV_ROTATION_LOCK_DATA_ACCESSOR(), false);
-        this.entityData.define(EntityKineticBulletShared.INSTANCE.getTV_ROTATION_CLAMP_MODIFIER_DATA_ACCESSOR(), 1.0f);
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
+    private void taczexpands$addSynchedData(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(EntityKineticBulletShared.INSTANCE.getIS_MISSILE_TICK_DATA_ACCESSOR(), false);
+        builder.define(EntityKineticBulletShared.INSTANCE.getOVERLAY_TEXTURE_DATA_ACCESSOR(), "");
+        builder.define(EntityKineticBulletShared.INSTANCE.getTV_SPEED_DATA_ACCESSOR(), 0.0f);
+        builder.define(EntityKineticBulletShared.INSTANCE.getMAX_SPEED_DATA_ACCESSOR(), 10.0f);
+        builder.define(EntityKineticBulletShared.INSTANCE.getACCELERATION_LIMIT_DATA_ACCESSOR(), 0.0f);
+        builder.define(EntityKineticBulletShared.INSTANCE.getTV_ROTATION_CLAMP_DATA_ACCESSOR(), false);
+        builder.define(EntityKineticBulletShared.INSTANCE.getTV_ROTATION_LOCK_DATA_ACCESSOR(), false);
+        builder.define(EntityKineticBulletShared.INSTANCE.getTV_ROTATION_CLAMP_MODIFIER_DATA_ACCESSOR(), 1.0f);
     }
 
-    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V", at = @At("TAIL"))
-    public void onPostInit(EntityType type, Level worldIn, LivingEntity throwerIn, ItemStack gunItem, ResourceLocation ammoId, ResourceLocation gunId, ResourceLocation gunDisplayId, boolean isTracerAmmo, GunData gunData, BulletData bulletData, CallbackInfo ci) {
+    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V", at = @At("TAIL"))
+    public void onPostInit(EntityType type, Level worldIn, LivingEntity throwerIn, ItemStack gunItem, Identifier ammoId, Identifier gunId, Identifier gunDisplayId, boolean isTracerAmmo, GunData gunData, BulletData bulletData, CallbackInfo ci) {
         this.taczexpands$bulletDataForPredicate = bulletData;
         this.taczexpands$hookData = IAccessorBulletData.getBulletExtraHolder(bulletData).hookData;
         this.taczexpands$isHook = taczexpands$hookData.isHook;
@@ -137,7 +140,13 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
 
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/entity/EntityKineticBullet;onBulletTick()V", shift = At.Shift.AFTER, remap = false), cancellable = true)
     public void onPreTick(CallbackInfo ci) {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
+            InterpolationHandler interpolation = this.getInterpolation();
+            if (interpolation != null && interpolation.hasActiveInterpolation()) {
+                interpolation.interpolate();
+            }
+        }
+        if (this.level().isClientSide()) {
             var missileTick = this.entityData.get(EntityKineticBulletShared.INSTANCE.getIS_MISSILE_TICK_DATA_ACCESSOR());
             if (!missileTick) return;
 
@@ -149,7 +158,7 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
             }
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.getRemovalReason() == RemovalReason.DISCARDED) return;
 
             var tickDelegate = EntityKineticBulletShared.INSTANCE.getOnMissileBulletTickDelegate();
@@ -177,7 +186,7 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
             }
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             float newYaw = this.getYRot();
             float newPitch = this.getXRot();
 
@@ -209,28 +218,12 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
                 nextZ = endpoint.z;
             }
 
-            this.moveTo(nextX, nextY, nextZ, newYaw, newPitch);
+            this.absSnapTo(nextX, nextY, nextZ, newYaw, newPitch);
 
             if (taczexpands$isSecondTick) {
                 this.yRotO = newYaw;
                 this.xRotO = newPitch;
                 taczexpands$isSecondTick = false;
-            }
-        }
-
-        if (this.level().isClientSide) {
-            if (this.lerpSteps > 0) {
-                double nextX = this.getX() + (this.lerpX - this.getX()) / (double) this.lerpSteps;
-                double nextY = this.getY() + (this.lerpY - this.getY()) / (double) this.lerpSteps;
-                double nextZ = this.getZ() + (this.lerpZ - this.getZ()) / (double) this.lerpSteps;
-
-                float nextYaw = (float) (this.getYRot() + Mth.wrapDegrees(this.lerpYRot - (double) this.getYRot()) / (double) this.lerpSteps);
-                float nextPitch = (float) (this.getXRot() + (this.lerpXRot - (double) this.getXRot()) / (double) this.lerpSteps);
-
-                this.lerpSteps--;
-
-                this.setPos(nextX, nextY, nextZ);
-                this.setRot(nextYaw, nextPitch);
             }
         }
 
@@ -240,25 +233,13 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
     }
 
     @Unique
-    private int lerpSteps = 0;
-    @Unique
-    private double lerpX = 0.0;
-    @Unique
-    private double lerpY = 0.0;
-    @Unique
-    private double lerpZ = 0.0;
-    @Unique
-    private float lerpYRot = 0.0f;
-    @Unique
-    private float lerpXRot = 0.0f;
+    private InterpolationHandler taczexpands$interpolation;
 
     @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int lerpSteps, boolean pTeleport) {
-        this.lerpX = x;
-        this.lerpY = y;
-        this.lerpZ = z;
-        this.lerpYRot = yRot;
-        this.lerpXRot = xRot;
-        this.lerpSteps = lerpSteps;
+    public InterpolationHandler getInterpolation() {
+        if (taczexpands$interpolation == null) {
+            taczexpands$interpolation = new InterpolationHandler((Entity) (Object) this);
+        }
+        return taczexpands$interpolation;
     }
 }

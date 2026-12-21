@@ -10,8 +10,8 @@ import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.client.resource.index.*;
 import java.util.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
+import group.taczexpands.client.compat.MultiBufferSource;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.*;
@@ -47,7 +47,7 @@ public final class FlashlightLodRenderer {
         final ItemStack gun;
         final BedrockGunModel low;
         final GunDisplayInstance display;
-        final Set<ResourceLocation> nativeLamps = new HashSet<>();
+        final Set<Identifier> nativeLamps = new HashSet<>();
 
         Context(ItemStack gun, BedrockGunModel low, GunDisplayInstance display) {
             parent = current;
@@ -124,7 +124,7 @@ public final class FlashlightLodRenderer {
             if (item.isEmpty()) item = gun.getBuiltinAttachment(c.gun, type);
             IAttachment attachment = IAttachment.getIAttachmentOrNull(item);
             if (attachment == null) continue;
-            ResourceLocation id = attachment.getAttachmentId(item);
+            Identifier id = attachment.getAttachmentId(item);
             if (c.nativeLamps.contains(id)) {
                 continue;
             }

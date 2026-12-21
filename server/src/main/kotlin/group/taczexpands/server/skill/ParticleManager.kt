@@ -5,17 +5,18 @@ import group.taczexpands.common.network.v2.s2c.S2CParticleEffect
 import group.taczexpands.server.network.NetworkManager
 import group.taczexpands.server.util.LOGGER
 import kotlinx.serialization.Serializable
+import net.minecraft.commands.arguments.ParticleArgument
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleType
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraft.world.phys.Vec3
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
 
 object ParticleEmitterManager {
     private val emitters = mutableListOf<Emitter>()
@@ -104,21 +105,20 @@ class Emitter(
     }
 
     fun <T : ParticleOptions> getType(type: String): ParticleType<T>? {
-        return ForgeRegistries.PARTICLE_TYPES.getValue(ResourceLocation(type)) as? ParticleType<T>
+        return BuiltInRegistries.PARTICLE_TYPE.getValue(Identifier.parse(type)) as? ParticleType<T>
     }
 
     private fun spawnParticles(locations: List<Vec3>) {
         val players = level.players()
 
-        val particle = getType<ParticleOptions>(type) ?: return
-        val options = particle.deserializer.fromCommand(particle, StringReader(extraParam))
+        val options = ParticleArgument.readParticle(StringReader(type + extraParam), level.registryAccess())
 
         for (player in players) {
             if (player.distanceToSqr(location) > 256 * 256) continue
             for (pos in locations) {
                 val packet = ClientboundLevelParticlesPacket(
                     options,
-                    false, pos.x, pos.y, pos.z, 0f, 0f, 0f, 0f, 1
+                    false, false, pos.x, pos.y, pos.z, 0f, 0f, 0f, 0f, 1
                 )
                 player.connection.send(packet)
             }

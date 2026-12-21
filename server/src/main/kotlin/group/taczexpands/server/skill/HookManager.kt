@@ -54,7 +54,7 @@ fun applyScaledPullForce(entity: LivingEntity, targetPosition: Vec3, maxForce: D
     val newMovement = entity.deltaMovement.add(pullForce.x, finalForceY, pullForce.z)
 
     entity.setDeltaMovement(newMovement)
-    entity.hasImpulse = true
+    entity.hurtMarked = true
 
     if (entity is ServerPlayer) {
         NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.SetVelocity, velocity = newMovement), entity)
@@ -258,4 +258,3 @@ object HookManager {
         }
     }
 }
-

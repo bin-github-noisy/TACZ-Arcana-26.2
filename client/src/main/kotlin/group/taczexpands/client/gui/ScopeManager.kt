@@ -1,6 +1,5 @@
 package group.taczexpands.client.gui
 
-import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
 import com.tacz.guns.api.item.IGun
 import com.tacz.guns.client.model.BedrockAttachmentModel
@@ -29,7 +28,7 @@ object ScopeManager {
         get() = field
         set(value) {
             field = value
-            lastCameraPos = Minecraft.getInstance().gameRenderer.mainCamera.position
+            lastCameraPos = Minecraft.getInstance().gameRenderer.mainCamera().position()
         }
     var lastCameraPos = Vec3.ZERO
     var lastScopeModel: BedrockAttachmentModel? = null
@@ -66,7 +65,7 @@ object ScopeManager {
     }
 
     fun getCurrentTime(): Float {
-        return max(0.0f, time.toFloat() - (1.0f - Minecraft.getInstance().getDeltaFrameTime()))
+        return max(0.0f, time.toFloat() - (1.0f - Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false)))
     }
 
     fun worldToNdc(pos: Vec3): Vector4f {
@@ -157,7 +156,7 @@ object ScopeManager {
         val player = Minecraft.getInstance().player ?: return onProgressRollback(part, poseStack)
         val targetEntity = player.level().getEntity(target) ?: return onProgressRollback(part, poseStack)
 
-        val lerpPercent = 1.0f - Minecraft.getInstance().getDeltaFrameTime().toDouble()
+        val lerpPercent = 1.0f - Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false).toDouble()
         val deltaX = Mth.lerp(lerpPercent, targetEntity.x, targetEntity.xo) - targetEntity.x
         val deltaY = Mth.lerp(lerpPercent, targetEntity.y, targetEntity.yo) - targetEntity.y
         val deltaZ = Mth.lerp(lerpPercent, targetEntity.z, targetEntity.zo) - targetEntity.z
@@ -179,7 +178,7 @@ object ScopeManager {
     }
 
     private fun markerOffset(part: BedrockPart, poseStack: PoseStack, targetNdcPos: Vector4f): Vector4f? {
-        val invertedProjectionMatrix = Matrix4f(RenderSystem.getProjectionMatrix()).invert()
+        val invertedProjectionMatrix = Matrix4f(lastProjectionMatrix).invert()
         val invertedViewMatrix = Matrix4f(poseStack.last().pose()).invert()
 
         targetNdcPos.mulProject(invertedProjectionMatrix)

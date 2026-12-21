@@ -1,10 +1,14 @@
 package group.taczexpands.server.nbt
 
+import com.mojang.serialization.Codec
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.ListTag
 import net.minecraft.nbt.Tag
+import net.minecraft.resources.Identifier
+import net.minecraft.util.datafix.DataFixTypes
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.saveddata.SavedData
+import net.minecraft.world.level.saveddata.SavedDataType
 import net.minecraftforge.server.ServerLifecycleHooks
 import kotlin.collections.component1
 
@@ -32,13 +36,13 @@ abstract class ScoreData<T>(private val storage: DataStorage, val name: String, 
         fun <T, S : ScoreData<T>> load(storage: DataStorage, scoreTag: CompoundTag, constructor: (DataStorage, String, MutableMap<String, T>) -> S): S {
             val dataMap = mutableMapOf<String, T>()
 
-            val name = scoreTag.getString("name")
-            val dataTag = scoreTag.getCompound("data")
+            val name = scoreTag.getStringOr("name", "")
+            val dataTag = scoreTag.getCompoundOrEmpty("data")
 
             val scoreData = constructor(storage, name, dataMap)
 
-            dataTag.allKeys.forEach { uuid ->
-                if (dataTag.contains(uuid, scoreData.tagType)) {
+            dataTag.keySet().forEach { uuid ->
+                if (dataTag.get(uuid)?.getId()?.toInt() == scoreData.tagType) {
                     dataMap[uuid] = scoreData.get(dataTag, uuid)
                 }
             }
@@ -73,14 +77,14 @@ abstract class ScoreData<T>(private val storage: DataStorage, val name: String, 
 class FloatScoreData(storage: DataStorage, name: String, data: MutableMap<String, Float>) : ScoreData<Float>(storage, name, data) {
     override val tagType: Int = Tag.TAG_FLOAT.toInt()
     override fun getDefaultValue(): Float = 0.0f
-    override fun get(dataTag: CompoundTag, uuid: String): Float = dataTag.getFloat(uuid)
+    override fun get(dataTag: CompoundTag, uuid: String): Float = dataTag.getFloatOr(uuid, 0.0f)
     override fun set(dataTag: CompoundTag, uuid: String, value: Float) = dataTag.putFloat(uuid, value)
 }
 
 class StringScoreData(storage: DataStorage, name: String, data: MutableMap<String, String>) : ScoreData<String>(storage, name, data) {
     override val tagType: Int = Tag.TAG_STRING.toInt()
     override fun getDefaultValue(): String = ""
-    override fun get(dataTag: CompoundTag, uuid: String): String = dataTag.getString(uuid)
+    override fun get(dataTag: CompoundTag, uuid: String): String = dataTag.getStringOr(uuid, "")
     override fun set(dataTag: CompoundTag, uuid: String, value: String) = dataTag.putString(uuid, value)
 }
 
@@ -88,7 +92,7 @@ class StringScoreData(storage: DataStorage, name: String, data: MutableMap<Strin
 class CompoundTagScoreData(storage: DataStorage, name: String, data: MutableMap<String, CompoundTag>) : ScoreData<CompoundTag>(storage, name, data) {
     override val tagType: Int = Tag.TAG_COMPOUND.toInt()
     override fun getDefaultValue(): CompoundTag = CompoundTag()
-    override fun get(dataTag: CompoundTag, uuid: String): CompoundTag = dataTag.getCompound(uuid)
+    override fun get(dataTag: CompoundTag, uuid: String): CompoundTag = dataTag.getCompoundOrEmpty(uuid)
     override fun set(dataTag: CompoundTag, uuid: String, value: CompoundTag) {
         dataTag.put(uuid, value)
     }
@@ -114,20 +118,27 @@ class DataStorage(
             DataType.COMPOUND_TAG to { dataStorage, scoreTag -> ScoreData.load(dataStorage, scoreTag, DataType.COMPOUND_TAG.constructor) }
         )
 
+        private val CODEC: Codec<DataStorage> = CompoundTag.CODEC.xmap(
+            { tag -> load(tag) },
+            { dataStorage -> dataStorage.save(CompoundTag()) }
+        )
+
+        private val TYPE: SavedDataType<DataStorage> = SavedDataType(
+            Identifier.fromNamespaceAndPath("taczexpands", "data_storage"),
+            { DataStorage() },
+            CODEC,
+            DataFixTypes.SAVED_DATA_COMMAND_STORAGE
+        )
 
         fun get(): DataStorage {
-            return ServerLifecycleHooks.getCurrentServer().overworld().dataStorage.computeIfAbsent(DataStorage::load, DataStorage::create, "taczexpands")
-        }
-
-        private fun create(): DataStorage {
-            return DataStorage()
+            return ServerLifecycleHooks.getCurrentServer().overworld().dataStorage.computeIfAbsent(TYPE)
         }
 
         private fun load(tag: CompoundTag): DataStorage {
             val dataStorage = DataStorage()
             DATA_TYPE_REGISTRY.forEach { (type, loadFunction) ->
                 if (tag.contains(type.typeName)) {
-                    val listTag = tag.getList(type.typeName, Tag.TAG_COMPOUND.toInt())
+                    val listTag = tag.getListOrEmpty(type.typeName)
                     val categoryMap = mutableMapOf<String, ScoreData<*>>()
 
                     listTag.forEach { scoreTag ->
@@ -143,7 +154,7 @@ class DataStorage(
         }
     }
 
-    override fun save(tag: CompoundTag): CompoundTag {
+    fun save(tag: CompoundTag): CompoundTag {
         allScores.forEach { (type, categoryMap) ->
             val listTag = ListTag()
             categoryMap.values.forEach { scoreData ->
@@ -187,4 +198,3 @@ class DataStorage(
         return true
     }
 }
-

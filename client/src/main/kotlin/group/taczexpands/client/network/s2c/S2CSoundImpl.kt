@@ -4,7 +4,7 @@ import group.taczexpands.client.sound.DynamicSoundInstance
 import group.taczexpands.client.sound.DynamicSoundManager
 import group.taczexpands.common.network.s2c.S2CSound
 import net.minecraft.client.Minecraft
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundSource
 import net.minecraftforge.network.NetworkEvent
 import java.util.function.BiConsumer
@@ -24,7 +24,7 @@ object S2CSoundImpl {
                     "play" -> {
                         val player = Minecraft.getInstance().player ?: return@enqueueWork
                         val soundSource = SoundSource.entries.getOrNull(packet.sourceType) ?: SoundSource.PLAYERS
-                        val soundName = ResourceLocation.tryParse(packet.soundName) ?: return@enqueueWork
+                        val soundName = Identifier.tryParse(packet.soundName) ?: return@enqueueWork
                         val entity = player.level().getEntity(packet.sourceEntityID)
 
                         val instance = DynamicSoundInstance(

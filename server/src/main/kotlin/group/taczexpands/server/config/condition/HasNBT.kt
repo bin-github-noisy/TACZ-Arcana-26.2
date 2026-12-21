@@ -7,8 +7,11 @@ import group.taczexpands.server.expression.ExpressionHelper
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.minecraft.commands.arguments.NbtPathArgument
+import net.minecraft.core.component.DataComponents
+import net.minecraft.nbt.NbtOps
 import net.minecraft.nbt.TagParser
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.component.CustomData
 
 @Serializable
 @SerialName("HasNBT")
@@ -23,7 +26,7 @@ data class HasNBT(val path: String = "{}", val data: String, val pathIsExpressio
     }
 
     fun checkItemStack(context: Context, stack: ItemStack): Boolean {
-        val rootTag = stack.orCreateTag
+        val rootTag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
         val realPath = if (pathIsExpression) ExpressionHelper.initExpression(path, context, context.self).evaluate().stringValue else path
 
 
@@ -32,7 +35,7 @@ data class HasNBT(val path: String = "{}", val data: String, val pathIsExpressio
         val sources = nbtPath.get(rootTag)
 
         val realData = if (dataIsExpression) ExpressionHelper.initExpression(this.data, context, context.self).evaluate().stringValue else this.data
-        val target = TagParser(StringReader(realData)).readValue()
+        val target = TagParser.create(NbtOps.INSTANCE).parseFully(realData)
 
         return sources.all { it == target }
     }

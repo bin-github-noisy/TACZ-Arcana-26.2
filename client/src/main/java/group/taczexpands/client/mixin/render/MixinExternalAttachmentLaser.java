@@ -15,7 +15,7 @@ import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import group.taczexpands.client.compat.sbm.ExternalGunRenderBridge;
 import group.taczexpands.client.render.flashlight.FlashlightLodRenderer;
 import java.util.EnumMap;
-import net.minecraft.client.renderer.MultiBufferSource;
+import group.taczexpands.client.compat.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,6 +1,7 @@
 package group.taczexpands.client.command;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
+
 import group.taczexpands.client.render.surface.SurfaceEngine;
 import group.taczexpands.client.render.surface.SurfaceFeed;
 import group.taczexpands.client.render.surface.SurfaceResources;

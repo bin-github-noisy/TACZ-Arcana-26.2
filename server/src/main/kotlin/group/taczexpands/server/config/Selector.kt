@@ -19,7 +19,9 @@ import group.taczexpands.server.util.canSee
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.minecraft.commands.arguments.selector.EntitySelectorParser
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.permissions.PermissionSet
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.phys.AABB
@@ -273,7 +275,9 @@ class SelectorInstance(val data: SelectorData) {
                 val vanillaSelector = EntitySelectorParser(StringReader(selectorArgs), true).parse()
 
                 return vanillaSelector.findEntities(
-                    sourceEntity.createCommandSourceStack().withPermission(4).withSource(ServerLifecycleHooks.getCurrentServer())
+                    sourceEntity.createCommandSourceStackForNameResolution(sourceEntity.level() as ServerLevel)
+                        .withPermission(PermissionSet.ALL_PERMISSIONS)
+                        .withSource(ServerLifecycleHooks.getCurrentServer())
                 ).filter(::matchesTeam)
             }
 

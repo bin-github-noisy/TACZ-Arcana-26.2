@@ -3,10 +3,6 @@ base {
 }
 
 loom {
-    mixin {
-        defaultRefmapName = "${mod_id}.client.refmap.json"
-    }
-
     accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
 }
 
@@ -20,6 +16,22 @@ sourceSets {
             exclude "group/taczexpands/client/mixin/compat/iris/**"
             exclude "group/taczexpands/client/compat/iris/ScopeShaderPipelines.java"
             exclude "group/taczexpands/client/compat/iris/IrisViewPipelines.java"
+            exclude "group/taczexpands/client/mixin/MixinMuzzleParticleManager.java"
+            exclude "group/taczexpands/client/mixin/MixinScopeLensRenderer.java"
+            exclude "group/taczexpands/client/mixin/MixinScopeThermalRenderer.java"
+            exclude "group/taczexpands/client/mixin/MixinSurfaceAttachmentVariant.java"
+            exclude "group/taczexpands/client/mixin/MixinSurfaceGunDisplay.java"
+            exclude "group/taczexpands/client/mixin/MixinSurfaceGunItem.java"
+            exclude "group/taczexpands/client/mixin/accessor/IAccessorDisplayGunMeshGroup.java"
+            exclude "group/taczexpands/client/mixin/accessor/IAccessorDisplayGunRenderType.java"
+            exclude "group/taczexpands/client/mixin/render/MixinExternalAttachmentLaser.java"
+            exclude "group/taczexpands/client/mixin/render/MixinExternalGunAppearance.java"
+            exclude "group/taczexpands/client/mixin/render/MixinGunAppearanceKey.java"
+            exclude "group/taczexpands/client/mixin/render/MixinGunLaser.java"
+            exclude "group/taczexpands/client/mixin/render/MixinPaintAttachmentRender.java"
+            exclude "group/taczexpands/client/mixin/render/MixinPaintDisplayAttachments.java"
+            exclude "group/taczexpands/client/compat/sbm/ExternalGunRenderBridge.java"
+            exclude "group/taczexpands/client/render/paint/PaintAttachmentMaterials.java"
         }
         kotlin {
             srcDir project(":server").file("src/main/kotlin")
@@ -28,27 +40,18 @@ sourceSets {
 }
 
 dependencies {
-    implementation project(path: ":0common", configuration: "namedElements")
+    implementation project(":0common")
 
-    modImplementation rootProject.ext.tacz_dependency
-    modImplementation files("libs/tacz-nested/simplebedrockmodel-fabric-2.6.3+mc1.20.1.jar")
+    implementation rootProject.ext.tacz_dependency
 
     compileOnly "org.apache.bcel:bcel:6.6.1"
     compileOnly "org.apache.commons:commons-math3:3.6.1"
     compileOnly "com.github.FiguraMC.luaj:luaj-core:3.0.8-figura"
     compileOnly "com.github.FiguraMC.luaj:luaj-jse:3.0.8-figura"
-    compileOnly files("libs/tacz-nested/mae-1.1.4.jar")
 
     runtimeOnly "org.apache.commons:commons-math3:3.6.1"
     runtimeOnly "com.github.FiguraMC.luaj:luaj-core:3.0.8-figura"
     runtimeOnly "com.github.FiguraMC.luaj:luaj-jse:3.0.8-figura"
-
-    modRuntimeOnly files(
-            "libs/tacz-nested/cardinal-components-base-5.2.3.jar",
-            "libs/tacz-nested/cardinal-components-entity-5.2.3.jar",
-            "libs/tacz-nested/modernkeybinding-1.20.X-1.2.0.jar",
-            "libs/tacz-nested/mae-1.1.4.jar"
-    )
 
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4"))
 
@@ -78,6 +81,13 @@ dependencies {
         exclude module: "kotlinx-serialization-json"
         exclude module: "kotlinx-serialization-core-jvm"
         exclude module: "okio-jvm"
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.incremental = false
+    doFirst {
+        options.compilerArgs += ["-Xmaxerrs", "20000", "-Xmaxwarns", "2000"]
     }
 }
 

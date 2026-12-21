@@ -1,6 +1,6 @@
 package group.taczexpands.client.mixin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import group.taczexpands.client.compat.LegacyRenderSystem;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.item.IGun;
@@ -13,9 +13,10 @@ import com.tacz.guns.resource.pojo.data.gun.GunData;
 import group.taczexpands.client.config.ClientConfig;
 import group.taczexpands.common.accessor.IAccessorGunData;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import group.taczexpands.client.compat.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -26,13 +27,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = GunHudOverlay.class, remap = false)
 public class MixinGunHudOverlay {
     @Unique
-    private static ResourceLocation taczexpands$lastAmmoId = null;
+    private static Identifier taczexpands$lastAmmoId = null;
 
     @Unique
     private static long taczexpands$lastChangeAmmoId = 0;
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private static void preRender(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
+    private static void preRender(GuiGraphicsExtractor extractor, float partialTick, CallbackInfo ci) {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         var mainHand = player.getMainHandItem();
@@ -42,14 +43,15 @@ public class MixinGunHudOverlay {
     }
 
     @Inject(method = "render", at = @At("TAIL"))
-    private static void hookRender(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
+    private static void hookRender(GuiGraphicsExtractor extractor, float partialTick, CallbackInfo ci) {
+        GuiGraphics graphics = new GuiGraphics(extractor);
         if ((Boolean) RenderConfig.GUN_HUD_ENABLE.get()) {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc.player;
             if (player instanceof IClientPlayerGunOperator) {
                 ItemStack stack = player.getMainHandItem();
                 if (stack.getItem() instanceof IGun iGun) {
-                    ResourceLocation gunId = iGun.getGunId(stack);
+                    Identifier gunId = iGun.getGunId(stack);
                     GunData gunData = TimelessAPI.getClientGunIndex(gunId).map(ClientGunIndex::getGunData).orElse(null);
                     GunDisplayInstance display = TimelessAPI.getGunDisplay(stack).orElse(null);
                     if (gunData != null && display != null) {
@@ -66,14 +68,14 @@ public class MixinGunHudOverlay {
                                 var alpha = 1.0f - elapsed / 1000.0f;
                                 if (alpha > 1.0f) alpha = 1.0f;
                                 if (alpha < 0.0f) alpha = 0.0f;
-                                RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
+                                LegacyRenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
 
                             }
                         }
                         TimelessAPI.getCommonAmmoIndex(ammoId).ifPresent(ammo -> {
                             graphics.renderItem(AmmoItemBuilder.create().setId(ammoId).build(), graphics.guiWidth() - 117 - 6 - 16, graphics.guiHeight() - 42);
                         });
-                        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+                        LegacyRenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
                     }
                 }
             }

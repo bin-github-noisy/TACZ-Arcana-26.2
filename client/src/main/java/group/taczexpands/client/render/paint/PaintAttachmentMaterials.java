@@ -5,7 +5,7 @@ import com.tacz.guns.client.renderer.external.ExternalGunAppearance;
 import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import com.tacz.guns.client.resource.index.ClientAttachmentVariantIndex;
 import com.tacz.guns.client.resource.index.ClientSlotAdapterIndex;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,9 +14,9 @@ import java.util.List;
 public final class PaintAttachmentMaterials {
     private PaintAttachmentMaterials() {}
 
-    public static ResourceLocation textureKey(ItemStack gun, ExternalGunAppearance.Snapshot snapshot,
-                                               ResourceLocation gunTexture) {
-        List<ResourceLocation> materials = new ArrayList<>();
+    public static Identifier textureKey(ItemStack gun, ExternalGunAppearance.Snapshot snapshot,
+                                               Identifier gunTexture) {
+        List<Identifier> materials = new ArrayList<>();
         materials.add(gunTexture);
         boolean changed = false;
         for (var key : snapshot.key().attachments()) {
@@ -28,11 +28,11 @@ public final class PaintAttachmentMaterials {
             var variant = key.variantId() == null ? null
                     : TimelessAPI.getClientAttachmentVariantIndex(key.variantId()).orElse(null);
             var lod = snapshot.useLod() ? index.getExternalLodModel() : null;
-            ResourceLocation lodTexture = lod == null ? null : lod.getRight();
+            Identifier lodTexture = lod == null ? null : lod.getRight();
             for (var selected : PaintAttachmentSelection.layers(index, variant, adapter, lodTexture)) {
                 if (!drawable(selected)) continue;
-                ResourceLocation original = selected.original();
-                ResourceLocation texture = PaintResolver.resolveAttachment(gun, selected.index(),
+                Identifier original = selected.original();
+                Identifier texture = PaintResolver.resolveAttachment(gun, selected.index(),
                         original, selected.useLod());
                 materials.add(texture);
                 changed |= !texture.equals(original);
@@ -42,7 +42,7 @@ public final class PaintAttachmentMaterials {
         return changed ? PaintMaterialKeys.resolve(materials) : gunTexture;
     }
 
-    private static boolean drawable(PaintAttachmentSelection.Selected selected) {
+    private static boolean drawable(PaintAttachmentSelection.getSelectedSlot() selected) {
         Object index = selected.index();
         if (index instanceof ClientSlotAdapterIndex adapter) return adapter.getExternalModel() != null;
         if (index instanceof ClientAttachmentVariantIndex variant) return variant.getExternalModel() != null;

@@ -38,7 +38,7 @@ public final class RotationController {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || packet.revision() <= revision) return;
         if (packet.entityId() != minecraft.player.getId()
-                || !packet.dimension().equals(minecraft.level.dimension().location().toString())) return;
+                || !packet.dimension().equals(minecraft.level.dimension().identifier().toString())) return;
 
         revision = packet.revision();
         limits = packet.limits();

@@ -1,6 +1,5 @@
 package group.taczexpands.common.mixin;
 
-import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.resource.network.DataType;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

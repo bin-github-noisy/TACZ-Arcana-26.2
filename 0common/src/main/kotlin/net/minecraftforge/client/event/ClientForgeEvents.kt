@@ -4,10 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack
 import cn.sh1rocu.simplebedrockmodel.api.event.ViewportEvent as TaczViewportEvent
 import net.minecraft.client.Camera
 import net.minecraft.client.KeyMapping
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.player.LocalPlayer
-import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.network.Connection
 import net.minecraft.server.packs.resources.PreparableReloadListener
 import net.minecraft.world.entity.LivingEntity
@@ -43,7 +43,7 @@ open class RenderLivingEvent : Event() {
         val entity: LivingEntity,
         val partialTick: Float,
         val poseStack: PoseStack,
-        val multiBufferSource: MultiBufferSource
+        val multiBufferSource: SubmitNodeCollector
     ) : RenderLivingEvent()
 }
 
@@ -51,7 +51,8 @@ class RenderLevelStageEvent(
     val stage: Stage,
     val partialTick: Float,
     val camera: Camera,
-    val poseStack: PoseStack
+    val poseStack: PoseStack,
+    val submitNodeCollector: SubmitNodeCollector
 ) : Event() {
     enum class Stage {
         AFTER_SKY,
@@ -91,14 +92,14 @@ open class ScreenEvent(val screen: Screen?) : Event(true) {
 
     open class Render(
         screen: Screen,
-        val guiGraphics: GuiGraphics,
+        val guiGraphics: GuiGraphicsExtractor,
         val mouseX: Int,
         val mouseY: Int
     ) : ScreenEvent(screen) {
-        class Pre(screen: Screen, guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int) :
+        class Pre(screen: Screen, guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) :
             Render(screen, guiGraphics, mouseX, mouseY)
 
-        class Post(screen: Screen, guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int) :
+        class Post(screen: Screen, guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) :
             Render(screen, guiGraphics, mouseX, mouseY)
     }
 }

@@ -61,7 +61,7 @@ object GunShieldManager {
         if (!GunDurabilityManager.isNotBroken(entity.mainHandItem)) return false
 
         if (entity is ServerPlayer) {
-            if (entity.cooldowns.isOnCooldown(entity.mainHandItem.item)) return false
+            if (entity.cooldowns.isOnCooldown(entity.mainHandItem)) return false
         }
 
         val lookVec = entity.getViewVector(1.0f)
@@ -107,7 +107,7 @@ object GunShieldManager {
         val player = entity as? ServerPlayer ?: return
         val shield = getShield(player) ?: return
         if (shield.canBeDisabledByAxes) {
-            player.cooldowns.addCooldown(player.mainHandItem.item, shield.cooldown)
+            player.cooldowns.addCooldown(player.mainHandItem, shield.cooldown)
             SkillManager.trigger(TriggerType.ON_SHIELD_DISABLED, Context(player))
         }
     }

@@ -3,11 +3,11 @@ base {
 }
 
 loom {
-    mixin {
-        defaultRefmapName = "${mod_id}.hybrid.refmap.json"
-    }
-
     accessWidenerPath = project(":client").file("src/main/resources/${mod_id}.accesswidener")
+}
+
+processResources {
+    from(project(":client").file("src/main/resources/${mod_id}.accesswidener"))
 }
 
 dependencies {
@@ -15,7 +15,7 @@ dependencies {
     implementation project(":client")
     implementation project(":server")
 
-    modCompileOnly rootProject.ext.tacz_dependency
+    compileOnly rootProject.ext.tacz_dependency
 
     compileOnly "org.apache.bcel:bcel:6.6.1"
     compileOnly "org.apache.commons:commons-math3:3.6.1"
@@ -54,18 +54,20 @@ dependencies {
 }
 
 tasks.named("jar", Jar) {
-    dependsOn project(":client").tasks.named("remapJar")
-    dependsOn project(":server").tasks.named("remapJar")
+    dependsOn project(":client").tasks.named("jar")
+    dependsOn project(":server").tasks.named("jar")
 
-    from({ zipTree(project(":client").tasks.named("remapJar").get().archiveFile.get().asFile) }) {
+    from({ zipTree(project(":client").tasks.named("jar").get().archiveFile.get().asFile) }) {
         exclude "fabric.mod.json"
         exclude "META-INF/MANIFEST.MF"
         exclude "META-INF/*.kotlin_module"
+        exclude "META-INF/jars/**"
     }
-    from({ zipTree(project(":server").tasks.named("remapJar").get().archiveFile.get().asFile) }) {
+    from({ zipTree(project(":server").tasks.named("jar").get().archiveFile.get().asFile) }) {
         exclude "fabric.mod.json"
         exclude "META-INF/MANIFEST.MF"
         exclude "META-INF/*.kotlin_module"
+        exclude "META-INF/jars/**"
     }
 
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -104,8 +106,4 @@ tasks.named("jar", Jar) {
             zip.close()
         }
     }
-}
-
-tasks.named("remapJar") {
-    enabled = false
 }

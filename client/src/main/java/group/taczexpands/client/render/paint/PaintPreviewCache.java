@@ -1,6 +1,6 @@
 package group.taczexpands.client.render.paint;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import java.util.Collection;
 import java.util.HashMap;
@@ -15,8 +15,8 @@ public final class PaintPreviewCache {
 
     private PaintPreviewCache() {}
 
-    private record Key(String kind, ResourceLocation display, ResourceLocation model,
-                       ResourceLocation original, ResourceLocation mask) {}
+    private record Key(String kind, Identifier display, Identifier model,
+                       Identifier original, Identifier mask) {}
 
     public static void begin(ItemStack preview) {
         stack = preview;
@@ -26,14 +26,14 @@ public final class PaintPreviewCache {
         return candidate == stack;
     }
 
-    static ResourceLocation resolve(String kind, ResourceLocation display, ResourceLocation model,
-                                    ResourceLocation original, ResourceLocation mask, PaintInput input) {
+    static Identifier resolve(String kind, Identifier display, Identifier model,
+                                    Identifier original, Identifier mask, PaintInput input) {
         input.surface().owner().pin(input);
         Key key = new Key(kind, display, model, original, mask);
         PaintEntry entry = entries.get(key);
         if (entry == null) {
             boolean primary = kind.equals("gun") && !gunPreview;
-            ResourceLocation location = new ResourceLocation("taczexpands",
+            Identifier location = Identifier.fromNamespaceAndPath("taczexpands",
                     primary ? "paint/preview" : "paint/preview/" + sequence++);
             entry = PaintEntry.create(location, input);
             entries.put(key, entry);

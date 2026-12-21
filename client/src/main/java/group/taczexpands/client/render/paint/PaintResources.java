@@ -15,7 +15,7 @@ import group.taczexpands.client.paint.*;
 import group.taczexpands.client.accessor.IAccessorPaintGunDisplay;
 import group.taczexpands.client.accessor.IAccessorPaintAttachmentDisplay;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import java.io.IOException;
 import java.io.DataInputStream;
@@ -26,15 +26,15 @@ import java.util.*;
 /** Publishes decoded paint inputs after TacZ publishes its new displays and indexes. */
 public final class PaintResources {
     private static long epoch;
-    private static Map<ResourceLocation, Gun> guns = Map.of();
-    private static Map<ResourceLocation, Recipe> recipes = Map.of();
+    private static Map<Identifier, Gun> guns = Map.of();
+    private static Map<Identifier, Recipe> recipes = Map.of();
     private static Map<Object, Attachment> attachments = Map.of();
     private PaintResources() {}
 
     record Base(PaintInputs.Slot<PaintPbr.Image> image, PaintConfig.Pbr pbr) {}
     private static PaintInputs inputs;
     static final class Surface {
-        private final ResourceLocation original, mask;
+        private final Identifier original, mask;
         private final int width, height;
         private final PaintConfig.Pbr pbr;
         private final Map<String, Base> bases;
@@ -44,12 +44,12 @@ public final class PaintResources {
         private CompletableFuture<Void> preparation;
         boolean prepared;
         volatile boolean valid;
-        Surface(ResourceLocation original, ResourceLocation mask, int width, int height,
+        Surface(Identifier original, Identifier mask, int width, int height,
                 PaintConfig.Pbr pbr, PaintInputs owner) {
             this(original, mask, width, height, pbr, Map.of(), owner);
         }
 
-        Surface(ResourceLocation original, ResourceLocation mask, int width, int height,
+        Surface(Identifier original, Identifier mask, int width, int height,
                 PaintConfig.Pbr pbr, Map<String, Base> bases, PaintInputs owner) {
             this.original = original;
             this.mask = mask;
@@ -63,11 +63,11 @@ public final class PaintResources {
             owner.surfaces.add(this);
         }
 
-        ResourceLocation original() {
+        Identifier original() {
             return original;
         }
 
-        ResourceLocation mask() {
+        Identifier mask() {
             return mask;
         }
 
@@ -119,16 +119,16 @@ public final class PaintResources {
             return template.counts != null && template.counts[region] > 0;
         }
     }
-    record Gun(ResourceLocation displayId, PaintConfig.Surface config, ResourceLocation model,
-               ResourceLocation lodModel, Surface near, Surface far) {}
+    record Gun(Identifier displayId, PaintConfig.Surface config, Identifier model,
+               Identifier lodModel, Surface near, Surface far) {}
     static final class Recipe {
-        private final ResourceLocation displayId;
+        private final Identifier displayId;
         volatile PaintConfig.Recipe config;
         private final PaintInputs owner;
         private final PaintInputs.Slot<PaintCompositor.Pattern>[] patterns;
         private CompletableFuture<Void> preparation;
         boolean prepared;
-        Recipe(ResourceLocation displayId, PaintConfig.Recipe config, PaintInputs owner,
+        Recipe(Identifier displayId, PaintConfig.Recipe config, PaintInputs owner,
                 PaintInputs.Slot<PaintCompositor.Pattern>[] patterns) {
             this.displayId = displayId;
             this.config = config;
@@ -137,7 +137,7 @@ public final class PaintResources {
             owner.recipes.add(this);
         }
 
-        ResourceLocation displayId() {
+        Identifier displayId() {
             return displayId;
         }
 
@@ -174,17 +174,17 @@ public final class PaintResources {
         if (inputs != null) inputs.endFrame();
     }
 
-    record Attachment(String kind, ResourceLocation displayId, PaintConfig.Surface config,
-                      ResourceLocation model, ResourceLocation lodModel, Surface near, Surface far) {}
+    record Attachment(String kind, Identifier displayId, PaintConfig.Surface config,
+                      Identifier model, Identifier lodModel, Surface near, Surface far) {}
     static long epoch() {
         return epoch;
     }
 
-    static Gun gun(ResourceLocation id) {
+    static Gun gun(Identifier id) {
         return id == null ? null : guns.get(id);
     }
 
-    static Recipe recipe(ResourceLocation id) {
+    static Recipe recipe(Identifier id) {
         return id == null ? null : recipes.get(id);
     }
 
@@ -193,13 +193,12 @@ public final class PaintResources {
     }
 
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((barrier, manager, prepareProfiler, applyProfiler,
-                                      prepareExecutor, gameExecutor) ->
+        event.registerReloadListener((sharedState, prepareExecutor, barrier, gameExecutor) ->
                 CompletableFuture.runAsync(PaintResources::clear, gameExecutor).thenCompose(barrier::wait));
     }
 
     public static void clear() {
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
+        if (!RenderSystem.isOnRenderThread()) {
             Minecraft.getInstance().execute(PaintResources::clear);
             return;
         }
@@ -218,7 +217,7 @@ public final class PaintResources {
     }
 
     public static void reload() {
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
+        if (!RenderSystem.isOnRenderThread()) {
             Minecraft.getInstance().execute(PaintResources::reload);
             return;
         }
@@ -226,18 +225,22 @@ public final class PaintResources {
         ResourceManager manager = Minecraft.getInstance().getResourceManager();
         if (inputs != null) inputs.retire();
         inputs = new PaintInputs(manager);
-        Map<ResourceLocation, Dimensions> images = new HashMap<>();
-        Set<ResourceLocation> failed = new HashSet<>();
-        Map<ResourceLocation, Gun> nextGuns = new HashMap<>();
-        Map<ResourceLocation, Recipe> nextRecipes = new HashMap<>();
+        Map<Identifier, Dimensions> images = new HashMap<>();
+        Set<Identifier> failed = new HashSet<>();
+        Map<Identifier, Gun> nextGuns = new HashMap<>();
+        Map<Identifier, Recipe> nextRecipes = new HashMap<>();
         Map<Object, Attachment> nextAttachments = new IdentityHashMap<>();
+        int scannedGuns = 0, paintAwareGuns = 0, configuredGuns = 0;
         for (var entry : ClientAssetsManager.INSTANCE.getGunDisplays()) {
+            scannedGuns++;
             var display = entry.getValue();
             if (!(display instanceof IAccessorPaintGunDisplay extension)) continue;
+            paintAwareGuns++;
             extension.taczexpands$compilePaint(entry.getKey(),
                     () -> defaults(manager, "guns", entry.getKey()), PaintResources::diagnostic);
             PaintConfig.Surface config = extension.taczexpands$getPaint();
             if (config == null) continue;
+            configuredGuns++;
             Surface near = surface(entry.getKey(), display.getModelTexture(), config, false, manager, images, failed);
             var lod = display.getGunLod();
             boolean shared = lod == null || (Objects.equals(lod.getModelLocation(), display.getModelLocation())
@@ -255,7 +258,7 @@ public final class PaintResources {
             var index = entry.getValue();
             Object clientIndex = ClientIndexManager.ATTACHMENT_INDEX.get(entry.getKey());
             if (clientIndex == null) continue;
-            ResourceLocation displayId = index.getPojo().getDisplay();
+            Identifier displayId = index.getPojo().getDisplay();
             var display = ClientAssetsManager.INSTANCE.getAttachmentDisplay(displayId);
             if (!(display instanceof IAccessorPaintAttachmentDisplay extension)) continue;
             extension.taczexpands$compilePaint(displayId,
@@ -297,12 +300,14 @@ public final class PaintResources {
         attachments = Collections.unmodifiableMap(nextAttachments);
         LogUtils.getLogger().info("Arcana paint epoch {}: {} gun displays, {} MODULE recipes, {} attachment displays",
                 epoch, guns.size(), recipes.size(), attachments.size());
+        LogUtils.getLogger().info("Arcana paint scan: guns scanned {}, paint-aware {}, configured {}",
+                scannedGuns, paintAwareGuns, configuredGuns);
     }
 
     private static void prepareAttachment(Map<Object, Attachment> target, Object index, String kind,
-                                          ResourceLocation displayId, AttachmentDisplay display,
+                                          Identifier displayId, AttachmentDisplay display,
                                           IAccessorPaintAttachmentDisplay extension, ResourceManager manager,
-                                          Map<ResourceLocation, Dimensions> images, Set<ResourceLocation> failed) {
+                                          Map<Identifier, Dimensions> images, Set<Identifier> failed) {
         PaintConfig.Surface config = extension.taczexpands$getPaintSurface();
         if (config == null) return;
         Surface near = surface(displayId, display.getTexture(), config, false, manager, images, failed);
@@ -324,8 +329,8 @@ public final class PaintResources {
      * {@code paint} field. Lets add-on packs give existing gun packs templates without replacing
      * their display files; the display's own field always wins.
      */
-    private static JsonElement defaults(ResourceManager manager, String folder, ResourceLocation displayId) {
-        ResourceLocation file = new ResourceLocation(displayId.getNamespace(),
+    private static JsonElement defaults(ResourceManager manager, String folder, Identifier displayId) {
+        Identifier file = Identifier.fromNamespaceAndPath(displayId.getNamespace(),
                 "paint_defaults/" + folder + "/" + displayId.getPath() + ".json");
         var resource = manager.getResource(file);
         if (resource.isEmpty()) return null;
@@ -340,10 +345,10 @@ public final class PaintResources {
         }
     }
 
-    private static Surface surface(ResourceLocation displayId, ResourceLocation original,
+    private static Surface surface(Identifier displayId, Identifier original,
                                    PaintConfig.Surface config, boolean lod, ResourceManager manager,
-                                   Map<ResourceLocation, Dimensions> images, Set<ResourceLocation> failed) {
-        ResourceLocation mask = lod ? config.lodMask() : config.mask();
+                                   Map<Identifier, Dimensions> images, Set<Identifier> failed) {
+        Identifier mask = lod ? config.lodMask() : config.mask();
         Dimensions base = dimensions(original, manager, images, failed);
         Dimensions template = dimensions(mask, manager, images, failed);
         if (base == null || template == null) return null;
@@ -356,7 +361,7 @@ public final class PaintResources {
             bases = new HashMap<>();
             for (var entry : config.bases().entrySet()) {
                 var declared = entry.getValue();
-                ResourceLocation texture = lod ? declared.lodTexture() : declared.texture();
+                Identifier texture = lod ? declared.lodTexture() : declared.texture();
                 if (texture == null) {
                     diagnostic(displayId + ": paint.bases." + entry.getKey()
                             + " has no lod_texture; retaining LOD original base");
@@ -376,20 +381,20 @@ public final class PaintResources {
                 availablePbr(displayId, lod ? config.lodPbr() : config.pbr(), manager), bases, inputs);
     }
 
-    private static PaintConfig.Pbr availablePbr(ResourceLocation displayId, PaintConfig.Pbr pbr,
+    private static PaintConfig.Pbr availablePbr(Identifier displayId, PaintConfig.Pbr pbr,
                                                  ResourceManager manager) {
         return pbr == null ? null : new PaintConfig.Pbr(
                 pbrMap(displayId, pbr.normal(), manager), pbrMap(displayId, pbr.specular(), manager));
     }
 
-    private static ResourceLocation pbrMap(ResourceLocation displayId, ResourceLocation map, ResourceManager manager) {
+    private static Identifier pbrMap(Identifier displayId, Identifier map, ResourceManager manager) {
         if (map == null || manager.getResource(map).isPresent()) return map;
         diagnostic(displayId + ": painted PBR map " + map + " is missing; using fallback for that map");
         return null;
     }
 
-    private static ResourceLocation patternMap(ResourceLocation map, ResourceManager manager,
-                                                Map<ResourceLocation, Dimensions> images, Set<ResourceLocation> failed) {
+    private static Identifier patternMap(Identifier map, ResourceManager manager,
+                                                Map<Identifier, Dimensions> images, Set<Identifier> failed) {
         if (map == null) return null;
         Dimensions size = dimensions(map, manager, images, failed);
         if (size == null) return null;
@@ -399,8 +404,8 @@ public final class PaintResources {
 
     record Dimensions(int width, int height) {}
 
-    static Dimensions dimensions(ResourceLocation id, ResourceManager manager,
-                                         Map<ResourceLocation, Dimensions> sizes, Set<ResourceLocation> failed) {
+    static Dimensions dimensions(Identifier id, ResourceManager manager,
+                                         Map<Identifier, Dimensions> sizes, Set<Identifier> failed) {
         if (id == null || failed.contains(id)) return null;
         var cached = sizes.get(id);
         if (cached != null) return cached;

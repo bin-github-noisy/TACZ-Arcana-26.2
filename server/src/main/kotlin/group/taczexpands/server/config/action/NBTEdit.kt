@@ -12,9 +12,16 @@ import group.taczexpands.server.skill.Skill
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.minecraft.commands.arguments.NbtPathArgument
+import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
+import net.minecraft.nbt.Tag
 import net.minecraft.nbt.TagParser
+import net.minecraft.util.ProblemReporter
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.component.CustomData
+import net.minecraft.world.level.storage.TagValueInput
+import net.minecraft.world.level.storage.TagValueOutput
 
 
 @Serializable
@@ -58,32 +65,39 @@ data class NBTEdit(
 
     override fun execute(skill: Skill, context: Context, data: PrepareData) {
         data.selector.getTargets(context).forEach { target ->
-            val rootTag = if (!unsafeModifySelf) {
-                target as? LivingEntity ?: return@forEach
-                val itemStack = target.mainHandItem
-                itemStack.orCreateTag
+            val itemStack = if (!unsafeModifySelf) {
+                (target as? LivingEntity ?: return@forEach).mainHandItem
             } else {
-                target.saveWithoutId(CompoundTag())
+                null
+            }
+
+            val rootTag = if (itemStack != null) {
+                itemStack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: CompoundTag()
+            } else {
+                val output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, target.level().registryAccess())
+                target.saveWithoutId(output)
+                output.buildResult()
             }
 
             val realPath = if (pathIsExpression) ExpressionHelper.initExpression(path, context, target).evaluate().stringValue else path
             val nbtPath = NbtPathArgument.nbtPath().parse(StringReader(realPath))
+            val parser = TagParser.create<Tag>(NbtOps.INSTANCE)
 
             when (action) {
                 Action.INSERT -> {
                     val realData = if (dataIsExpression) ExpressionHelper.initExpression(this.data, context, target).evaluate().stringValue else this.data
-                    nbtPath.insert(index, rootTag, mutableListOf(TagParser(StringReader(realData)).readValue()))
+                    nbtPath.insert(index, rootTag, mutableListOf(parser.parseFully(realData)))
                 }
 
                 Action.SET -> {
                     val realData = if (dataIsExpression) ExpressionHelper.initExpression(this.data, context, target).evaluate().stringValue else this.data
-                    nbtPath.set(rootTag, TagParser(StringReader(realData)).readValue())
+                    nbtPath.set(rootTag, parser.parseFully(realData))
                 }
 
                 Action.MERGE -> {
                     val realData = if (dataIsExpression) ExpressionHelper.initExpression(this.data, context, target).evaluate().stringValue else this.data
-                    val toMerge = TagParser(StringReader(realData)).readValue() as CompoundTag
-                    nbtPath.getOrCreate(rootTag, ::CompoundTag).forEach {
+                    val toMerge = parser.parseFully(realData) as CompoundTag
+                    nbtPath.getOrCreate(rootTag) { CompoundTag() }.forEach {
                         it as CompoundTag
                         it.merge(toMerge)
                     }
@@ -94,8 +108,10 @@ data class NBTEdit(
                 }
             }
 
-            if (unsafeModifySelf) {
-                target.load(rootTag)
+            if (itemStack != null) {
+                CustomData.set(DataComponents.CUSTOM_DATA, itemStack, rootTag)
+            } else {
+                target.load(TagValueInput.create(ProblemReporter.DISCARDING, target.level().registryAccess(), rootTag))
             }
         }
     }

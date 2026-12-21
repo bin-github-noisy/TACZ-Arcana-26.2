@@ -47,7 +47,7 @@ data class ForceFire(
             if(mode == Mode.SHOOT) {
                 val playerState = PlayerListener.getPlayerStates(target)
                 playerState.forceShoot = true
-                playerState.suppressReloadUntil = target.serverLevel().gameTime + 20
+                playerState.suppressReloadUntil = target.level().levelData.gameTime + 20
                 IGunOperator.fromLivingEntity(target).cancelReload()
                 NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.ForceShoot, if (triggerAnimation) 0 else 1), target)
             } else {

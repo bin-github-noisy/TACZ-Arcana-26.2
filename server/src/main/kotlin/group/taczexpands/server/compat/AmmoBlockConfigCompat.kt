@@ -3,7 +3,7 @@ package group.taczexpands.server.compat
 import com.tacz.guns.config.common.AmmoConfig
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.level.block.state.BlockState
 
@@ -25,11 +25,11 @@ object AmmoBlockConfigCompat {
                 continue
             }
             if (entry.startsWith("#")) {
-                val tagId = ResourceLocation.tryParse(entry.substring(1)) ?: continue
+                val tagId = Identifier.tryParse(entry.substring(1)) ?: continue
                 if (state.`is`(TagKey.create(Registries.BLOCK, tagId))) {
                     return true
                 }
-            } else if (ResourceLocation.tryParse(entry) == blockId) {
+            } else if (Identifier.tryParse(entry) == blockId) {
                 return true
             }
         }

@@ -54,7 +54,7 @@ object BreakProgressManager {
     }
 
     fun notify(level: ServerLevel, blockPos: BlockPos, stage: Int) {
-        level.chunkSource.chunkMap.getPlayers(ChunkPos(blockPos), false).forEach {
+        level.chunkSource.chunkMap.getPlayers(ChunkPos.containing(blockPos), false).forEach {
             it.connection.send(ClientboundBlockDestructionPacket(blockPos.hashCode(), blockPos, stage))
         }
     }

@@ -5,7 +5,6 @@ import com.tacz.guns.client.event.FirstPersonRenderGunEvent;
 import com.tacz.guns.client.model.BedrockAttachmentModel;
 import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
-import com.tacz.guns.client.resource.pojo.display.gun.AdsPath;
 import group.taczexpands.client.accessor.IAccessorBedrockGunModel;
 import group.taczexpands.client.gui.ScopeManager;
 import group.taczexpands.common.nbt.GunExtras;
@@ -24,10 +23,10 @@ public abstract class MixinFirstPersonRenderGunEvent {
     private static ItemStack taczexpands$lastStack = null;
 
     private static final String POSITIONING =
-            "applyFirstPersonPositioningTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/tacz/guns/client/model/BedrockGunModel;Lnet/minecraft/world/item/ItemStack;FFLcom/tacz/guns/client/resource/pojo/display/gun/AdsPath;)V";
+            "applyFirstPersonPositioningTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/tacz/guns/client/model/BedrockGunModel;Lnet/minecraft/world/item/ItemStack;FF)V";
 
     @Inject(method = POSITIONING, at = @At(value = "HEAD"), remap = true)
-    private static void applyFirstPersonPositioningTransform(PoseStack poseStack, BedrockGunModel model, ItemStack stack, float aimingProgress, float refitScreenOpeningProgress, AdsPath adsPath, CallbackInfo ci) {
+    private static void applyFirstPersonPositioningTransform(PoseStack poseStack, BedrockGunModel model, ItemStack stack, float aimingProgress, float refitScreenOpeningProgress, CallbackInfo ci) {
         taczexpands$lastStack = stack;
         ScopeManager.INSTANCE.setLastScopeViewPath(null);
     }

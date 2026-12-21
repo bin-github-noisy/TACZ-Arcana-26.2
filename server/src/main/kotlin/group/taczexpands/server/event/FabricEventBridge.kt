@@ -11,7 +11,7 @@ import com.tacz.guns.api.event.common.GunReloadEvent
 import com.tacz.guns.api.event.common.GunShootEvent
 import com.tacz.guns.api.event.server.AmmoHitBlockEvent
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
@@ -89,8 +89,8 @@ object FabricEventBridge {
             post(PlayerEvent.PlayerRespawnEvent(newPlayer, !alive))
         })
 
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(
-            ServerEntityWorldChangeEvents.AfterPlayerChange { player, origin, destination ->
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(
+            ServerEntityLevelChangeEvents.AfterPlayerChange { player, origin, destination ->
                 post(PlayerEvent.PlayerChangedDimensionEvent(player, origin.dimension(), destination.dimension()))
             }
         )

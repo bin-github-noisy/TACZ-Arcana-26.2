@@ -29,7 +29,7 @@ object ViewStateManager {
         lastSampleTick = player.tickCount
         sequence++
         NetworkManager.sendToServer(C2SViewState(
-            source, 0.0, 0.0, 0.0, camera.yRot, camera.xRot,
+            source, 0.0, 0.0, 0.0, camera.yRot(), camera.xRot(),
             (cameraEntity as? EntityKineticBullet)?.id?.takeIf { source == C2SViewState.Source.REMOTE_PROJECTILE },
             CameraManager.sessionId.takeIf { source == C2SViewState.Source.CAMERA_PATH },
             sequence

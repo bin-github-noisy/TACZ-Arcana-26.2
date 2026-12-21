@@ -34,16 +34,17 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.core.Holder
 import net.minecraft.world.entity.ai.attributes.Attribute
 import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.scores.criteria.ObjectiveCriteria
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraftforge.server.ServerLifecycleHooks
 import java.math.BigDecimal
 import java.util.*
@@ -74,8 +75,8 @@ data class Modify(
     }
 }
 
-val ATTRIBUTE_MODIFIER_UUID = mapOf<Attribute, UUID>(
-    Attributes.MOVEMENT_SPEED to UUID.fromString("0aa62249-9247-4d11-968a-6aa04c97fd8b"),
+val ATTRIBUTE_MODIFIER_UUID = mapOf<Holder<Attribute>, Identifier>(
+    Attributes.MOVEMENT_SPEED to Identifier.fromNamespaceAndPath("taczexpands", "movement_speed_modifier"),
 )
 val PARAMETERS = arrayOf(
 
@@ -148,11 +149,11 @@ data class Parameter(
 ) {
     val entityTypeList: List<EntityType<*>>? by lazy {
         entities?.map { key ->
-            val location = ResourceLocation(key)
-            if (!ForgeRegistries.ENTITY_TYPES.containsKey(location)) {
+            val location = Identifier.parse(key)
+            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(location)) {
                 throw Exception("Unknown target entity type $location. ")
             }
-            ForgeRegistries.ENTITY_TYPES.getValue(location)!!
+            BuiltInRegistries.ENTITY_TYPE.getValue(location)!!
         }?.toList()
     }
 
@@ -220,7 +221,7 @@ data class Parameter(
 
                 "DeltaSpeed" -> {
                     val value = getNumberValue(context, target, data).toDouble()
-                    target.hasImpulse = true
+                    target.hurtMarked = true
                     target.deltaMovement = target.deltaMovement.normalize().scale(value)
                     if (target is ServerPlayer) {
                         NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.SetVelocity, velocity = target.deltaMovement), target)
@@ -585,9 +586,8 @@ data class Parameter(
                     attribute.addTransientModifier(
                         AttributeModifier(
                             modifierUUID,
-                            "TACZ Expands Modifier",
                             newModifier,
-                            AttributeModifier.Operation.MULTIPLY_BASE
+                            AttributeModifier.Operation.ADD_MULTIPLIED_BASE
                         )
                     )
 
@@ -651,20 +651,20 @@ data class Parameter(
                         } else if (variableName.startsWith("Var_")) {
                             val scoreboard = ServerLifecycleHooks.getCurrentServer().scoreboard
                             val objectiveName = "tacz_${variableName.removePrefix("Var_")}"
-                            if (!scoreboard.hasObjective(objectiveName)) {
-                                scoreboard.addObjective(
+                            val objective = scoreboard.getObjective(objectiveName)
+                                ?: scoreboard.addObjective(
                                     objectiveName,
                                     ObjectiveCriteria.DUMMY,
                                     Component.literal(objectiveName),
-                                    ObjectiveCriteria.DUMMY.defaultRenderType
+                                    ObjectiveCriteria.DUMMY.defaultRenderType,
+                                    false,
+                                    null
                                 )
-                            }
-                            val objective = scoreboard.getOrCreateObjective(objectiveName)
-                            val score = scoreboard.getOrCreatePlayerScore(target.scoreboardName, objective)
+                            val score = scoreboard.getOrCreatePlayerScore(target, objective)
                             val expression = data.dataList[1].expression
                             val newScore = expression.get(context, target).numberValue.toInt()
 
-                            score.score = newScore
+                            score.set(newScore)
                         } else {
                             LOGGER.warn("Modify unknown variable $variableName")
                         }

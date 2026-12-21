@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Render-thread registry and refresh scheduler. GPU drawing belongs to SurfaceRenderer. */
 public final class SurfaceEngine {
@@ -24,12 +24,12 @@ public final class SurfaceEngine {
     public static long frame() { return frame; }
 
     /** A visible HUD component schedules its source even before the first target allocation. */
-    public static ResourceLocation hudTexture(String id) {
+    public static Identifier hudTexture(String id) {
         var feed = feeds.get(id);
         if (feed == null || feed == SurfaceRenderer.activeFeed()) return null;
         feed.markSeen(frame);
         if (feed.boneCamera() && feed.cameraPose() == null) return null;
-        return feed.getId() < 0 ? null : feed.texture();
+        return feed.target() == null ? null : feed.texture();
     }
 
     public static void installBackend(SurfaceBackend backend) {
@@ -121,7 +121,8 @@ public final class SurfaceEngine {
         long now = System.nanoTime();
         SurfaceCameraPose start = null;
         if (feed != null) {
-            feed.resolveCamera(Minecraft.getInstance().getFrameTime(), now);
+            feed.resolveCamera(
+                    Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), now);
             start = feed.cameraPose();
         }
         var previous = cameraOverrides.get(id);
@@ -142,7 +143,7 @@ public final class SurfaceEngine {
     }
 
     private static void putCamera(String id, SurfaceCameraOverride override) {
-        if (id == null || ResourceLocation.tryParse(id) == null)
+        if (id == null || Identifier.tryParse(id) == null)
             throw new IllegalArgumentException("Invalid surface identifier: " + id);
         cameraOverrides.put(id, override);
         var feed = feeds.get(id);

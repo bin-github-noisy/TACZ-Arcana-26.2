@@ -6,6 +6,7 @@ import com.tacz.guns.client.model.bedrock.BedrockPart;
 import group.taczexpands.client.gui.GunContextManager;
 import group.taczexpands.client.gui.ScopeManager;
 import group.taczexpands.client.render.scope.ScopeLensComposition;
+import group.taczexpands.client.compat.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Final;
@@ -47,7 +48,7 @@ public class MixinBedrockPart {
     private VertexConsumer taczexpands$trackingConsumer(VertexConsumer original) {
         return name != null && name.startsWith("util_track_")
                 ? ScopeLensComposition.trackingConsumer(original,
-                        Minecraft.getInstance().renderBuffers().bufferSource()) : original;
+                        MultiBufferSource.immediate()) : original;
     }
 
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", at = @At("HEAD"), cancellable = true, remap = true)

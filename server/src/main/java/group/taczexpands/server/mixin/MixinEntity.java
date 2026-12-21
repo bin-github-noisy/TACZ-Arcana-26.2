@@ -3,6 +3,7 @@ package group.taczexpands.server.mixin;
 import com.tacz.guns.entity.EntityKineticBullet;
 import group.taczexpands.server.accessor.IAccessorServerBullet;
 import group.taczexpands.server.accessor.IAccessorEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,13 +39,13 @@ public class MixinEntity implements IAccessorEntity {
         }
     }
 
-    @Redirect(method = "baseTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
-    public boolean redirectHurt(Entity instance, DamageSource damageSource, float damage) {
-        var result = instance.hurt(damageSource, damage);
+    @Redirect(method = "baseTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+    public boolean redirectHurt(Entity instance, ServerLevel serverLevel, DamageSource damageSource, float damage) {
+        var result = instance.hurtServer(serverLevel, damageSource, damage);
         if (result && damageSource == instance.level().damageSources().onFire()) {
             var igniteExtraDamage = taczexpands$igniteExtraDamage;
             if (igniteExtraDamage > 0.0f) {
-                instance.hurt(damageSource, damage + igniteExtraDamage);
+                instance.hurtServer(serverLevel, damageSource, damage + igniteExtraDamage);
                 if (remainingFireTicks - 1 <= 0) {
                     taczexpands$igniteExtraDamage = 0.0f;
                 }

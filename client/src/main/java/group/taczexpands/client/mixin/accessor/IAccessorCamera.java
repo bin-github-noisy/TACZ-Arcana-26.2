@@ -15,7 +15,7 @@ public interface IAccessorCamera {
     void invokeSetPosition(Vec3 pos);
 
     @Invoker("move")
-    void invokeMove(double x, double y, double z);
+    void invokeMove(float x, float y, float z);
 
     @Accessor("eyeHeight")
     void setEyeHeight(float value);

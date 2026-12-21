@@ -63,7 +63,13 @@ class SimpleEventBus : IEventBus {
 
         var type: Class<*>? = target.javaClass
         while (type != null && type != Any::class.java) {
-            for (method in type.declaredMethods) {
+            val declared = try {
+                type.declaredMethods
+            } catch (throwable: Throwable) {
+                LOGGER.warn("Skip event handler scan of {} because its signatures are unloadable", type.name, throwable)
+                emptyArray<java.lang.reflect.Method>()
+            }
+            for (method in declared) {
                 val annotation = method.getAnnotation(SubscribeEvent::class.java) ?: continue
                 if (method.parameterCount != 1) continue
                 val eventType = method.parameterTypes[0]

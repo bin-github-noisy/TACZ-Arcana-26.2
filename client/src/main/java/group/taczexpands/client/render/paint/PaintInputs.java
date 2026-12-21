@@ -2,7 +2,7 @@ package group.taczexpands.client.render.paint;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import group.taczexpands.client.paint.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import java.io.IOException;
 import java.util.*;
@@ -13,11 +13,11 @@ final class PaintInputs {
     private static final long BUDGET = 128L * 1024 * 1024;
     private static final long IDLE_NANOS = 5_000_000_000L;
     private final ResourceManager manager;
-    private final Map<ResourceLocation, Slot<PaintPbr.Image>> images = new HashMap<>();
-    private final Map<ResourceLocation, Slot<PaintCompositor.Template>> templates = new HashMap<>();
-    private final Map<ResourceLocation, Slot<PaintCompositor.Pattern>> patterns = new HashMap<>();
-    private final Map<ResourceLocation, PaintResources.Dimensions> pbrDimensions = new HashMap<>();
-    private final Set<ResourceLocation> missingPbr = new HashSet<>();
+    private final Map<Identifier, Slot<PaintPbr.Image>> images = new HashMap<>();
+    private final Map<Identifier, Slot<PaintCompositor.Template>> templates = new HashMap<>();
+    private final Map<Identifier, Slot<PaintCompositor.Pattern>> patterns = new HashMap<>();
+    private final Map<Identifier, PaintResources.Dimensions> pbrDimensions = new HashMap<>();
+    private final Set<Identifier> missingPbr = new HashSet<>();
     private final Set<Slot<?>> pinned = new HashSet<>();
     final List<PaintResources.Surface> surfaces = new ArrayList<>();
     final List<PaintResources.Recipe> recipes = new ArrayList<>();
@@ -56,11 +56,11 @@ final class PaintInputs {
         }
     }
 
-    synchronized Slot<PaintPbr.Image> image(ResourceLocation id, int width, int height) {
+    synchronized Slot<PaintPbr.Image> image(Identifier id, int width, int height) {
         return images.computeIfAbsent(id, ignored -> new Slot<>((long) width * height * 4, () -> read(id)));
     }
 
-    private synchronized Slot<PaintPbr.Image> pbrImage(ResourceLocation id) {
+    private synchronized Slot<PaintPbr.Image> pbrImage(Identifier id) {
         if (id == null || missingPbr.contains(id)) return null;
         var cached = images.get(id);
         if (cached != null) return cached;
@@ -72,7 +72,7 @@ final class PaintInputs {
         return size == null ? null : image(id, size.width(), size.height());
     }
 
-    Slot<PaintCompositor.Template> template(ResourceLocation id, int width, int height) {
+    Slot<PaintCompositor.Template> template(Identifier id, int width, int height) {
         return templates.computeIfAbsent(id, ignored -> new Slot<>((long) width * height * 3, () -> {
             var image = read(id);
             if (image == null) return null;
@@ -92,7 +92,7 @@ final class PaintInputs {
         }));
     }
 
-    Slot<PaintCompositor.Pattern> pattern(ResourceLocation id, int width, int height) {
+    Slot<PaintCompositor.Pattern> pattern(Identifier id, int width, int height) {
         return patterns.computeIfAbsent(id, ignored -> new Slot<>((long) width * height * 4, () -> {
             var image = read(id);
             if (image == null) return null;
@@ -105,9 +105,9 @@ final class PaintInputs {
         }));
     }
 
-    private PaintPbr.Image read(ResourceLocation id) {
+    private PaintPbr.Image read(Identifier id) {
         try (var stream = manager.open(id); var image = NativeImage.read(stream)) {
-            int[] pixels = image.getPixelsRGBA();
+            int[] pixels = image.getPixelsABGR();
             for (int i = 0; i < pixels.length; i++) {
                 pixels[i] = PaintResources.swapRedBlue(pixels[i]);
             }

@@ -4,8 +4,11 @@ import group.taczexpands.client.paint.PaintConfig;
 import group.taczexpands.client.paint.PaintParameters;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.GuiGraphics;
+import group.taczexpands.client.compat.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
@@ -49,17 +52,18 @@ public final class PaintColorPicker extends AbstractWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        update(mouseX, mouseY);
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        update(event.x(), event.y());
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
-        update(mouseX, mouseY);
+    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+        update(event.x(), event.y());
     }
 
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+        int key = event.key();
         double[] current = hsv.get();
         if ((key == 263 || key == 262) && saturation.editable()) {
             int q = saturation.quantize(current[1]);
@@ -75,7 +79,8 @@ public final class PaintColorPicker extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+        GuiGraphics graphics = new GuiGraphics(extractor);
         double[] current = hsv.get();
         graphics.fill(getX() - 1, getY() - 1, getX() + width + 1, getY() + height + 1,
                 isHoveredOrFocused() ? PaintTheme.skin().borderHi() : PaintTheme.skin().border() | 0xff000000);

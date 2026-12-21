@@ -1,24 +1,23 @@
 package group.taczexpands.client.gui
 
 import com.google.gson.JsonParseException
-import com.mojang.blaze3d.platform.GlStateManager
-import com.mojang.blaze3d.platform.Lighting
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.math.Axis
+import com.google.gson.JsonParser
+import com.mojang.serialization.JsonOps
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.api.item.IAmmo
 import com.tacz.guns.api.item.IGun
+import group.taczexpands.client.compat.GuiGraphics
 import com.tacz.guns.client.gui.GunSmithTableScreen
+import com.tacz.guns.client.gui.preview.GunPreviewRenderState
 import group.taczexpands.common.TACZExpandsCommon
 import group.taczexpands.common.accessor.IAccessorPreview
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
-import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.client.renderer.texture.TextureAtlas
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.network.chat.ComponentSerialization
+import net.minecraft.resources.Identifier
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
@@ -28,8 +27,8 @@ import kotlin.jvm.optionals.getOrNull
 
 
 object ItemPreviewManager {
-    val PREVIEW_BACK_TEXTURE = ResourceLocation(TACZExpandsCommon.MODID, "textures/gui/preview_back.png")
-    val PREVIEW_FRONT_TEXTURE = ResourceLocation(TACZExpandsCommon.MODID, "textures/gui/preview_front.png")
+    val PREVIEW_BACK_TEXTURE = Identifier.fromNamespaceAndPath(TACZExpandsCommon.MODID, "textures/gui/preview_back.png")
+    val PREVIEW_FRONT_TEXTURE = Identifier.fromNamespaceAndPath(TACZExpandsCommon.MODID, "textures/gui/preview_front.png")
 
     @SubscribeEvent
     fun onScreenRenderPost(event: ScreenEvent.Render.Post) {
@@ -65,7 +64,7 @@ object ItemPreviewManager {
 
         val x = screen.leftPos - panelWidth - 2
         val y = screen.topPos - 50
-        val guiGraphics = event.guiGraphics
+        val guiGraphics = GuiGraphics(event.guiGraphics)
         val poseStack = guiGraphics.pose()
         val mc = Minecraft.getInstance()
         val font = mc.font
@@ -75,12 +74,12 @@ object ItemPreviewManager {
 
         guiGraphics.blit(PREVIEW_BACK_TEXTURE, x, y, 0, 0, panelWidth, panelHeight)
 
-        renderLeftModel(poseStack, itemStack, x, y, preview.`taczexpands$getPreviewScale`(), preview.`taczexpands$getPreviewOffset`())
+        renderLeftModel(guiGraphics, itemStack, x, y, preview.`taczexpands$getPreviewScale`(), preview.`taczexpands$getPreviewOffset`())
 
         poseStack.pushPose()
         poseStack.translate(0.0f, 0.0f, 1000.0f)
         guiGraphics.blit(PREVIEW_FRONT_TEXTURE, x, y, 0, 0, panelWidth, panelHeight)
-        GunSmithTableScreen.drawModCenteredString(guiGraphics,
+        GunSmithTableScreen.drawModCenteredString(guiGraphics.extractor(),
             font,
             Component.translatable("gui.tacz.gun_smith_table.preview"),
             x + 108,
@@ -95,8 +94,6 @@ object ItemPreviewManager {
         val detailScale = 0.5f
         val previewDetail = getHardLines(preview.`taczexpands$getPreviewDetail`(), detailScale, maxPhysicalWidth, font)
 
-        val bufferSource = mc.renderBuffers().bufferSource()
-
         val startX = x + 6.0f
         val startY = y + 72.0f
 
@@ -105,19 +102,14 @@ object ItemPreviewManager {
 
         poseStack.pushPose()
 
-        poseStack.translate(startX.toDouble(), startY.toDouble(), 0.0)
+        poseStack.translate(startX, startY, 0.0f)
         poseStack.scale(titleScale, titleScale, 1.0f)
 
         var titleTotalHeight = 0.0f
         for (line in previewTitle) {
-            font.drawInBatch(
-                line, 0.0f, titleTotalHeight, -0x1,
-                false, poseStack.last().pose(), bufferSource,
-                Font.DisplayMode.NORMAL, 0, 15728880
-            )
+            guiGraphics.drawString(font, line, 0, titleTotalHeight.toInt(), -0x1, false)
             titleTotalHeight += font.lineHeight
         }
-        bufferSource.endBatch()
         poseStack.popPose()
 
 
@@ -125,19 +117,14 @@ object ItemPreviewManager {
 
         poseStack.pushPose()
 
-        poseStack.translate(startX.toDouble(), detailPhysicalY.toDouble(), 0.0)
+        poseStack.translate(startX, detailPhysicalY, 0.0f)
         poseStack.scale(detailScale, detailScale, 1.0f)
 
         var detailTotalHeight = 0.0f
         for (line in previewDetail) {
-            font.drawInBatch(
-                line, 0.0f, detailTotalHeight, -0x1,
-                false, poseStack.last().pose(), bufferSource,
-                Font.DisplayMode.NORMAL, 0, 15728880
-            )
+            guiGraphics.drawString(font, line, 0, detailTotalHeight.toInt(), -0x1, false)
             detailTotalHeight += font.lineHeight
         }
-        bufferSource.endBatch()
         poseStack.popPose()
 
         poseStack.popPose()
@@ -149,7 +136,7 @@ object ItemPreviewManager {
         if (rawText == null) return font.split(Component.translatable("gui.tacz.gun_smith_table.error"), adjustedWidth)
 
         val component = try {
-            Component.Serializer.fromJson(rawText)
+            ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(rawText)).result().orElse(null)
         } catch (e: JsonParseException) {
             null
         }
@@ -163,56 +150,36 @@ object ItemPreviewManager {
     }
 
 
-    private fun renderLeftModel(poseStack: PoseStack, stack: ItemStack, leftPos: Int, topPos: Int, scale: Float, offset: FloatArray) {
-        // TacZ brackets screen rendering at HIGHEST/LOWEST event priority.
-        // This NORMAL-priority preview already runs inside ScreenItemVboContext.
-
-        val rotationPeriod = 8f
-        val xPos: Int = leftPos + 60
-        val yPos: Int = topPos + 27
+    private fun renderLeftModel(guiGraphics: GuiGraphics, stack: ItemStack, leftPos: Int, topPos: Int, scale: Float, offset: FloatArray) {
+        val rotationPeriodMs = 8000f
         val startX: Int = leftPos + 3
         val startY: Int = topPos + 3
         val width = 128
         val height = 63
         val rotPitch = 15f
 
-        val window = Minecraft.getInstance().window
-        val windowGuiScale = window.guiScale
-        val scissorX = (startX * windowGuiScale).toInt()
-        val scissorY = (window.height - ((startY + height) * windowGuiScale)).toInt()
-        val scissorW = (width * windowGuiScale).toInt()
-        val scissorH = (height * windowGuiScale).toInt()
-        RenderSystem.enableScissor(scissorX, scissorY, scissorW, scissorH)
+        val rot = (System.currentTimeMillis() % rotationPeriodMs.toInt()).toFloat() * (360f / rotationPeriodMs)
 
-        Minecraft.getInstance().textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false)
-        RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS)
-        RenderSystem.enableBlend()
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA)
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)
-        poseStack.pushPose()
-        poseStack.translate(xPos.toFloat(), yPos.toFloat(), 100.0f)
-        poseStack.translate(8.0, 8.0, 0.0)
-        poseStack.translate(offset[0], offset[1], offset[2])
-        poseStack.scale(1.0f, -1.0f, 1.0f)
-        poseStack.scale(scale, scale, scale)
-        val rot = (System.currentTimeMillis() % (rotationPeriod * 1000).toInt()) * (360f / (rotationPeriod * 1000))
-        poseStack.mulPose(Axis.XP.rotationDegrees(rotPitch))
-        poseStack.mulPose(Axis.YP.rotationDegrees(rot))
-        RenderSystem.applyModelViewMatrix()
+        val mc = Minecraft.getInstance()
+        val itemStackRenderState = TrackingItemStackRenderState()
+        mc.itemModelResolver.updateForTopItem(itemStackRenderState, stack, ItemDisplayContext.FIXED, mc.level, null, 0)
 
-        val bufferSource = Minecraft.getInstance().renderBuffers().bufferSource()
-        Lighting.setupForFlatItems()
-
-        Minecraft.getInstance()
-            .getItemRenderer()
-            .renderStatic(stack, ItemDisplayContext.FIXED, 0xf000f0, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, null, 0)
-
-        bufferSource.endBatch()
-        RenderSystem.enableDepthTest()
-        Lighting.setupFor3DItems()
-        poseStack.popPose()
-        RenderSystem.applyModelViewMatrix()
-
-        RenderSystem.disableScissor()
+        guiGraphics.enableScissor(startX, startY, startX + width, startY + height)
+        guiGraphics.submitPictureInPictureRenderState(
+            GunPreviewRenderState(
+                itemStackRenderState,
+                startX,
+                startY,
+                startX + width,
+                startY + height,
+                scale,
+                rotPitch,
+                rot,
+                offset[0],
+                offset[1],
+                null
+            )
+        )
+        guiGraphics.disableScissor()
     }
 }

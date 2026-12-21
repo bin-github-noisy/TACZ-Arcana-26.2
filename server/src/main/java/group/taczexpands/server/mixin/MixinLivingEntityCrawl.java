@@ -24,12 +24,12 @@ public class MixinLivingEntityCrawl {
     @Unique
     private boolean taczexpands$lastCrawling = false;
 
-    @Inject(method = "setCrawling", at = @At("HEAD"))
+    @Inject(method = "crawl", at = @At("HEAD"))
     private void onPreSetCrawling(boolean crawling, CallbackInfo ci) {
         taczexpands$lastCrawling = this.data.isCrawling;
     }
 
-    @Inject(method = "setCrawling", at = @At("TAIL"))
+    @Inject(method = "crawl", at = @At("TAIL"))
     private void onPostSetCrawling(boolean crawling, CallbackInfo ci) {
         if (taczexpands$lastCrawling != this.data.isCrawling) {
             MinecraftForge.EVENT_BUS.post(new LivingEntityCrawlSetEvent(this.shooter, this.data.isCrawling));

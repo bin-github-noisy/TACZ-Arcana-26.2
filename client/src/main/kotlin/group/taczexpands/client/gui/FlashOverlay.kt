@@ -1,8 +1,7 @@
 package group.taczexpands.client.gui
 
-import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraftforge.client.gui.overlay.ForgeGui
 import net.minecraftforge.client.gui.overlay.IGuiOverlay
 import kotlin.math.max
@@ -39,7 +38,7 @@ object FlashOverlay : IGuiOverlay {
         this.strength = strength.coerceIn(1, 100)
     }
 
-    override fun render(gui: ForgeGui, guiGraphics: GuiGraphics, partialTick: Float, screenWidth: Int, screenHeight: Int) {
+    override fun render(gui: ForgeGui, guiGraphics: GuiGraphicsExtractor, partialTick: Float, screenWidth: Int, screenHeight: Int) {
         if (!isActive) return
 
         val currentTime = System.currentTimeMillis()
@@ -71,9 +70,7 @@ object FlashOverlay : IGuiOverlay {
         val screenWidth = mc.window.guiScaledWidth
         val screenHeight = mc.window.guiScaledHeight
 
-        RenderSystem.disableDepthTest()
         guiGraphics.fill(0, 0, screenWidth, screenHeight, color)
-        RenderSystem.enableDepthTest()
     }
 
     fun reset() {

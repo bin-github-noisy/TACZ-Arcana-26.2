@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(KeyboardInput.class)
 public class MixinKeyboardInput {
-    @Inject(method = "tick", at = @At("TAIL"))
-    public void postTick(boolean pIsSneaking, float pSneakingSpeedMultiplier, CallbackInfo ci) {
+    @Inject(method = "tick()V", at = @At("TAIL"))
+    public void postTick(CallbackInfo ci) {
         KeyInputs.INSTANCE.onPostInputTick();
     }
 }

@@ -12,12 +12,12 @@ import group.taczexpands.common.compat.acceptAll
 import group.taczexpands.common.entity.CustomDisplayEntity
 import group.taczexpands.common.event.CommonListener
 import group.taczexpands.common.network.RotationNetwork
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup
-import net.minecraft.client.Minecraft
+import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.MobCategory
@@ -53,47 +53,60 @@ class TACZExpandsCommon {
             EntityType.Builder.of<CustomDisplayEntity>(
                 ::CustomDisplayEntity,
                 MobCategory.MISC
-            ).sized(1.0f, 1.0f).updateInterval(1).build("custom_display")
+            ).sized(1.0f, 1.0f).updateInterval(1).build(
+                ResourceKey.create(
+                    Registries.ENTITY_TYPE,
+                    Identifier.fromNamespaceAndPath(MODID, "custom_display")
+                )
+            )
         }
 
         val ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID)
         val MISC_TAB_ITEM = ITEMS.register("misc_tab") {
-            Item(Item.Properties())
+            Item(
+                Item.Properties().setId(
+                    ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "misc_tab"))
+                )
+            )
         }
 
         val MODULE_TAB_ITEM = ITEMS.register("module_tab") {
-            Item(Item.Properties())
+            Item(
+                Item.Properties().setId(
+                    ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "module_tab"))
+                )
+            )
         }
 
 
         var TABS: DeferredRegister<CreativeModeTab> = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID)
 
         val MODULE_TAB: RegistryObject<CreativeModeTab> = TABS.register<CreativeModeTab>("module", Supplier {
-            FabricItemGroup.builder()
+            CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                 .title(Component.translatable("itemGroup.tab.taczexpands.module"))
                 .icon { ItemStack(MODULE_TAB_ITEM.get()) }
-                .displayItems { _, output ->
-                    output.acceptAll(generateModuleItems())
+                .displayItems { params, output ->
+                    output.acceptAll(generateModuleItems(params.holders()))
                 }
                 .build()
         })
 
         val MISC_TAB: RegistryObject<CreativeModeTab> = TABS.register<CreativeModeTab>("misc", Supplier {
-            FabricItemGroup.builder()
+            CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                 .title(Component.translatable("itemGroup.tab.taczexpands.misc"))
                 .icon { ItemStack(MISC_TAB_ITEM.get()) }
-                .displayItems { _, output ->
-                    output.acceptAll(generateMiscItems())
+                .displayItems { params, output ->
+                    output.acceptAll(generateMiscItems(params.holders()))
                 }
                 .build()
         })
 
-        private fun generateModuleItems(): NonNullList<ItemStack> {
+        private fun generateModuleItems(holders: HolderLookup.Provider): NonNullList<ItemStack> {
             val stacks = NonNullList.create<ItemStack>()
 
             TimelessAPI.getAllCommonAttachmentIndex()
                 .stream()
-                .sorted(Comparator.comparingInt(ToIntFunction { m: MutableMap.MutableEntry<ResourceLocation, CommonAttachmentIndex> -> m.value.sort }))
+                .sorted(Comparator.comparingInt(ToIntFunction { m: MutableMap.MutableEntry<Identifier, CommonAttachmentIndex> -> m.value.sort }))
                 .forEach { entry ->
                     if (entry!!.value!!.pojo.isHidden) {
                         return@forEach
@@ -113,11 +126,11 @@ class TACZExpandsCommon {
         }
 
 
-        private fun generateMiscItems(): NonNullList<ItemStack> {
+        private fun generateMiscItems(holders: HolderLookup.Provider): NonNullList<ItemStack> {
             val stacks = NonNullList.create<ItemStack>()
             TimelessAPI.getAllCommonGunIndex()
                 .stream()
-                .sorted(Comparator.comparingInt(ToIntFunction { m: MutableMap.MutableEntry<ResourceLocation, CommonGunIndex> -> m.value.sort }))
+                .sorted(Comparator.comparingInt(ToIntFunction { m: MutableMap.MutableEntry<Identifier, CommonGunIndex> -> m.value.sort }))
                 .forEach { entry ->
                     val index: CommonGunIndex = entry.value
                     val gunData = index.gunData
@@ -140,7 +153,7 @@ class TACZExpandsCommon {
 
             TimelessAPI.getAllCommonAttachmentIndex()
                 .stream()
-                .sorted(Comparator.comparingInt(ToIntFunction { m: MutableMap.MutableEntry<ResourceLocation, CommonAttachmentIndex> -> m.value.sort }))
+                .sorted(Comparator.comparingInt(ToIntFunction { m: MutableMap.MutableEntry<Identifier, CommonAttachmentIndex> -> m.value.sort }))
                 .forEach { entry ->
                     if (entry!!.value!!.pojo.isHidden) {
                         return@forEach

@@ -7,9 +7,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
 
 @Serializable
 @SerialName("HitBlockType")
@@ -23,8 +23,8 @@ data class HitBlockType(val blocks: List<String>) : Condition {
 
     val blockList by lazy {
         blocks.filter { !it.startsWith("#") }.map { key ->
-            val location = ResourceLocation(key)
-            val registry = ForgeRegistries.BLOCKS
+            val location = Identifier.parse(key)
+            val registry = BuiltInRegistries.BLOCK
 
 
             if (!registry.containsKey(location)) {
@@ -40,7 +40,7 @@ data class HitBlockType(val blocks: List<String>) : Condition {
             val blockType = blockState.block
             if (blockList.contains(blockType)) return true
             blockTagsList.forEach {
-                val tagKey = TagKey.create(Registries.BLOCK, ResourceLocation(it.removePrefix("#")))
+                val tagKey = TagKey.create(Registries.BLOCK, Identifier.parse(it.removePrefix("#")))
                 if (blockState.`is`(tagKey)) return true
             }
         }

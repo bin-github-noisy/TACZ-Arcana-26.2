@@ -16,8 +16,10 @@ import group.taczexpands.client.render.Flashlight;
 import group.taczexpands.client.render.flashlight.FlashlightEmitterRenderer;
 import group.taczexpands.client.render.flashlight.FlashlightLodRenderer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.resources.Identifier;
+import group.taczexpands.client.compat.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,15 +36,11 @@ import java.util.List;
 public abstract class MixinBedrockAttachmentModel extends BedrockAnimatedModel {
     @Unique
     private static final String TACZEXPANDS_RENDER =
-            "render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;II)V";
-
-    @Unique
-    private static final String TACZEXPANDS_RENDER_BUFFERED =
-            "render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFLnet/minecraft/client/renderer/MultiBufferSource;)V";
+            "submit(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/resources/Identifier;II)V";
 
     @Unique
     private static final String TACZEXPANDS_LASER_BEAM =
-            "Lcom/tacz/guns/client/model/functional/BeamRenderer;renderLaserBeam(Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Ljava/util/List;Lnet/minecraft/client/renderer/MultiBufferSource;)V";
+            "Lcom/tacz/guns/client/model/functional/BeamRenderer;renderLaserBeam(Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Ljava/util/List;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V";
 
     @Shadow
     private boolean isScope;
@@ -69,7 +67,8 @@ public abstract class MixinBedrockAttachmentModel extends BedrockAnimatedModel {
 
     @Inject(method = TACZEXPANDS_RENDER, at = @At("HEAD"), remap = true)
     public void taczexpands$beginRender(ItemStack attachmentItem, ItemStack currentGunItem, PoseStack matrixStack,
-            ItemDisplayContext transformType, RenderType renderType, int light, int overlay, CallbackInfo ci) {
+            ItemDisplayContext transformType, SubmitNodeCollector collector, RenderType renderType,
+            Identifier texture, int light, int overlay, CallbackInfo ci) {
         if (this.isScope) {
             ScopeManager.INSTANCE.setLastScopeModel((BedrockAttachmentModel) (Object) this);
         }
@@ -79,23 +78,24 @@ public abstract class MixinBedrockAttachmentModel extends BedrockAnimatedModel {
 
     @Inject(method = TACZEXPANDS_RENDER, at = @At("TAIL"), remap = true)
     public void taczexpands$renderFlashlight(ItemStack attachmentItem, ItemStack currentGunItem, PoseStack matrixStack,
-            ItemDisplayContext transformType, RenderType renderType, int light, int overlay, CallbackInfo ci) {
+            ItemDisplayContext transformType, SubmitNodeCollector collector, RenderType renderType,
+            Identifier texture, int light, int overlay, CallbackInfo ci) {
         if (taczexpands$flashlightPaths == null) return;
         if (currentGunItem == null || attachmentItem == null) return;
-        MultiBufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+        MultiBufferSource bufferSource = MultiBufferSource.immediate();
         Flashlight.INSTANCE.renderHand(currentGunItem, attachmentItem, matrixStack, transformType, taczexpands$flashlightPaths);
         FlashlightEmitterRenderer.render(currentGunItem, matrixStack, transformType, taczexpands$flashlightPaths, bufferSource, 1.0f);
         FlashlightLodRenderer.mark(currentGunItem, attachmentItem);
     }
 
-    @WrapOperation(method = TACZEXPANDS_RENDER_BUFFERED, at = @At(value = "INVOKE", target = TACZEXPANDS_LASER_BEAM), remap = true)
+    @WrapOperation(method = TACZEXPANDS_RENDER, at = @At(value = "INVOKE", target = TACZEXPANDS_LASER_BEAM), remap = true)
     private void taczexpands$renderLaserBeam(ItemStack item, PoseStack poseStack, ItemDisplayContext context,
-            List<BedrockPart> path, MultiBufferSource bufferSource, Operation<Void> original) {
+            List<BedrockPart> path, SubmitNodeCollector collector, Operation<Void> original) {
         if (ClientConfig.INSTANCE.getEnableAdvancedBeamRendering().get()
                 && this.currentGunItem != null && this.attachmentItem != null) {
-            BeamRendererOverride.renderLaserBeam(this.currentGunItem, this.attachmentItem, poseStack, context, path, bufferSource);
+            BeamRendererOverride.renderLaserBeam(this.currentGunItem, this.attachmentItem, poseStack, context, path, MultiBufferSource.immediate());
         } else {
-            original.call(item, poseStack, context, path, bufferSource);
+            original.call(item, poseStack, context, path, collector);
         }
     }
 }

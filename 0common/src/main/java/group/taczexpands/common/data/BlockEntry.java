@@ -1,7 +1,7 @@
 package group.taczexpands.common.data;
 
 import com.google.gson.annotations.SerializedName;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class BlockEntry {
     @SerializedName("key")

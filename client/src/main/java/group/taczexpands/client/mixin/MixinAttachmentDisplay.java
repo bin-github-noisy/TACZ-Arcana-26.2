@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.client.resource.pojo.display.attachment.AttachmentDisplay;
 import group.taczexpands.client.accessor.IAccessorPaintAttachmentDisplay;
 import group.taczexpands.client.paint.PaintConfig;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import java.util.function.Consumer;
@@ -19,7 +19,7 @@ public class MixinAttachmentDisplay implements IAccessorPaintAttachmentDisplay {
     @Unique private transient boolean taczexpands$paintCompiled;
 
     @Override
-    public void taczexpands$compilePaint(ResourceLocation displayId, Supplier<JsonElement> defaults,
+    public void taczexpands$compilePaint(Identifier displayId, Supplier<JsonElement> defaults,
                                          Consumer<String> diagnostics) {
         if (taczexpands$paintCompiled) return;
         JsonElement paint = taczexpands$paintDefinition != null ? taczexpands$paintDefinition : defaults.get();

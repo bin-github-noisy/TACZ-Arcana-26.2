@@ -7,7 +7,7 @@ import com.tacz.guns.client.model.bedrock.BedrockPart
 import com.tacz.guns.resource.pojo.data.gun.GunData
 import group.taczexpands.common.accessor.IAccessorGunData
 import net.minecraft.client.Minecraft
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
 import kotlin.jvm.optionals.getOrNull
 
@@ -172,7 +172,7 @@ object GunContextManager {
         val delaySeconds = if (currentExtraAmmo != null && currentExtraAmmo.isAutoModelControl) {
             currentExtraAmmo.changeModelDelay
         } else {
-            val previousAmmoLocation = ResourceLocation.tryParse(previousAmmoId)
+            val previousAmmoLocation = Identifier.tryParse(previousAmmoId)
             val previousExtraAmmo = previousAmmoLocation?.let {
                 IAccessorGunData.getExtraAmmo(context.gunData, context.gunItem, it, true)
             }

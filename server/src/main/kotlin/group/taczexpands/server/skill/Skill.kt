@@ -20,7 +20,7 @@ import group.taczexpands.server.context.Context
 import group.taczexpands.server.expression.ExpressionHelper
 import group.taczexpands.server.util.LOGGER
 import group.taczexpands.server.util.schedule
-import net.minecraft.network.chat.Component
+import net.minecraft.core.component.DataComponents
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.server.ServerLifecycleHooks
@@ -120,17 +120,12 @@ class Skill(val config: SkillConfig) {
     }
 
     fun checkMatchLore(item: ItemStack): Boolean {
-        if (!item.hasTag()) return false
-        val tag = item.tag!!
-        if (!tag.contains("display", 10)) return false
-        val displayTag = tag.getCompound("display")
-        if (!displayTag.contains("Lore", 9)) return false
-        val loreList = displayTag.getList("Lore", 8)
-        if (loreList.size <= 0) return false
+        val loreLines = item.get(DataComponents.LORE)?.lines() ?: return false
+        if (loreLines.isEmpty()) return false
 
         var matchLore = false
-        for (i in 0..<loreList.size) {
-            val lore = Component.Serializer.fromJson(loreList.getString(i))!!.string
+        for (line in loreLines) {
+            val lore = line.string
             if (lorePattern?.matches(lore) ?: lore.contains(config.lore)) {
                 matchLore = true
                 break

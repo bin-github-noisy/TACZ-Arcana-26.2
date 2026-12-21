@@ -5,12 +5,13 @@ import net.fabricmc.api.EnvType
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.network.FriendlyByteBuf
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraftforge.network.ClientNetworking
 import net.minecraftforge.network.NetworkDirection
 import net.minecraftforge.network.NetworkEvent
 import net.minecraftforge.network.PacketTarget
+import net.minecraftforge.network.RawPayload
 import net.minecraftforge.network.ServerNetworking
 import java.util.Optional
 import java.util.concurrent.CopyOnWriteArrayList
@@ -19,7 +20,7 @@ import java.util.function.Function
 import java.util.function.Supplier
 
 class SimpleChannel internal constructor(
-    private val channelName: ResourceLocation,
+    private val channelName: Identifier,
     private val versionSupplier: Supplier<String>
 ) {
     private class Entry(
@@ -142,6 +143,8 @@ class SimpleChannel internal constructor(
     private fun ensureReceiver() {
         if (receiverRegistered) return
         receiverRegistered = true
+        RawPayload.registerServerbound(channelName)
+        RawPayload.registerClientbound(channelName)
         if (FabricLoader.getInstance().environmentType == EnvType.CLIENT) {
             ClientNetworking.registerReceiver(channelName) { buf -> dispatch(buf, null, true) }
         }

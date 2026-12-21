@@ -16,12 +16,13 @@ import group.taczexpands.common.nbt.GunExtras
 import group.taczexpands.common.network.c2s.C2SSwitchAmmo
 import group.taczexpands.common.network.s2c.S2CAction
 import group.taczexpands.server.config.ServerConfig
+import group.taczexpands.server.TACZExpandsServer
 import group.taczexpands.server.context.Context
 import group.taczexpands.server.context.AmmoChangeRequestContext
 import group.taczexpands.server.network.NetworkManager
 import group.taczexpands.server.skill.SkillManager
 import group.taczexpands.server.skill.TriggerType
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import cn.sh1rocu.tacz.util.itemhandler.ItemHandlerHelper
 import net.minecraftforge.network.NetworkEvent
@@ -50,13 +51,15 @@ object C2SSwitchAmmoImpl {
         }
     }
 
-    fun setAmmoType(player: ServerPlayer, ammoType: ResourceLocation, bypassAmmoCondition: Boolean = false) {
+    fun setAmmoType(player: ServerPlayer, ammoType: Identifier, bypassAmmoCondition: Boolean = false) {
         val mainHand = player.mainHandItem
         val gunItem = ModItems.MODERN_KINETIC_GUN
         if (mainHand.item != gunItem) return
         val gunId = gunItem.getGunId(mainHand)
 
-        if (IGunOperator.fromLivingEntity(player).synReloadState.stateType.isReloading) return
+        if (!bypassAmmoCondition && IGunOperator.fromLivingEntity(player).synReloadState.stateType.isReloading) {
+            return
+        }
         TimelessAPI.getCommonGunIndex(gunId).ifPresent { index ->
             val gunData = index.gunData
             val currentAmmoId = IAccessorGunData.getCurrentAmmoId(gunData, mainHand)
@@ -119,7 +122,7 @@ object C2SSwitchAmmoImpl {
         }
     }
 
-    private fun getAmmoAmount(ammoId: ResourceLocation, player: ServerPlayer): Pair<Int, Boolean> {
+    private fun getAmmoAmount(ammoId: Identifier, player: ServerPlayer): Pair<Int, Boolean> {
         val inventory = player.inventory
         var amount = 0
         for (i in 0..<inventory.containerSize) {

@@ -1,6 +1,6 @@
 package group.taczexpands.client.mixin;
 
-import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.client.gameplay.LocalPlayerReload;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
@@ -18,8 +18,8 @@ public class MixinLocalPlayerReload {
         if (KeyInputs.INSTANCE.getReloadCancelTicks() > 0) ci.cancel();
     }
 
-    @Inject(method = "doReload", at = @At("HEAD"))
-    public void preDoReload(IGun iGun, GunDisplayInstance display, GunData gunData, ItemStack mainHandItem, CallbackInfo ci) {
+    @Inject(method = "reloadWithDisplay", at = @At("HEAD"))
+    public void preReloadWithDisplay(AbstractGunItem gunItem, GunDisplayInstance display, GunData gunData, ItemStack mainHandItem, CallbackInfo ci) {
         var animationStateMachine = display.getAnimationStateMachine();
         if (animationStateMachine != null) {
             var context = animationStateMachine.getContext();

@@ -4,7 +4,7 @@ import com.tacz.guns.client.renderer.external.ExternalGunAppearance;
 import group.taczexpands.client.render.gun.AppearanceKeyExtension;
 import group.taczexpands.client.render.paint.PaintResolver;
 import group.taczexpands.client.render.paint.PaintAttachmentMaterials;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -33,9 +33,9 @@ public abstract class MixinExternalGunAppearance {
         // An attachment LOD can produce a far key; select the actual gun body for its texture.
         var lod = source.display().getExternalLodModel();
         boolean gunLod = lod != null && lod.getLeft() == source.model();
-        ResourceLocation texture = PaintResolver.resolve(stack, source.display(), source.texture(), gunLod, legacyAllowed);
+        Identifier texture = PaintResolver.resolve(stack, source.display(), source.texture(), gunLod, legacyAllowed);
         if (texture == null) return source;
-        ResourceLocation materialKey = PaintAttachmentMaterials.textureKey(stack, source, texture);
+        Identifier materialKey = PaintAttachmentMaterials.textureKey(stack, source, texture);
         if (texture.equals(source.texture()) && materialKey.equals(source.texture())) return source;
         var old = source.key();
         var key = new ExternalGunAppearance.GeometryKey(old.resourceRevision(), old.displayId(), old.attachments(),

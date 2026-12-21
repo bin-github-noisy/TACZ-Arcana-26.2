@@ -18,6 +18,6 @@ object CompoundTagSerializer : KSerializer<CompoundTag> {
     }
 
     override fun deserialize(decoder: Decoder): CompoundTag {
-        return TagParser.parseTag(decoder.decodeString())
+        return TagParser.parseCompoundFully(decoder.decodeString())
     }
 }

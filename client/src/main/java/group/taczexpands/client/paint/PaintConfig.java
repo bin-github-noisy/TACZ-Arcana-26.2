@@ -2,7 +2,7 @@ package group.taczexpands.client.paint;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,22 +26,22 @@ public final class PaintConfig {
         }
     }
 
-    public record Pbr(ResourceLocation normal, ResourceLocation specular) {}
+    public record Pbr(Identifier normal, Identifier specular) {}
 
-    public record Base(ResourceLocation texture, ResourceLocation lodTexture, Pbr pbr) {}
+    public record Base(Identifier texture, Identifier lodTexture, Pbr pbr) {}
 
-    public record Surface(ResourceLocation mask, double repeatU, double repeatV,
-                          ResourceLocation lodMask, RegionLabels regionLabels, Pbr pbr, Pbr lodPbr,
+    public record Surface(Identifier mask, double repeatU, double repeatV,
+                          Identifier lodMask, RegionLabels regionLabels, Pbr pbr, Pbr lodPbr,
                           Map<String, Base> bases) {
         public Surface {
             if (regionLabels == null) regionLabels = RegionLabels.EMPTY;
             bases = Map.copyOf(bases);
         }
-        public Surface(ResourceLocation mask, double repeatU, double repeatV, ResourceLocation lodMask,
+        public Surface(Identifier mask, double repeatU, double repeatV, Identifier lodMask,
                        RegionLabels regionLabels, Pbr pbr, Pbr lodPbr) {
             this(mask, repeatU, repeatV, lodMask, regionLabels, pbr, lodPbr, Map.of());
         }
-        public Surface(ResourceLocation mask, double repeatU, double repeatV, ResourceLocation lodMask) {
+        public Surface(Identifier mask, double repeatU, double repeatV, Identifier lodMask) {
             this(mask, repeatU, repeatV, lodMask, RegionLabels.EMPTY, null, null);
         }
         /** A pack translation key or literal text, with stable generic player-facing fallbacks. */
@@ -68,9 +68,9 @@ public final class PaintConfig {
     }
 
     public record Channel(int baseRgb, Axis h, Axis s, Axis v, Axis mix,
-                          ResourceLocation texture, Axis scale, Pbr pbr) {
+                          Identifier texture, Axis scale, Pbr pbr) {
         public Channel(int baseRgb, Axis h, Axis s, Axis v, Axis mix,
-                       ResourceLocation texture, Axis scale) {
+                       Identifier texture, Axis scale) {
             this(baseRgb, h, s, v, mix, texture, scale, null);
         }
         public Axis axis(int index) {
@@ -103,18 +103,18 @@ public final class PaintConfig {
         public boolean empty() { return r == null && g == null && b == null && base == null; }
     }
 
-    public static Surface compileSurface(JsonElement input, ResourceLocation displayId, Consumer<String> diagnostics) {
+    public static Surface compileSurface(JsonElement input, Identifier displayId, Consumer<String> diagnostics) {
         if (input == null || input.isJsonNull()) return null;
         try {
             JsonObject paint = object(input, "paint");
-            ResourceLocation mask = resource(paint.get("mask"), "paint.mask");
+            Identifier mask = resource(paint.get("mask"), "paint.mask");
             double u = 16, v = 16;
             if (paint.has("uv_repeat")) {
                 double[] repeat = pair(paint.get("uv_repeat"), "paint.uv_repeat");
                 u = positive(repeat[0], "paint.uv_repeat[0]");
                 v = positive(repeat[1], "paint.uv_repeat[1]");
             }
-            ResourceLocation lod = paint.has("lod_mask")
+            Identifier lod = paint.has("lod_mask")
                     ? resource(paint.get("lod_mask"), "paint.lod_mask") : null;
             return new Surface(mask, u, v, lod, compileLabels(paint.get("region_labels"), displayId, diagnostics),
                     compilePbr(paint.get("pbr"), "paint.pbr", displayId, diagnostics),
@@ -126,7 +126,7 @@ public final class PaintConfig {
         }
     }
 
-    private static Map<String, Base> compileBases(JsonElement input, ResourceLocation displayId,
+    private static Map<String, Base> compileBases(JsonElement input, Identifier displayId,
                                                    Consumer<String> diagnostics) {
         if (input == null) return Map.of();
         JsonObject bases;
@@ -142,8 +142,8 @@ public final class PaintConfig {
             try {
                 if (entry.getKey().isBlank()) throw invalid(path, "expected nonblank base name");
                 JsonObject base = object(entry.getValue(), path);
-                ResourceLocation texture = resource(base.get("texture"), path + ".texture");
-                ResourceLocation lod = base.has("lod_texture")
+                Identifier texture = resource(base.get("texture"), path + ".texture");
+                Identifier lod = base.has("lod_texture")
                         ? resource(base.get("lod_texture"), path + ".lod_texture") : null;
                 result.put(entry.getKey(), new Base(texture, lod,
                         compilePbr(base.get("pbr"), path + ".pbr", displayId, diagnostics)));
@@ -155,7 +155,7 @@ public final class PaintConfig {
     }
 
     // Skip malformed optional UI labels while retaining the paint surface.
-    private static RegionLabels compileLabels(JsonElement input, ResourceLocation displayId, Consumer<String> diagnostics) {
+    private static RegionLabels compileLabels(JsonElement input, Identifier displayId, Consumer<String> diagnostics) {
         if (input == null) return RegionLabels.EMPTY;
         JsonObject labels;
         try {
@@ -180,7 +180,7 @@ public final class PaintConfig {
         return new RegionLabels(values[0], values[1], values[2]);
     }
 
-    private static Pbr compilePbr(JsonElement input, String path, ResourceLocation displayId,
+    private static Pbr compilePbr(JsonElement input, String path, Identifier displayId,
                                   Consumer<String> diagnostics) {
         return compilePbr(input, path, message -> diagnostics.accept(displayId + ": " + message));
     }
@@ -189,8 +189,8 @@ public final class PaintConfig {
         if (input == null) return null;
         try {
             JsonObject value = object(input, path);
-            ResourceLocation normal = value.has("normal") ? resource(value.get("normal"), path + ".normal") : null;
-            ResourceLocation specular = value.has("specular") ? resource(value.get("specular"), path + ".specular") : null;
+            Identifier normal = value.has("normal") ? resource(value.get("normal"), path + ".normal") : null;
+            Identifier specular = value.has("specular") ? resource(value.get("specular"), path + ".specular") : null;
             if (normal == null && specular == null) throw invalid(path, "expected normal and/or specular");
             return new Pbr(normal, specular);
         } catch (Invalid ex) {
@@ -199,7 +199,7 @@ public final class PaintConfig {
         }
     }
 
-    public static Recipe compileRecipe(JsonElement input, ResourceLocation displayId, Consumer<String> diagnostics) {
+    public static Recipe compileRecipe(JsonElement input, Identifier displayId, Consumer<String> diagnostics) {
         if (input == null || input.isJsonNull()) return null;
         JsonObject channels;
         boolean switchPbr = false;
@@ -250,7 +250,7 @@ public final class PaintConfig {
         Axis s = axis(hsv[1], range.get("s"), path + ".base_color.range.s", false, false, warnings);
         Axis v = axis(hsv[2], range.get("v"), path + ".base_color.range.v", false, false, warnings);
         Axis scale = scale(input.get("scale"), path + ".scale", warnings);
-        ResourceLocation texture = input.has("texture") ? resource(input.get("texture"), path + ".texture") : null;
+        Identifier texture = input.has("texture") ? resource(input.get("texture"), path + ".texture") : null;
         Axis mix = new Axis(0, 0, 0, false);
         if (texture != null) {
             JsonObject blend = object(input.get("mix"), path + ".mix");
@@ -335,10 +335,10 @@ public final class PaintConfig {
             throw invalid(path, "expected two numbers");
         return new double[] {number(value.getAsJsonArray().get(0), path + "[0]"), number(value.getAsJsonArray().get(1), path + "[1]")};
     }
-    private static ResourceLocation resource(JsonElement value, String path) {
+    private static Identifier resource(JsonElement value, String path) {
         String id = string(value, path);
         // Require an explicit namespace for author-supplied resource locations.
-        ResourceLocation parsed = id.indexOf(':') > 0 ? ResourceLocation.tryParse(id) : null;
+        Identifier parsed = id.indexOf(':') > 0 ? Identifier.tryParse(id) : null;
         if (parsed == null) throw invalid(path, "expected full namespace:path resource location");
         return parsed;
     }

@@ -4,7 +4,7 @@ import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.model.functional.ShellRender;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import group.taczexpands.common.accessor.IAccessorGunData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,8 +17,8 @@ public class MixinShellRender {
     @Final
     private BedrockGunModel bedrockGunModel;
 
-    @Redirect(method = "renderShell", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/ResourceLocation;", remap = true))
-    public ResourceLocation hookGetAmmoId(GunData instance) {
+    @Redirect(method = "renderShell", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/Identifier;", remap = true))
+    public Identifier hookGetAmmoId(GunData instance) {
         return IAccessorGunData.getCurrentAmmoId(instance, bedrockGunModel.getCurrentGunItem());
     }
 }

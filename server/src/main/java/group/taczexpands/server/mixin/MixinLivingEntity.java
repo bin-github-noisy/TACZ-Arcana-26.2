@@ -27,7 +27,7 @@ public abstract class MixinLivingEntity extends Entity implements IAccessorLivin
         super(entityType, level);
     }
 
-    @Inject(method = "hasLineOfSight", at = @At(value = "RETURN", ordinal = 2), cancellable = true)
+    @Inject(method = "hasLineOfSight(Lnet/minecraft/world/entity/Entity;)Z", at = @At(value = "RETURN"), cancellable = true)
     public void hookHasLineOfSight(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (taczexpands$isBlind()) {
             cir.setReturnValue(false);

@@ -8,12 +8,12 @@ import com.tacz.guns.client.model.BedrockAmmoModel;
 import com.tacz.guns.client.resource.ClientAssetsManager;
 import com.tacz.guns.client.resource.pojo.animation.bedrock.BedrockAnimationFile;
 import com.tacz.guns.client.resource.pojo.display.ammo.AmmoEntityDisplay;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public interface IAccessorAmmoEntityDisplay {
-    ResourceLocation taczexpands$getAnimation();
+    Identifier taczexpands$getAnimation();
 
     String taczexpands$getAnimationName();
 
@@ -22,7 +22,7 @@ public interface IAccessorAmmoEntityDisplay {
     BedrockAmmoModel taczexpands$createAmmoModel();
 
     @Nullable
-    static ResourceLocation getAnimation(AmmoEntityDisplay ammoEntityDisplay) {
+    static Identifier getAnimation(AmmoEntityDisplay ammoEntityDisplay) {
         return ((IAccessorAmmoEntityDisplay) ammoEntityDisplay).taczexpands$getAnimation();
     }
 
@@ -47,7 +47,7 @@ public interface IAccessorAmmoEntityDisplay {
     @Nullable
     static AnimationController createAnimationController(@NotNull AmmoEntityDisplay ammoEntityDisplay, @NotNull BedrockAmmoModel bedrockAmmoModel) {
         var model = IAccessorBedrockAmmoModel.getAnimated(bedrockAmmoModel);
-        ResourceLocation location = ((IAccessorAmmoEntityDisplay) ammoEntityDisplay).taczexpands$getAnimation();
+        Identifier location = ((IAccessorAmmoEntityDisplay) ammoEntityDisplay).taczexpands$getAnimation();
         AnimationController controller;
         if (location == null) {
             controller = new AnimationController(Lists.newArrayList(), model);

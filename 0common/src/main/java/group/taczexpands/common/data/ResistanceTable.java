@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import com.tacz.guns.resource.CommonAssetsManager;
 import group.taczexpands.common.accessor.IAccessorCommonDataManager;
 import group.taczexpands.common.util.BlockResistanceData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
@@ -14,7 +14,7 @@ import java.util.function.Function;
 
 public class ResistanceTable {
     @SerializedName("reference")
-    private ResourceLocation reference = null;
+    private Identifier reference = null;
 
     @SerializedName("table")
     private List<BlockEntry> resistanceTable = null;

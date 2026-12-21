@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "taczexpands.server.refmap.json",
   "mixins": [
+    "MixinChunkMap",
     "MixinClientMessagePlayerReloadGun",
     "MixinClientMessageRefitGun",
     "MixinClientMessageUnloadAttachment",

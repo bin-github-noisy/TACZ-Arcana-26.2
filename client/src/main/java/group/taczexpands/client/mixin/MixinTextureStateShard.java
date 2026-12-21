@@ -1,20 +1,17 @@
 package group.taczexpands.client.mixin;
 
 import group.taczexpands.client.accessor.IAccessorTextureStateShard;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-import java.util.Optional;
-
-@Mixin(RenderStateShard.TextureStateShard.class)
+@Mixin(targets = "net.minecraft.client.renderer.rendertype.RenderSetup$TextureBinding")
 public class MixinTextureStateShard implements IAccessorTextureStateShard {
-    @Shadow @Final private Optional<ResourceLocation> texture;
+    @Shadow @Final private Identifier location;
 
     @Override
-    public ResourceLocation taczexpands$getTexture() {
-        return texture.orElse(null);
+    public Identifier taczexpands$getTexture() {
+        return this.location;
     }
 }

@@ -1,9 +1,12 @@
 package group.taczexpands.client.util
 
+import com.mojang.blaze3d.PrimitiveTopology
+import com.mojang.blaze3d.ProjectionType
 import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.platform.GlStateManager
 import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.blaze3d.textures.FilterMode
 import com.mojang.blaze3d.vertex.*
+import group.taczexpands.client.compat.LegacyRenderSystem
 import com.tacz.guns.client.model.FunctionalBedrockPart
 import com.tacz.guns.client.model.bedrock.BedrockModel
 import com.tacz.guns.client.model.bedrock.BedrockPart
@@ -16,195 +19,110 @@ import group.taczexpands.client.mixin.accessor.IAccessorBedrockPart
 import group.taczexpands.client.mixin.accessor.IAccessorBonesItem
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
+import net.minecraft.client.renderer.Projection
+import net.minecraft.client.renderer.ProjectionMatrixBuffer
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.StagedVertexBuffer
 import org.joml.Matrix4f
+import org.joml.Vector4fc
 import org.lwjgl.opengl.GL11
-import org.lwjgl.opengl.GL30
-import java.nio.ByteBuffer
+import java.util.Optional
+import java.util.OptionalDouble
 
 object RenderHelper {
-    fun drawFullscreenQuad(texture: Int, scale: Float) {
-        GL30.glBindTexture(GL30.GL_TEXTURE_2D, texture)
-
-        GL30.glBegin(GL30.GL_QUADS)
-        GL30.glTexCoord2f(0.0f, 0.0f)
-        GL30.glVertex2f(-1.0f * scale, -1.0f * scale)
-        GL30.glTexCoord2f(1.0f, 0.0f)
-        GL30.glVertex2f(1.0f * scale, -1.0f * scale)
-        GL30.glTexCoord2f(1.0f, 1.0f)
-        GL30.glVertex2f(1.0f * scale, 1.0f * scale)
-        GL30.glTexCoord2f(0.0f, 1.0f)
-        GL30.glVertex2f(-1.0f * scale, 1.0f * scale)
-        GL30.glEnd()
-    }
-
-    fun createFramebuffer(width: Int, height: Int): Pair<Int, Int> {
-        val fbo = GL30.glGenFramebuffers()
-        val prevFramebufferId = GL30.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING)
-        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo)
-
-        val texture = GL11.glGenTextures()
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture)
-        GL11.glTexImage2D(
-            GL11.GL_TEXTURE_2D,
-            0,
-            GL11.GL_RGB,
-            width,
-            height,
-            0,
-            GL11.GL_RGB,
-            GL11.GL_UNSIGNED_BYTE,
-            null as ByteBuffer?
-        )
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR)
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR)
-
-        GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, texture, 0)
-
-        val rbo = GL30.glGenRenderbuffers()
-        GL30.glBindRenderbuffer(GL30.GL_RENDERBUFFER, rbo)
-        GL30.glRenderbufferStorage(GL30.GL_RENDERBUFFER, GL30.GL_DEPTH24_STENCIL8, width, height)
-        GL30.glFramebufferRenderbuffer(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_STENCIL_ATTACHMENT, GL30.GL_RENDERBUFFER, rbo)
-
-        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, prevFramebufferId)
-
-        return fbo to texture
-    }
+    private val scopeProjection by lazy { Projection() }
+    private val scopeProjectionBuffer by lazy { ProjectionMatrixBuffer("taczexpands_scope") }
+    private var scopeStaged: StagedVertexBuffer? = null
 
     fun copy(from: RenderTarget, to: RenderTarget) {
-        RenderSystem.assertOnRenderThreadOrInit()
-        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, from.frameBufferId)
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, to.frameBufferId)
-        GlStateManager._glBlitFrameBuffer(0, 0, from.width, from.height, 0, 0, to.width, to.height, GL30.GL_COLOR_BUFFER_BIT, GL30.GL_NEAREST)
-        GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0)
+        RenderSystem.assertOnRenderThread()
+        val width = minOf(from.width, to.width)
+        val height = minOf(from.height, to.height)
+        if (width <= 0 || height <= 0) return
+        val fromTexture = from.getColorTexture() ?: return
+        val toTexture = to.getColorTexture() ?: return
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
+            fromTexture,
+            toTexture,
+            0,
+            0,
+            0,
+            0,
+            0,
+            width,
+            height
+        )
     }
 
-    fun blitScope(width: Int, height: Int, disableBlend: Boolean, target: RenderTarget) {
-        RenderSystem.assertOnRenderThread()
-        val originalDepthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC)
-
-        GlStateManager._colorMask(true, true, true, true)
-        GlStateManager._enableDepthTest()
-        RenderSystem.depthFunc(GL11.GL_ALWAYS)
-        GlStateManager._depthMask(true)
-        GlStateManager._viewport(0, 0, width, height)
-        if (disableBlend) {
-            GlStateManager._disableBlend()
+    fun blitScope(width: Int, height: Int, disableBlend: Boolean, target: RenderTarget, output: RenderTarget? = null) {
+        val tint = when {
+            TACZExpandsClient.shouldUseThermalImaging(true) -> Triple(65, 65, 130)
+            TACZExpandsClient.shouldUseNightVision(true) -> Triple(179, 255, 179)
+            else -> Triple(255, 255, 255)
         }
-
-        val shaderinstance = TACZExpandsClient.getBlitScreenScopeShader()
-        shaderinstance.setSampler("DiffuseSampler", target.colorTextureId)
-        val matrix4f = (Matrix4f()).setOrtho(0.0f, width.toFloat(), height.toFloat(), 0.0f, 1000.0f, 3000.0f)
-        RenderSystem.setProjectionMatrix(matrix4f, VertexSorting.ORTHOGRAPHIC_Z)
-        if (shaderinstance.MODEL_VIEW_MATRIX != null) {
-            shaderinstance.MODEL_VIEW_MATRIX!!.set((Matrix4f()).translation(0.0f, 0.0f, -2000.0f))
-        }
-
-        if (shaderinstance.PROJECTION_MATRIX != null) {
-            shaderinstance.PROJECTION_MATRIX!!.set(matrix4f)
-        }
-
-        val (r, g, b) = if (TACZExpandsClient.shouldUseThermalImaging(true)) {
-            shaderinstance.safeGetUniform("ThermalImaging").set(1)
-            Triple(65, 65, 130)
-
-        } else if (TACZExpandsClient.shouldUseNightVision(true)) {
-            shaderinstance.safeGetUniform("ThermalImaging").set(0)
-            Triple(179, 255, 179)
-        } else {
-            shaderinstance.safeGetUniform("ThermalImaging").set(0)
-            Triple(255, 255, 255)
-        }
-
-        val isMonochrome = TACZExpandsClient.isMonochrome(true)
-        shaderinstance.safeGetUniform("Monochrome").set(if (isMonochrome) 1 else 0)
-
-        shaderinstance.apply()
-        val f: Float = width.toFloat()
-        val f1: Float = height.toFloat()
-        val f2: Float = target.viewWidth.toFloat() / target.width.toFloat()
-        val f3: Float = target.viewHeight.toFloat() / target.height.toFloat()
-        val tesselator = Tesselator.getInstance()
-        val bufferbuilder = tesselator.builder
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
-
-        bufferbuilder.vertex(0.0, f1.toDouble(), 0.0).uv(0.0f, 0.0f).color(r, g, b, 255).endVertex()
-        bufferbuilder.vertex(f.toDouble(), f1.toDouble(), 0.0).uv(f2, 0.0f).color(r, g, b, 255).endVertex()
-        bufferbuilder.vertex(f.toDouble(), 0.0, 0.0).uv(f2, f3).color(r, g, b, 255).endVertex()
-        bufferbuilder.vertex(0.0, 0.0, 0.0).uv(0.0f, f3).color(r, g, b, 255).endVertex()
-        BufferUploader.draw(bufferbuilder.end())
-        shaderinstance.clear()
-        RenderSystem.depthFunc(originalDepthFunc)
-        GlStateManager._depthMask(true)
-        GlStateManager._colorMask(true, true, true, true)
+        blitTexture(width, height, target, output ?: Minecraft.getInstance().gameRenderer.mainRenderTarget(), tint)
     }
 
     private fun _blitToScreen(width: Int, height: Int, disableBlend: Boolean, target: RenderTarget) {
+        blitTexture(width, height, target, Minecraft.getInstance().gameRenderer.mainRenderTarget(), Triple(255, 255, 255))
+    }
+
+    private fun blitTexture(width: Int, height: Int, source: RenderTarget, output: RenderTarget, tint: Triple<Int, Int, Int>) {
         RenderSystem.assertOnRenderThread()
-        GlStateManager._colorMask(true, true, true, false)
-        GlStateManager._enableDepthTest()
-        GlStateManager._depthMask(false)
-        GlStateManager._viewport(0, 0, width, height)
-        if (disableBlend) {
-            GlStateManager._disableBlend()
+        if (width <= 0 || height <= 0) return
+        val sourceView = source.getColorTextureView() ?: return
+        val outputView = output.getColorTextureView() ?: return
+        val staged = scopeStaged ?: StagedVertexBuffer({ "taczexpands_scope_blit" }, 256).also { scopeStaged = it }
+        staged.endDraw()
+        val draw = staged.appendDraw(DefaultVertexFormat.POSITION_TEX_COLOR, PrimitiveTopology.QUADS)
+        val builder = staged.getVertexBuilder(draw)
+        val (r, g, b) = tint
+        val u = source.width.toFloat()
+        val v = source.height.toFloat()
+        builder.addVertex(0.0f, height.toFloat(), 0.0f).setUv(0.0f, 0.0f).setColor(r, g, b, 255)
+        builder.addVertex(width.toFloat(), height.toFloat(), 0.0f).setUv(u, 0.0f).setColor(r, g, b, 255)
+        builder.addVertex(width.toFloat(), 0.0f, 0.0f).setUv(u, v).setColor(r, g, b, 255)
+        builder.addVertex(0.0f, 0.0f, 0.0f).setUv(0.0f, v).setColor(r, g, b, 255)
+        staged.endDraw()
+        staged.upload()
+        val info = staged.getExecuteInfo(draw) ?: return
+        scopeProjection.setupOrtho(1000.0f, 11000.0f, width.toFloat(), height.toFloat(), true)
+        val projectionSlice = scopeProjectionBuffer.getBuffer(scopeProjection)
+        RenderSystem.backupProjectionMatrix()
+        RenderSystem.setProjectionMatrix(projectionSlice, ProjectionType.ORTHOGRAPHIC)
+        val transforms = RenderSystem.getDynamicUniforms().writeTransform(Matrix4f().setTranslation(0.0f, 0.0f, -2000.0f))
+        val pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+            { "taczexpands_scope_blit" },
+            outputView,
+            Optional.empty<Vector4fc>(),
+            if (output.useDepth) output.getDepthTextureView() else null,
+            OptionalDouble.empty()
+        )
+        try {
+            RenderSystem.bindDefaultUniforms(pass)
+            pass.setUniform("DynamicTransforms", transforms)
+            pass.setPipeline(RenderPipelines.GUI_TEXTURED)
+            pass.setVertexBuffer(0, info.vertexBuffer().slice())
+            pass.bindTexture("Sampler0", sourceView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))
+            pass.setIndexBuffer(info.indexBuffer(), info.indexType())
+            pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0)
+        } finally {
+            pass.close()
+            RenderSystem.restoreProjectionMatrix()
         }
-
-        val minecraft = Minecraft.getInstance()
-        val shaderinstance = minecraft.gameRenderer.blitShader
-        shaderinstance.setSampler("DiffuseSampler", target.colorTextureId)
-        val matrix4f = (Matrix4f()).setOrtho(0.0f, width.toFloat(), height.toFloat(), 0.0f, 1000.0f, 3000.0f)
-        RenderSystem.setProjectionMatrix(matrix4f, VertexSorting.ORTHOGRAPHIC_Z)
-        if (shaderinstance.MODEL_VIEW_MATRIX != null) {
-            shaderinstance.MODEL_VIEW_MATRIX!!.set((Matrix4f()).translation(0.0f, 0.0f, -2000.0f))
-        }
-
-        if (shaderinstance.PROJECTION_MATRIX != null) {
-            shaderinstance.PROJECTION_MATRIX!!.set(matrix4f)
-        }
-
-        shaderinstance.apply()
-        val f = width.toFloat()
-        val f1 = height.toFloat()
-        val f2 = target.viewWidth.toFloat() / target.width.toFloat()
-        val f3 = target.viewHeight.toFloat() / target.height.toFloat()
-        val tesselator = RenderSystem.renderThreadTesselator()
-        val bufferbuilder = tesselator.getBuilder()
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR)
-        bufferbuilder.vertex(0.0, f1.toDouble(), 0.0).uv(0.0f, 0.0f).color(255, 255, 255, 255).endVertex()
-        bufferbuilder.vertex(f.toDouble(), f1.toDouble(), 0.0).uv(f2, 0.0f).color(255, 255, 255, 255).endVertex()
-        bufferbuilder.vertex(f.toDouble(), 0.0, 0.0).uv(f2, f3).color(255, 255, 255, 255).endVertex()
-        bufferbuilder.vertex(0.0, 0.0, 0.0).uv(0.0f, f3).color(255, 255, 255, 255).endVertex()
-        BufferUploader.draw(bufferbuilder.end())
-        shaderinstance.clear()
-        GlStateManager._depthMask(true)
-        GlStateManager._colorMask(true, true, true, true)
     }
 
     fun doEntityOutline(levelRenderer: LevelRenderer) {
-        if (levelRenderer.shouldShowEntityOutlines()) {
-            val window = Minecraft.getInstance().window
-            RenderSystem.enableBlend()
-            RenderSystem.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ZERO,
-                GlStateManager.DestFactor.ONE
-            )
-            val target = levelRenderer.entityTarget()
-            val shouldEnableStencil = TACZExpandsClient.isAdvancedRendering() && !TACZExpandsClient.patchMainTargetDraw
-            if (target != null) {
-                if (shouldEnableStencil) {
-                    RenderHelper.enableItemEntityStencilTest()
-                    RenderSystem.stencilFunc(GL11.GL_EQUAL, 0, 0xff)
-                    RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP)
-                }
-                _blitToScreen(window.width, window.height, false, target)
-                if (shouldEnableStencil) {
-                    RenderSystem.stencilFunc(GL11.GL_ALWAYS, 0, 0xff)
-                    RenderHelper.disableItemEntityStencilTest()
-                }
-            }
-            RenderSystem.disableBlend()
-            RenderSystem.defaultBlendFunc()
+        val target = levelRenderer.entityOutlineTarget() ?: return
+        val window = Minecraft.getInstance().window
+        val shouldEnableStencil = TACZExpandsClient.isAdvancedRendering() && !TACZExpandsClient.patchMainTargetDraw
+        if (shouldEnableStencil) {
+            LegacyRenderSystem.stencilFunc(GL11.GL_EQUAL, 0, 0xff)
+            LegacyRenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP)
+        }
+        _blitToScreen(window.width, window.height, false, target)
+        if (shouldEnableStencil) {
+            LegacyRenderSystem.stencilFunc(GL11.GL_ALWAYS, 0, 0xff)
         }
     }
 
@@ -214,7 +132,7 @@ object RenderHelper {
                 RenderTargetStencilCompat.enableStencil(source)
             } else {
                 RenderTargetStencilCompat.disableStencil(source)
-                source.resize(source.viewWidth, source.viewHeight, Minecraft.ON_OSX)
+                source.resize(source.width, source.height)
             }
         }
     }

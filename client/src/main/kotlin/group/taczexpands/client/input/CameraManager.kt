@@ -58,11 +58,11 @@ object CameraManager {
             reset()
             return
         }
-        val camera = mc.gameRenderer.mainCamera
+        val camera = mc.gameRenderer.mainCamera()
 
         initialPos = player.eyePosition
-        initialRot[0] = camera.yRot
-        initialRot[1] = camera.xRot
+        initialRot[0] = camera.yRot()
+        initialRot[1] = camera.xRot()
         initialRot[2] = 0f
 
         resolveAllPaths(player)

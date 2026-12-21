@@ -126,7 +126,7 @@ public final class RendererContract {
             method(renderer, "end", pass);
             method(renderer, "delete", "(Lme/jellysquid/mods/sodium/client/gl/device/CommandList;)V");
             String builder = SODIUM + "gl.shader.GlProgram$Builder";
-            field(builder, "name", "Lnet/minecraft/resources/ResourceLocation;");
+            field(builder, "name", "Lnet/minecraft/resources/Identifier;");
             method(builder, "bindAttribute", "(Ljava/lang/String;I)Lme/jellysquid/mods/sodium/client/gl/shader/GlProgram$Builder;");
             for (String name : new String[]{"ATTRIBUTE_POSITION_ID", "ATTRIBUTE_COLOR", "ATTRIBUTE_BLOCK_TEXTURE", "ATTRIBUTE_LIGHT_TEXTURE"}) {
                 field(IRIS + "compat.sodium.impl.IrisChunkShaderBindingPoints", name, "I");

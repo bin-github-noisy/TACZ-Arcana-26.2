@@ -7,7 +7,7 @@ import com.tacz.guns.client.renderer.item.SbmGunTransforms;
 import group.taczexpands.client.config.ClientConfig;
 import group.taczexpands.client.override.BeamRendererOverride;
 import group.taczexpands.common.nbt.GunExtras;
-import net.minecraft.client.renderer.MultiBufferSource;
+import group.taczexpands.client.compat.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;

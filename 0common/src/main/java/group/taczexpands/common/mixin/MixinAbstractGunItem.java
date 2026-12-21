@@ -9,13 +9,12 @@ import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.inventory.tooltip.GunTooltip;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
-import com.tacz.guns.util.DefaultGunAttachments;
 import group.taczexpands.common.accessor.IAccessorGunData;
 import group.taczexpands.common.accessor.IAccessorMiscPOJO;
 import group.taczexpands.common.manager.PackAllowAttachmentsModifyManager;
 import group.taczexpands.common.nbt.GunExtras;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -41,21 +40,21 @@ public abstract class MixinAbstractGunItem extends Item {
     }
 
     @Unique
-    private ResourceLocation taczexpands$hookAmmoId = null;
+    private static ItemStack taczexpands$dropAllAmmoGun = null;
 
-    @Inject(method = "lambda$dropAllAmmo$4", at = @At(value = "INVOKE_ASSIGN", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/ResourceLocation;", remap = true), locals = LocalCapture.CAPTURE_FAILHARD)
-    public void hookDropAllAmmo(ItemStack gunItem, int ammoCount, Player player, CommonGunIndex index, CallbackInfo ci) {
-        taczexpands$hookAmmoId = IAccessorGunData.getCurrentAmmoId(index.getGunData(), gunItem);
+    @Inject(method = "lambda$dropAllAmmo$0", at = @At("HEAD"))
+    private static void taczexpands$dropAllAmmo$store(ItemStack gunItem, int ammoCount, Player player, CommonGunIndex index, CallbackInfo ci) {
+        taczexpands$dropAllAmmoGun = gunItem;
     }
 
-    @ModifyVariable(method = "lambda$dropAllAmmo$4", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/TimelessAPI;getCommonAmmoIndex(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;", remap = true))
-    private ResourceLocation getCommonAmmoId(ResourceLocation ammoId) {
-        if (taczexpands$hookAmmoId != null) {
-            ResourceLocation id = taczexpands$hookAmmoId;
-            taczexpands$hookAmmoId = null;
-            return id;
+    @Redirect(method = "lambda$dropAllAmmo$0", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAmmoId()Lnet/minecraft/resources/Identifier;"), require = 0)
+    private static Identifier taczexpands$dropAllAmmo$redirectAmmoId(GunData instance) {
+        ItemStack gun = taczexpands$dropAllAmmoGun;
+        taczexpands$dropAllAmmoGun = null;
+        if (gun != null) {
+            return IAccessorGunData.getCurrentAmmoId(instance, gun);
         }
-        return ammoId;
+        return instance.getAmmoId();
     }
 
     @Inject(method = "getTooltipImage", at = @At("HEAD"), remap = true, cancellable = true)
@@ -65,7 +64,7 @@ public abstract class MixinAbstractGunItem extends Item {
             Optional<CommonGunIndex> optional = TimelessAPI.getCommonGunIndex(iGun.getGunId(stack));
             if (optional.isPresent()) {
                 CommonGunIndex gunIndex = optional.get();
-                ResourceLocation ammoId = gunIndex.getGunData().getAmmoId();
+                Identifier ammoId = gunIndex.getGunData().getAmmoId();
                 cir.setReturnValue(Optional.of(new GunTooltip(stack, iGun, ammoId, gunIndex)));
                 return;
             }
@@ -73,13 +72,13 @@ public abstract class MixinAbstractGunItem extends Item {
         cir.setReturnValue(Optional.empty());
     }
 
-    @Redirect(method = "allowAttachment", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true), require = 0)
-    public ResourceLocation hookAllowAttachmentGetGunId(IGun instance, ItemStack itemStack) {
+    @Redirect(method = "allowAttachment", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/Identifier;", remap = true), require = 0)
+    public Identifier hookAllowAttachmentGetGunId(IGun instance, ItemStack itemStack) {
         return GunExtras.INSTANCE.getGunId(itemStack);
     }
 
-    @Redirect(method = "allowAttachmentType", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/ResourceLocation;", remap = true))
-    public ResourceLocation hookAllowAttachmentTypeGetGunId(IGun instance, ItemStack itemStack) {
+    @Redirect(method = "allowAttachmentType", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/api/item/IGun;getGunId(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/resources/Identifier;", remap = true))
+    public Identifier hookAllowAttachmentTypeGetGunId(IGun instance, ItemStack itemStack) {
         return GunExtras.INSTANCE.getGunId(itemStack);
     }
 
@@ -91,7 +90,7 @@ public abstract class MixinAbstractGunItem extends Item {
         taczexpands$gun = gun;
     }
 
-    @Redirect(method = "lambda$allowAttachmentType$5", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAllowAttachments()Ljava/util/List;"))
+    @Redirect(method = "lambda$allowAttachmentType$0", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunData;getAllowAttachments()Ljava/util/List;"))
     private static @Nullable List<AttachmentType> taczexpands$allowAttachmentType$redirect(GunData instance) {
         var original = instance.getAllowAttachments();
         var iGun = IGun.getIGunOrNull(taczexpands$gun);
@@ -123,8 +122,8 @@ public abstract class MixinAbstractGunItem extends Item {
         return original;
     }
 
-    @Inject(method = "lambda$fillItemCategory$6", at = @At("HEAD"), cancellable = true)
-    private static void rewriteFillCondition(GunTabType type, NonNullList<ItemStack> stacks, Map.Entry<ResourceLocation, CommonGunIndex> entry, CallbackInfo ci) {
+    @Inject(method = "lambda$fillItemCategory$0", at = @At("HEAD"), cancellable = true)
+    private static void rewriteFillCondition(GunTabType type, NonNullList<ItemStack> stacks, Map.Entry<Identifier, CommonGunIndex> entry, CallbackInfo ci) {
         ci.cancel();
 
         CommonGunIndex index = entry.getValue();
@@ -141,7 +140,11 @@ public abstract class MixinAbstractGunItem extends Item {
         String key = type.name().toLowerCase(Locale.US);
         String indexType = index.getType();
         if (key.equals(indexType)) {
-            EnumMap<AttachmentType, ResourceLocation> builtInAttachments = DefaultGunAttachments.defaults(entry.getKey());
+            EnumMap<AttachmentType, Identifier> builtInAttachments = new EnumMap<>(AttachmentType.class);
+            Map<AttachmentType, Identifier> builtIn = gunData.getBuiltInAttachments();
+            if (builtIn != null) {
+                builtInAttachments.putAll(builtIn);
+            }
             ItemStack itemStack = GunItemBuilder.create()
                     .setId(entry.getKey())
                     .setFireMode(gunData.getFireModeSet().get(0))
@@ -149,7 +152,7 @@ public abstract class MixinAbstractGunItem extends Item {
                     .setHeatData(gunData.hasHeatData())
                     .setAmmoInBarrel(true)
                     .setCount(1)
-                    .putAllVirtualAttachment(builtInAttachments)
+                    .putAllAttachment(builtInAttachments)
                     .build();
             stacks.add(itemStack);
         }

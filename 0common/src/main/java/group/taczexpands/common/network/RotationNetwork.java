@@ -2,7 +2,7 @@ package group.taczexpands.common.network;
 
 import group.taczexpands.common.network.s2c.S2CRotationState;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class RotationNetwork {
     private static final String PROTOCOL_VERSION = "1";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-        new ResourceLocation("taczexpands", "rotation_range"),
+        Identifier.fromNamespaceAndPath("taczexpands", "rotation_range"),
         () -> PROTOCOL_VERSION,
         RotationNetwork::acceptsVersion,
         RotationNetwork::acceptsVersion

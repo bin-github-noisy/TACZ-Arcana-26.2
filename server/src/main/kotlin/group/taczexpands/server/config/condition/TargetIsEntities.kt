@@ -7,10 +7,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
 
 @Serializable
 @SerialName("TargetIsEntities")
@@ -24,8 +24,8 @@ data class TargetIsEntities(val entities: List<String>) : Condition {
 
     val entityTypeList: List<EntityType<*>> by lazy {
         entities.filter { !it.startsWith("#") }.map { key ->
-            val location = ResourceLocation(key)
-            val registry = ForgeRegistries.ENTITY_TYPES
+            val location = Identifier.parse(key)
+            val registry = BuiltInRegistries.ENTITY_TYPE
 
             if (!registry.containsKey(location)) {
                 throw Exception("Unknown target entity type $location. ")
@@ -40,8 +40,8 @@ data class TargetIsEntities(val entities: List<String>) : Condition {
         }
 
         entityTagsList.forEach {
-            val tagKey = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation(it.removePrefix("#")))
-            if (context.target!!.type.`is`(tagKey)) return true
+            val tagKey = TagKey.create(Registries.ENTITY_TYPE, Identifier.parse(it.removePrefix("#")))
+            if (context.target!!.type.builtInRegistryHolder().`is`(tagKey)) return true
         }
 
         return entityTypeList.contains(context.target!!.type)

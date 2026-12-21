@@ -330,7 +330,8 @@ object SkillManager {
         LOADED_SKILLS[type]!!.toList().forEach {
             try {
                 if (!it.isActive) return@forEach
-                if (it.config.flags.bypassFirstConditionCheck || it.checkCondition(context, magicNum)) {
+                val conditionPassed = it.config.flags.bypassFirstConditionCheck || it.checkCondition(context, magicNum)
+                if (conditionPassed) {
                     if (it.config.flags.keepCheckTimes > 0) {
 
                         if (KEEP_CHECK_LIST.firstOrNull { entry -> entry.context.self == context.self && entry.skillMagicNumPair.skill == it && entry.skillMagicNumPair.magicNum == magicNum } == null) {

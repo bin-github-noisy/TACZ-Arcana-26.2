@@ -31,6 +31,7 @@ import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
+import net.minecraft.server.permissions.Permissions
 import net.minecraftforge.event.AddReloadListenerEvent
 import net.minecraftforge.event.RegisterCommandsEvent
 import net.minecraftforge.event.TickEvent
@@ -40,7 +41,7 @@ import group.taczexpands.common.eventbus.SubscribeEvent
 import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
 import net.minecraftforge.fml.common.EventBusSubscriber.Bus
-import net.minecraftforge.fml.config.ModConfig
+import net.neoforged.fml.config.ModConfig
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
 import net.minecraftforge.fml.loading.FMLPaths
 import org.slf4j.Logger
@@ -113,7 +114,7 @@ class TACZExpandsServer {
     @SubscribeEvent
     fun onRegisterCommands(event: RegisterCommandsEvent) {
         event.dispatcher.register(Commands.literal("taczexpands")
-            .requires { it.hasPermission(2) }
+            .requires { it.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) }
             .then(Commands.literal("dump")
                 .executes {
                     Debug.dump()

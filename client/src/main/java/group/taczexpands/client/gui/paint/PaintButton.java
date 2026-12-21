@@ -2,7 +2,8 @@ package group.taczexpands.client.gui.paint;
 
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import group.taczexpands.client.compat.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
@@ -33,7 +34,8 @@ public class PaintButton extends Button {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+        GuiGraphics graphics = new GuiGraphics(extractor);
         var font = Minecraft.getInstance().font;
         var skin = PaintTheme.skin();
         int x0 = getX(), y0 = getY(), x1 = x0 + width, y1 = y0 + height;

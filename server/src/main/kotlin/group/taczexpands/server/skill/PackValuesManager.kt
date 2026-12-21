@@ -4,7 +4,7 @@ import com.google.common.collect.Maps
 import com.google.gson.reflect.TypeToken
 import com.tacz.guns.resource.CommonAssetsManager
 import group.taczexpands.common.TACZExpandsCommon.Companion.LOGGER
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.packs.resources.Resource
 import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener
@@ -19,7 +19,7 @@ object PackValuesManager : SimplePreparableReloadListener<Map<String, Map<String
 
         for (namespaces in manager.getNamespaces()) {
             try {
-                manager.getResource(ResourceLocation(namespaces, PACK_VALUES_NAME)).ifPresent { rl: Resource ->
+                manager.getResource(Identifier.fromNamespaceAndPath(namespaces, PACK_VALUES_NAME)).ifPresent { rl: Resource ->
                     rl.openAsReader().use { reader ->
                         val packValues = GsonHelper.fromJson(
                             CommonAssetsManager.GSON, reader,

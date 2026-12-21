@@ -8,7 +8,9 @@ import com.tacz.guns.resource.pojo.AmmoIndexPOJO;
 import group.taczexpands.client.accessor.IAccessorAmmoParticle;
 import group.taczexpands.common.TACZExpandsCommon;
 import net.minecraft.commands.arguments.ParticleArgument;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +29,9 @@ public class MixinClientAmmoIndex {
             try {
                 String name = current.getName();
                 if (StringUtils.isNoneBlank(name)) {
-                    current.setParticleOptions(ParticleArgument.readParticle(new StringReader(name), BuiltInRegistries.PARTICLE_TYPE.asLookup()));
+                    current.setParticleOptions(ParticleArgument.readParticle(new StringReader(name),
+                            HolderLookup.Provider.create(
+                                    Stream.<HolderLookup.RegistryLookup<?>>of(BuiltInRegistries.PARTICLE_TYPE))));
                     Preconditions.checkArgument(current.getCount() > 0, "particle count must be greater than 0");
                     Preconditions.checkArgument(current.getLifeTime() > 0, "particle life time must be greater than 0");
                 }

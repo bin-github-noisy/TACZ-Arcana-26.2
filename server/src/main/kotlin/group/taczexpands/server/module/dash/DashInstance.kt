@@ -5,7 +5,7 @@ import group.taczexpands.server.config.action.Dash
 import group.taczexpands.server.network.NetworkManager
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.LivingEntity
@@ -18,7 +18,7 @@ class DashInstance(
     var speed: Double,
     val drag: Double,
     val applyEnvironment: Boolean,
-    val damageType: ResourceLocation,
+    val damageType: Identifier,
     val impactDamage: Float,
     val selfImpactDamage: Float
 ) {
@@ -58,7 +58,7 @@ class DashInstance(
             Dash.Mode.GROUND_FOLLOW -> {
                 val frontPos = player.blockPosition().relative(player.direction)
                 if (player.level().getBlockState(frontPos).isRedstoneConductor(player.level(), frontPos)) {
-                    if (!player.level().getBlockState(frontPos.above()).isSolidRender(player.level(), frontPos.above())) {
+                    if (!player.level().getBlockState(frontPos.above()).isSolidRender()) {
                         player.deltaMovement = Vec3(currentVel.x, 0.42, currentVel.z)
                         NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.SetVelocity, velocity = Vec3(currentVel.x, 0.42, currentVel.z)), player)
                     }
@@ -93,8 +93,8 @@ class DashInstance(
         val targets = player.level().getEntities(player, player.boundingBox.inflate(0.5)) { it is LivingEntity }
         if (targets.isEmpty()) return
 
-        val damageTypes = player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-        val holder = damageTypes.getHolder(damageTypeKey).get()
+        val damageTypes = player.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+        val holder = damageTypes.getOrThrow(damageTypeKey)
         val damageSource = DamageSource(holder, player)
 
         targets.forEach { target ->
@@ -103,8 +103,8 @@ class DashInstance(
     }
 
     private fun applyRecoil() {
-        val damageTypes = player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-        val holder = damageTypes.getHolder(damageTypeKey).get()
+        val damageTypes = player.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+        val holder = damageTypes.getOrThrow(damageTypeKey)
         val damageSource = DamageSource(holder, player)
 
         player.hurt(damageSource, selfImpactDamage)

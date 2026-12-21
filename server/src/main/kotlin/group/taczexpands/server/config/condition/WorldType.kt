@@ -5,6 +5,7 @@ import group.taczexpands.server.context.Context
 import group.taczexpands.server.util.checkContains
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.jvm.optionals.getOrNull
 
 @Serializable
 @SerialName("WorldType")
@@ -14,8 +15,8 @@ data class WorldType(val names: List<String> = listOf(), val types: List<String>
     }
 
     override fun check(context: Context): Boolean {
-        return names.checkContains(context.self.level().dimension().location().toString(), useRegex) ||
-                types.checkContains(context.self.level().dimensionTypeId().location().toString(), useRegex)
+        return names.checkContains(context.self.level().dimension().identifier().toString(), useRegex) ||
+                types.checkContains(context.self.level().dimensionTypeRegistration().unwrapKey().orElse(null)?.identifier()?.toString() ?: "", useRegex)
     }
 
 }

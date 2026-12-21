@@ -68,18 +68,18 @@ object GunScriptAPIServer {
             if (scoreName.startsWith("Var_")) {
                 val scoreboard = ServerLifecycleHooks.getCurrentServer().scoreboard
                 val objectiveName = "tacz_${scoreName.removePrefix("Var_")}"
-                if (!scoreboard.hasObjective(objectiveName)) {
-                    scoreboard.addObjective(
+                val objective = scoreboard.getObjective(objectiveName)
+                    ?: scoreboard.addObjective(
                         objectiveName,
                         ObjectiveCriteria.DUMMY,
                         Component.literal(objectiveName),
-                        ObjectiveCriteria.DUMMY.defaultRenderType
+                        ObjectiveCriteria.DUMMY.defaultRenderType,
+                        false,
+                        null
                     )
-                }
-                val objective = scoreboard.getOrCreateObjective(objectiveName)
-                val score = scoreboard.getOrCreatePlayerScore(entity.scoreboardName, objective)
+                val score = scoreboard.getOrCreatePlayerScore(entity, objective)
 
-                score.score = value
+                score.set(value)
                 return true
             }
             return false

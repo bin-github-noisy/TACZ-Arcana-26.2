@@ -31,8 +31,9 @@ public final class SurfaceCamera extends Camera {
 
     public void configure(SurfaceCameraPose pose, float partialTick, boolean boneCamera) {
         var mc = Minecraft.getInstance();
-        setup(mc.level, mc.player, !boneCamera && pose.position().distanceToSqr(mc.player.getEyePosition(partialTick)) > 1e-10,
-                false, partialTick);
+        setLevel(mc.level);
+        setEntity(mc.player);
+        update(mc.getDeltaTracker());
         setPosition(pose.position());
         setRotation(pose.yaw(), pose.pitch());
     }

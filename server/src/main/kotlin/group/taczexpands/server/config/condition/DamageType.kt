@@ -17,6 +17,6 @@ data class DamageType(val types: List<String>, val useRegex: Boolean = false) : 
 
     override fun check(context: Context): Boolean {
         val hurtEvent = context.from as? LivingHurtEvent ?: return false
-        return types.checkContains(hurtEvent.source.typeHolder().unwrapKey().orElse(null)?.location()?.toString() ?: "", useRegex)
+        return types.checkContains(hurtEvent.source.typeHolder().unwrapKey().orElse(null)?.identifier()?.toString() ?: "", useRegex)
     }
 }

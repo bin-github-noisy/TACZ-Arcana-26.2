@@ -31,7 +31,7 @@ public class MixinCameraSetupEvent {
     private static org.apache.commons.math3.analysis.polynomials.PolynomialSplineFunction yawSplineFunction;
 
 
-    @Redirect(method = "initialCameraRecoil", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunRecoil;genYawSplineFunction(F)Lorg/apache/commons/math3/analysis/polynomials/PolynomialSplineFunction;"))
+    @Redirect(method = "initialCameraRecoil(Lnet/minecraft/world/entity/LivingEntity;)V", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunRecoil;genYawSplineFunction(F)Lorg/apache/commons/math3/analysis/polynomials/PolynomialSplineFunction;"))
     private static PolynomialSplineFunction modifyYaw(GunRecoil instance, float baseModifier) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
@@ -44,7 +44,7 @@ public class MixinCameraSetupEvent {
         return instance.genYawSplineFunction(baseModifier);
     }
 
-    @Redirect(method = "initialCameraRecoil", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunRecoil;genPitchSplineFunction(F)Lorg/apache/commons/math3/analysis/polynomials/PolynomialSplineFunction;"))
+    @Redirect(method = "initialCameraRecoil(Lnet/minecraft/world/entity/LivingEntity;)V", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/resource/pojo/data/gun/GunRecoil;genPitchSplineFunction(F)Lorg/apache/commons/math3/analysis/polynomials/PolynomialSplineFunction;"))
     private static PolynomialSplineFunction modifyPitch(GunRecoil instance, float baseModifier) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
@@ -68,7 +68,7 @@ public class MixinCameraSetupEvent {
 
     @Inject(method = "applyGunModelFovModifying", at = @At("HEAD"), cancellable = true, require = 1, remap = false)
     private static void taczexpands$defaultFovControl(ViewportEvent.ComputeFov event, CallbackInfo ci) {
-        if (event.usedConfiguredFov() || !(event.getCamera().getEntity() instanceof LocalPlayer)
+        if (event.usedConfiguredFov() || !(event.getCamera().entity() instanceof LocalPlayer)
                 || !ClientConfig.INSTANCE.shouldSkipDefaultModelFov()) {
             return;
         }

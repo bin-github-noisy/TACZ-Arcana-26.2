@@ -65,7 +65,7 @@ object ActionManager {
     fun cancelAction(player: ServerPlayer, action: S2CActionLockState.Action, duration: Int, identifier: String) {
         val key = ActionLockKey(action, ActionLockSourceType.TIMED, null, identifier)
         if (duration > 0) {
-            val expiresAtServerTick = player.serverLevel().gameTime + duration.toLong()
+            val expiresAtServerTick = player.level().levelData.gameTime + duration.toLong()
             actionLockEntries.getOrPut(player) { mutableMapOf() }[key] = ActionLockEntry(key, expiresAtServerTick)
             applyImmediateCancellation(player, action)
         } else {
@@ -130,7 +130,7 @@ object ActionManager {
 
     fun onServerTick() {
         actionLockEntries.keys.toList().forEach { player ->
-            val currentServerTick = player.serverLevel().gameTime
+            val currentServerTick = player.level().levelData.gameTime
             val removed = actionLockEntries[player]?.entries?.removeIf {
                 it.value.key.sourceType == ActionLockSourceType.TIMED &&
                     (it.value.expiresAtServerTick ?: Long.MAX_VALUE) <= currentServerTick
@@ -150,7 +150,7 @@ object ActionManager {
 
     private fun isActive(player: ServerPlayer, entry: ActionLockEntry): Boolean {
         return when (entry.key.sourceType) {
-            ActionLockSourceType.TIMED -> (entry.expiresAtServerTick ?: Long.MIN_VALUE) > player.serverLevel().gameTime
+            ActionLockSourceType.TIMED -> (entry.expiresAtServerTick ?: Long.MIN_VALUE) > player.level().levelData.gameTime
             ActionLockSourceType.STATUS -> entry.key.status?.let { hasStatus(player, it) } == true
             ActionLockSourceType.INTERNAL -> true
         }

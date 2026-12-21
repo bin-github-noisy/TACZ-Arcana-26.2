@@ -46,7 +46,7 @@ import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -93,11 +93,11 @@ public abstract class MixinEntityKineticBullet extends Projectile
     @Shadow
     private boolean igniteBlock;
     @Shadow
-    private ResourceLocation ammoId;
+    private Identifier ammoId;
     @Shadow
-    private ResourceLocation gunId;
+    private Identifier gunId;
     @Shadow
-    private ResourceLocation gunDisplayId;
+    private Identifier gunDisplayId;
     @Shadow
     private float damageModifier;
     @Shadow
@@ -189,8 +189,8 @@ public abstract class MixinEntityKineticBullet extends Projectile
         return this.taczexpands$penetration;
     }
 
-    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V", at = @At(value = "TAIL"), remap = true)
-    public void onPostInit(EntityType type, Level worldIn, LivingEntity throwerIn, ItemStack gunItem, ResourceLocation ammoId, ResourceLocation gunId, ResourceLocation gunDisplayId, boolean isTracerAmmo, GunData gunData, BulletData bulletData, CallbackInfo ci) {
+    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;ZLcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;)V", at = @At(value = "TAIL"), remap = true)
+    public void onPostInit(EntityType type, Level worldIn, LivingEntity throwerIn, ItemStack gunItem, Identifier ammoId, Identifier gunId, Identifier gunDisplayId, boolean isTracerAmmo, GunData gunData, BulletData bulletData, CallbackInfo ci) {
         this.taczexpands$bulletExtraData.setBulletData(bulletData);
         this.taczexpands$bulletExtraData.initializeProximityFuze((EntityKineticBullet)(Object)this);
         if (gunItem != null) {
@@ -641,7 +641,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
             return taczexpandsResult;
         }, rayTraceContext -> {
             Vec3 vec3 = rayTraceContext.getFrom().subtract(rayTraceContext.getTo());
-            return BlockHitResult.miss((Vec3)rayTraceContext.getTo(), (Direction)Direction.getNearest((double)vec3.x, (double)vec3.y, (double)vec3.z), (BlockPos)BlockPos.containing((Position)rayTraceContext.getTo()));
+            return BlockHitResult.miss((Vec3)rayTraceContext.getTo(), (Direction)taczexpands$nearestDirection(vec3), (BlockPos)BlockPos.containing((Position)rayTraceContext.getTo()));
         });
         BulletCollisionPass hits = this.taczexpands$collisionPass;
         if (hits != null && hitResult.getType() == HitResult.Type.MISS && !hits.stopped()) hits.consumeTo(context.getTo());
@@ -651,6 +651,16 @@ public abstract class MixinEntityKineticBullet extends Projectile
                 hits == null || hits.lastHit() == null ? hitResult.getLocation() : hits.lastHit());
         }
         return hitResult;
+    }
+
+    @Unique
+    private static Direction taczexpands$nearestDirection(Vec3 vec) {
+        double ax = Math.abs(vec.x);
+        double ay = Math.abs(vec.y);
+        double az = Math.abs(vec.z);
+        if (ax >= ay && ax >= az) return vec.x > 0 ? Direction.EAST : Direction.WEST;
+        if (ay >= ax && ay >= az) return vec.y > 0 ? Direction.UP : Direction.DOWN;
+        return vec.z > 0 ? Direction.SOUTH : Direction.NORTH;
     }
 
     @Unique
@@ -670,7 +680,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
             return false;
         }
         Vec3 bulletDir = this.getDeltaMovement().normalize();
-        double dot = bulletDir.dot(normal = Vec3.atLowerCornerOf((Vec3i)(face = blockHitResult.getDirection()).getNormal()));
+        double dot = bulletDir.dot(normal = (face = blockHitResult.getDirection()).getUnitVec3());
         double incidenceAngle = Math.toDegrees(Math.acos(Math.abs(dot)));
         if (incidenceAngle < (double)(minIncidenceAngle = bulletExtraHolder.minIncidenceAngle)) {
             return false;

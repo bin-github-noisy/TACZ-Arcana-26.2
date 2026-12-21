@@ -14,7 +14,7 @@ import group.taczexpands.server.skill.Skill
 import group.taczexpands.server.util.GunManager
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 
 @Serializable
@@ -67,7 +67,7 @@ data class SetAttachment(
             val mainHand = target.mainHandItem
             val iGun = IGun.getIGunOrNull(mainHand) ?: return@forEach
             if (!remove && id != null) {
-                val attachmentItem = AttachmentItemBuilder.create().setId(ResourceLocation(id)).setCount(1).build()
+                val attachmentItem = AttachmentItemBuilder.create().setId(Identifier.parse(id)).setCount(1).build()
                 AttachmentExtras.setIsGenerated(attachmentItem, true)
 
                 GunManager.refitAttachment(slot.type, attachmentItem, null, mainHand, target, enforce, target.inventory)

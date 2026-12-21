@@ -11,9 +11,9 @@ import kotlinx.serialization.Transient
 import net.minecraft.commands.arguments.NbtPathArgument
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.TagParser
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
 import kotlin.collections.all
 
 @Serializable
@@ -87,8 +87,8 @@ data class ConsumeItem(val items: List<ItemData>) : Condition {
 data class ItemData(val item: String, val count: Int, val nbt: List<HasNBT> = listOf()) {
     @Transient
     val itemType by lazy {
-        val location = ResourceLocation(item)
-        val registry = ForgeRegistries.ITEMS
+        val location = Identifier.parse(item)
+        val registry = BuiltInRegistries.ITEM
 
         if (!registry.containsKey(location)) {
             throw Exception("Unknown has item type $location.")

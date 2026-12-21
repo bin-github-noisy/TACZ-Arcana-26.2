@@ -12,13 +12,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ClientMessagePlayerReloadGun.class, remap = false)
 public class MixinClientMessagePlayerReloadGun {
 
-    @Inject(method = "handle", at = @At("HEAD"), cancellable = true)
-    private void hookHandle(ServerPlayer player, PacketSender responseSender, CallbackInfo ci) {
+    @Inject(method = "handle", at = @At("HEAD"), cancellable = true, require = 0)
+    private void hookHandle(ServerPlayer player, PacketSender sender, CallbackInfo ci) {
         if (player == null) {
             return;
         }
         PlayerListener.PlayerState state = PlayerListener.INSTANCE.getPlayerStates(player);
-        if (state.getSuppressReloadUntil() > player.serverLevel().getGameTime()) {
+        if (state.getSuppressReloadUntil() > player.level().getLevelData().getGameTime()) {
             ci.cancel();
         }
     }

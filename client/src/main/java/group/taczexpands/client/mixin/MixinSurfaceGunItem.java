@@ -6,7 +6,7 @@ import com.tacz.guns.client.renderer.item.ExternalGunItemVboRenderer;
 
 import group.taczexpands.client.render.surface.ModelTargets;
 
-import net.minecraft.client.renderer.MultiBufferSource;
+import group.taczexpands.client.compat.MultiBufferSource;
 import net.minecraft.world.item.*;
 
 import org.spongepowered.asm.mixin.Mixin;

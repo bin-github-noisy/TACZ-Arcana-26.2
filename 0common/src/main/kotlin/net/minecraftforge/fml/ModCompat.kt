@@ -8,8 +8,8 @@ import group.taczexpands.common.compat.forge.ModFile
 import group.taczexpands.common.compat.forge.ModFileInfo
 import group.taczexpands.common.compat.forge.ModInfo
 import net.minecraftforge.common.ForgeConfigSpec
-import net.minecraftforge.fml.config.ModConfig
-import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry
+import net.neoforged.fml.config.ModConfig
+import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry
 import java.nio.file.Path
 import java.util.Optional
 import java.util.function.Supplier
@@ -96,7 +96,7 @@ object ModLoadingContext {
     fun getActiveContainer(): ModContainer = ModContainer(ModInfo(ACTIVE_MOD_ID, ""))
 
     fun registerConfig(type: ModConfig.Type, spec: ForgeConfigSpec) {
-        ForgeConfigRegistry.INSTANCE.register(ACTIVE_MOD_ID, type, spec)
+        ConfigRegistry.INSTANCE.register(ACTIVE_MOD_ID, type, spec)
     }
 }
 

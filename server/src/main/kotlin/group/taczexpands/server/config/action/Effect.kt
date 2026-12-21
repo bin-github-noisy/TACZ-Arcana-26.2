@@ -10,11 +10,12 @@ import group.taczexpands.server.skill.Skill
 import group.taczexpands.server.util.schedule
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.core.Holder
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.Identifier
 import net.minecraft.world.effect.MobEffect
 import net.minecraft.world.effect.MobEffectInstance
 import net.minecraft.world.entity.LivingEntity
-import net.minecraftforge.registries.ForgeRegistries
 
 
 @Serializable
@@ -43,9 +44,9 @@ data class Effect(
         val EXAMPLE = Effect()
     }
 
-    val effectType: MobEffect? by lazy {
+    val effectType: Holder<MobEffect>? by lazy {
         if (type == null) null
-        else ForgeRegistries.MOB_EFFECTS.getValue(ResourceLocation(type))
+        else BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(type)).orElse(null)
     }
 
     override fun prepare(skill: Skill, context: Context): PrepareData {

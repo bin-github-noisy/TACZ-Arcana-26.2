@@ -2,8 +2,7 @@ package group.taczexpands.client.entity
 
 import group.taczexpands.common.TACZExpandsCommon.Companion.LOGGER
 import group.taczexpands.common.entity.CustomDisplayEntity
-import net.minecraft.nbt.Tag
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import java.util.*
 
 object CustomDisplayManager {
@@ -22,11 +21,11 @@ object CustomDisplayManager {
                     && tag.contains("animationID")
                     && tag.contains("animationName")
                     && tag.contains("animationDelay")) {
-                    val modelID = ResourceLocation(tag.getString("modelID"))
-                    val textureID = ResourceLocation(tag.getString("textureID"))
-                    val animationID = tag.getString("animationID").let { if (it == "") null else ResourceLocation(it) }
-                    val animationName = tag.getString("animationName").let { if (it == "") null else it }
-                    val animationDelay = tag.getInt("animationDelay")
+                    val modelID = Identifier.parse(tag.getStringOr("modelID", ""))
+                    val textureID = Identifier.parse(tag.getStringOr("textureID", ""))
+                    val animationID = tag.getStringOr("animationID", "").let { if (it == "") null else Identifier.parse(it) }
+                    val animationName = tag.getStringOr("animationName", "").let { if (it == "") null else it }
+                    val animationDelay = tag.getIntOr("animationDelay", 0)
                     cachedInstances[entity.uuid] = CustomDisplayInstance(entity,
                         modelID,
                         textureID,
@@ -44,10 +43,10 @@ object CustomDisplayManager {
         return cachedInstances[entity.uuid]
     }
 
-    fun tryGetTextureID(entity: CustomDisplayEntity): ResourceLocation? {
+    fun tryGetTextureID(entity: CustomDisplayEntity): Identifier? {
         val tag = entity.renderData
-        if (tag.contains("textureID", Tag.TAG_STRING.toInt())) {
-            val textureID = ResourceLocation(tag.getString("textureID"))
+        if (tag.contains("textureID")) {
+            val textureID = Identifier.parse(tag.getStringOr("textureID", ""))
             return textureID
         }
         return null
@@ -78,4 +77,3 @@ object CustomDisplayManager {
     }
 
 }
-

@@ -19,14 +19,14 @@ public final class ScopeVisibility {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         return player != null && IClientPlayerGunOperator.fromLocalPlayer(player)
-                .getClientAimingProgress(minecraft.getFrameTime()) > 0.0f;
+                .getClientAimingProgress(minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)) > 0.0f;
     }
 
     public static boolean gate(boolean advanced) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (!advanced || player == null || !minecraft.options.getCameraType().isFirstPerson()
-                || minecraft.options.hideGui || minecraft.gameMode.getPlayerMode() == GameType.SPECTATOR
+                || minecraft.gui.hud.isHidden() || minecraft.gameMode.getPlayerMode() == GameType.SPECTATOR
                 || player.isSleeping()
                 || minecraft.getCameraEntity() != player || !visible()) {
             return false;

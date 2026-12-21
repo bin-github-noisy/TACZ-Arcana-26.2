@@ -1,8 +1,11 @@
 package group.taczexpands.client.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -16,9 +19,9 @@ public class MixinItemInHandRenderer {
     @Final
     private Minecraft minecraft;
 
-    @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
-    public void onPreRenderHandsWithItems(CallbackInfo ci) {
-        if(minecraft.cameraEntity != null && minecraft.cameraEntity instanceof EntityKineticBullet) {
+    @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
+    public void onPreRenderHandsWithItems(float partialTick, PoseStack pose, SubmitNodeCollector collector, LocalPlayer player, int light, CallbackInfo ci) {
+        if(minecraft.getCameraEntity() != null && minecraft.getCameraEntity() instanceof EntityKineticBullet) {
             ci.cancel();
         }
     }

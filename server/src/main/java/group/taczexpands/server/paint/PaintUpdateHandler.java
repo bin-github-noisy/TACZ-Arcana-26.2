@@ -25,7 +25,7 @@ public final class PaintUpdateHandler {
     }
 
     public static boolean apply(ServerPlayer player, PaintUpdate update) {
-        if (player.getInventory().selected != update.slot()) return false;
+        if (player.getInventory().getSelectedSlot() != update.slot()) return false;
         ItemStack gun = player.getInventory().getItem(update.slot());
         IGun accessor = IGun.getIGunOrNull(gun);
         if (accessor == null || !update.gunUuid().equals(GunExtras.INSTANCE.getUUID(gun))) return false;
@@ -34,7 +34,7 @@ public final class PaintUpdateHandler {
                 || accessor.getAttachment(gun, module).isEmpty()) return false;
         CompoundTag tag = accessor.getAttachmentTag(gun, module);
         if (tag == null) return false;
-        boolean removeDefaultTag = update.state().isDefault() && tag.getCompound("Extras").contains("Paint");
+        boolean removeDefaultTag = update.state().isDefault() && tag.getCompoundOrEmpty("Extras").contains("Paint");
         if (!removeDefaultTag && PaintState.read(tag).equals(update.state()))
             return true;
         update.state().write(tag);

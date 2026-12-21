@@ -6,7 +6,7 @@ import com.tacz.guns.item.AttachmentItem;
 import com.tacz.guns.resource.index.CommonAttachmentIndex;
 import group.taczexpands.common.accessor.IAccessorMiscPOJO;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,8 +17,8 @@ import java.util.Map;
 
 @Mixin(value = AttachmentItem.class, remap = false)
 public class MixinAttachmentItem {
-    @Inject(method = "lambda$fillItemCategory$1", at = @At("HEAD"), cancellable = true)
-    private static void rewriteFillCondition(AttachmentType type, NonNullList<ItemStack> stacks, Map.Entry<ResourceLocation, CommonAttachmentIndex> entry, CallbackInfo ci) {
+    @Inject(method = "lambda$fillItemCategory$0", at = @At("HEAD"), cancellable = true)
+    private static void rewriteFillCondition(AttachmentType type, NonNullList<ItemStack> stacks, Map.Entry<Identifier, CommonAttachmentIndex> entry, CallbackInfo ci) {
         ci.cancel();
 
         if (entry.getValue().getPojo().isHidden()) {

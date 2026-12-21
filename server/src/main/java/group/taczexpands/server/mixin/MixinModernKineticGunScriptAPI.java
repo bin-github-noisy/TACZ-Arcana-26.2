@@ -2,11 +2,13 @@ package group.taczexpands.server.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.item.ModernKineticGunScriptAPI;
 import com.tacz.guns.resource.pojo.data.gun.BulletData;
+import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.util.CycleTaskHelper;
 import group.taczexpands.common.accessor.IAccessorGunData;
 import group.taczexpands.common.nbt.GunExtras;
@@ -41,7 +43,7 @@ public class MixinModernKineticGunScriptAPI {
     @Shadow
     private LivingEntity shooter;
 
-    @WrapOperation(method = "lambda$shootOnce$2", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z", remap = true))
+    @WrapOperation(method = "spawnProjectiles", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z", remap = false), require = 0)
     public boolean onBulletSpawn(Level instance, Entity entity, Operation<Boolean> original) {
         var result = original.call(instance, entity);
         if (entity instanceof EntityKineticBullet bullet) {
@@ -50,16 +52,16 @@ public class MixinModernKineticGunScriptAPI {
         return result;
     }
 
-    @Redirect(method = "shootOnce", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/CycleTaskHelper;addCycleTask(Ljava/util/function/BooleanSupplier;JI)V"))
-    public void redirectAddCycleTask(BooleanSupplier task, long periodMs, int cycles) {
+    @Redirect(method = "scheduleCycle", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/CycleTaskHelper;addCycleTask(Ljava/util/function/BooleanSupplier;JJI)V", remap = false), require = 0)
+    public void redirectAddCycleTask(BooleanSupplier task, long periodMs, long delayMs, int cycles) {
         if (!(this.shooter instanceof ServerPlayer)) {
-            CycleTaskHelper.addCycleTask(task, periodMs, cycles);
+            CycleTaskHelper.addCycleTask(task, periodMs, delayMs, cycles);
             return;
         }
 
         FireMode fireMode = this.abstractGunItem.getFireMode(this.itemStack);
         if (fireMode != FireMode.BURST) {
-            CycleTaskHelper.addCycleTask(task, periodMs, cycles);
+            CycleTaskHelper.addCycleTask(task, periodMs, delayMs, cycles);
             return;
         }
 
@@ -78,8 +80,8 @@ public class MixinModernKineticGunScriptAPI {
         return bulletData.getBulletAmount();
     }
 
-    @Inject(method = "lambda$shootOnce$2", at = @At("HEAD"), cancellable = true)
-    public void preShootOnce(CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "lambda$shootOnce$0", at = @At("HEAD"), cancellable = true)
+    public void preShootOnce(boolean consumeAmmo, GunData gunData, BulletData bulletData, IGunOperator gunOperator, float spread, float pitch, int count, boolean isTracer, float speedMultiplier, int damageIndex, CallbackInfoReturnable<Boolean> cir) {
         var extra = IAccessorGunData.getExtraHolder(itemStack);
         if (extra == null) return;
         if (extra.durability <= 0) return;
@@ -89,8 +91,8 @@ public class MixinModernKineticGunScriptAPI {
         }
     }
 
-    @Inject(method = "lambda$shootOnce$2", at = @At("TAIL"), cancellable = true)
-    public void postShootOnce(CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "lambda$shootOnce$0", at = @At("TAIL"))
+    public void postShootOnce(boolean consumeAmmo, GunData gunData, BulletData bulletData, IGunOperator gunOperator, float spread, float pitch, int count, boolean isTracer, float speedMultiplier, int damageIndex, CallbackInfoReturnable<Boolean> cir) {
         var extra = IAccessorGunData.getExtraHolder(itemStack);
         if (extra == null) return;
         if (extra.durability <= 0) return;
@@ -98,12 +100,9 @@ public class MixinModernKineticGunScriptAPI {
         var currentDamage = GunExtras.INSTANCE.getDurabilityDamage(itemStack);
         currentDamage++;
         GunExtras.INSTANCE.setDurabilityDamage(itemStack, currentDamage);
-        if (currentDamage >= extra.durability) {
-            cir.setReturnValue(false);
-        }
 
         if (shooter instanceof ServerPlayer) {
-            ((ServerPlayer) shooter).inventoryMenu.broadcastChanges();
+            ((ServerPlayer) shooter).inventoryMenu.sendAllDataToRemote();
         }
     }
 }

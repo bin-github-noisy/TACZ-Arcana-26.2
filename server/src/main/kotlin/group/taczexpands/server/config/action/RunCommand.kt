@@ -16,6 +16,10 @@ import group.taczexpands.server.expression.create
 import group.taczexpands.server.skill.Skill
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import net.minecraft.commands.CommandResultCallback
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.permissions.LevelBasedPermissionSet
+import net.minecraft.server.permissions.PermissionLevel
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 
@@ -61,12 +65,23 @@ data class RunCommand(
     fun runCommand(skill: Skill, context: Context, command: String, target: Entity, args: List<ExpressionInstance>) {
         val baseCommand = ExpressionHelper.parseNew(command, args, context, target)!!
 
-        val server = context.self.server
-        val results = server.commands.dispatcher.parse(
-            baseCommand,
-            server.createCommandSourceStack().withEntity(target).withSuppressedOutput().also { if (permission != null) it.withPermission(permission) }
-        )
-        val result = server.commands.performCommand(results, baseCommand)
+        val server = context.self.level().server
+        var result = 0
+        val callback = object : CommandResultCallback {
+            override fun onResult(success: Boolean, value: Int) {
+                result = if (success) value else 0
+            }
+        }
+        val targetLevel = target.level() as? ServerLevel ?: return
+        var source = target.createCommandSourceStackForNameResolution(targetLevel)
+            .withEntity(target)
+            .withSuppressedOutput()
+            .withCallback(callback)
+        if (permission != null) {
+            source = source.withPermission(LevelBasedPermissionSet.forLevel(PermissionLevel.byId(permission)))
+        }
+        val results = server.commands.dispatcher.parse(baseCommand, source)
+        server.commands.performCommand(results, baseCommand)
         if (succeeded != null && result > 0) {
             succeeded.performAction(skill, context)
         }

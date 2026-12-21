@@ -64,6 +64,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent
 import group.taczexpands.common.eventbus.SubscribeEvent
+import net.minecraft.server.level.ServerLevel
 import net.minecraftforge.server.ServerLifecycleHooks
 import kotlin.jvm.optionals.getOrNull
 
@@ -194,6 +195,18 @@ object PlayerListener {
         return playerStates[player]!!
     }
 
+    fun applyAimState(player: ServerPlayer, aiming: Boolean) {
+        val playerState = getPlayerStates(player)
+        val lastAiming = playerState.lastAiming
+        if (aiming && !lastAiming) {
+            playerState.lastAiming = true
+            SkillManager.trigger(TriggerType.ON_AIM, Context(player))
+        } else if (!aiming && lastAiming) {
+            playerState.lastAiming = false
+            SkillManager.triggerReverse(TriggerType.ON_AIM, Context(player))
+        }
+    }
+
     @SubscribeEvent
     fun onPlayerLogin(event: PlayerLoggedInEvent) {
         handleEvent("PlayerLoggedInEvent") {
@@ -205,7 +218,7 @@ object PlayerListener {
             val scoreboard = ServerLifecycleHooks.getCurrentServer().scoreboard
             GLOBAL_VOLATILE_VARIABLES.variables.forEach {
                 val objective = scoreboard.getObjective("tacz_$it") ?: return@forEach
-                scoreboard.resetPlayerScore(event.entity.scoreboardName, objective)
+                scoreboard.resetSinglePlayerScore(event.entity, objective)
 
                 val storage = DataStorage.get()
                 storage.getScore(DataType.FLOAT, it)?.removeValue(player)
@@ -252,6 +265,7 @@ object PlayerListener {
         val player = event.entity as? ServerPlayer ?: return
         ActionManager.reinitialize(player)
         MissileManager.tvGuidancePlayers.remove(player)
+        MissileManager.releaseCameraChunkTracking(player)
         CameraViewStateManager.clear(player)
     }
 
@@ -284,11 +298,12 @@ object PlayerListener {
             GLOBAL_COOLDOWN_GROUP_MAP.entries.removeIf { it.key.first == player }
             ActionManager.reset(player)
             MissileManager.tvGuidancePlayers.remove(player)
+            MissileManager.releaseCameraChunkTracking(player)
 
-            val scoreboard = ServerLifecycleHooks.getCurrentServer().scoreboard
+            val scoreboard = (player.level() as ServerLevel).server.scoreboard
             GLOBAL_VOLATILE_VARIABLES.variables.forEach {
                 val objective = scoreboard.getObjective("tacz_$it") ?: return@forEach
-                scoreboard.resetPlayerScore(event.entity.scoreboardName, objective)
+                scoreboard.resetSinglePlayerScore(event.entity, objective)
 
                 val storage = DataStorage.get()
                 storage.getScore(DataType.FLOAT, it)?.removeValue(player)
@@ -303,7 +318,7 @@ object PlayerListener {
         val entity = event.entity
         val sourceHolder = event.source.typeHolder()
         val isTACZ = if (sourceHolder is Holder.Reference<*>) {
-            sourceHolder.key().location().namespace == "tacz"
+            sourceHolder.key().identifier().namespace == "tacz"
         } else false
 
         val isBlocked = !isTACZ && GunShieldManager.shouldBlock(entity, event.source.sourcePosition)
@@ -437,18 +452,12 @@ object PlayerListener {
             playerState.lastPos = Vec3(pos.x, pos.y, pos.z)
 
             val gunOperator = IGunOperator.fromLivingEntity(player)
+            MissileManager.tickCameraChunkTracking(player)
             val remoteCameraActive = MissileManager.tvGuidancePlayers[player]?.let {
                 it.isDrone && it.bullet?.isRemoved == false
             } == true
             val aiming = gunOperator.synIsAiming || (remoteCameraActive && playerState.shootKeyDown)
-            val lastAiming = playerState.lastAiming
-            if (aiming && !lastAiming) {
-                SkillManager.trigger(TriggerType.ON_AIM, Context(player))
-                playerState.lastAiming = true
-            } else if (!aiming && lastAiming) {
-                SkillManager.triggerReverse(TriggerType.ON_AIM, Context(player))
-                playerState.lastAiming = false
-            }
+            applyAimState(player, aiming)
 
             val lastLocking = playerState.lockingTarget
 
@@ -910,7 +919,8 @@ object PlayerListener {
             if (extraBulletData.missileData.guidanceType.isRemoteCamera) {
                 val cameraData = MissileManager.tvGuidancePlayers[player]
                 if (cameraData != null) {
-                    if (cameraData.bullet == null || !cameraData.bullet!!.isRemoved) {
+                    val activeBullet = cameraData.bullet
+                    if (activeBullet != null && !activeBullet.isRemoved) {
                         event.isCanceled = true
                         return
                     } else {
@@ -941,9 +951,24 @@ object PlayerListener {
     @SubscribeEvent
     fun onBulletSpawn(event: BulletSpawnEvent) {
         handleEvent("BulletSpawnEvent") {
-            val player = event.bullet.owner as? ServerPlayer ?: return
-            SkillManager.trigger(TriggerType.ON_BULLET_SPAWN, BulletContext(player, event.bullet))
+            val bullet = event.bullet
+            val player = bullet.owner as? ServerPlayer ?: return
+            resetStaleHiddenAmmoOnPlainShot(player, bullet)
+            SkillManager.trigger(TriggerType.ON_BULLET_SPAWN, BulletContext(player, bullet))
         }
+    }
+
+    private fun resetStaleHiddenAmmoOnPlainShot(player: ServerPlayer, bullet: EntityKineticBullet) {
+        val bulletData = (bullet as? IAccessorServerBullet)?.`taczexpands$getBulletExtraData`()?.bulletData ?: return
+        if (IAccessorBulletData.getBulletExtraHolder(bulletData).missileData.isMissile) return
+        val gunItem = ModItems.MODERN_KINETIC_GUN
+        val mainHand = player.mainHandItem
+        if (mainHand.item != gunItem) return
+        val gunIndex = TimelessAPI.getCommonGunIndex(gunItem.getGunId(mainHand)).getOrNull() ?: return
+        val current = IAccessorGunData.getCurrentExtraAmmo(gunIndex.gunData, mainHand) ?: return
+        if (!current.isReferenceHidden) return
+        GunExtras.setCurrentExtraAmmoId(mainHand, null)
+        player.inventoryMenu.broadcastChanges()
     }
 
     @SubscribeEvent

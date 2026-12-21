@@ -2,10 +2,10 @@ package group.taczexpands.client.mixin;
 
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.client.resource.GunDisplayInstance;
+import com.tacz.guns.client.resource.pojo.display.SoundData;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import group.taczexpands.common.nbt.GunExtras;
-import com.tacz.guns.client.resource.pojo.display.SoundData;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -92,91 +92,91 @@ public class MixinSoundPlayManager {
     }
 
     @Redirect(method = "playShootSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayShootSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playSilenceSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlaySilenceSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playDryFireSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayDryFireSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playReloadSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayReloadSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playInspectSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayInspectSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playBoltSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayBoltSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playDrawSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayDrawSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playPutAwaySound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayPutAwaySound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playFireSelectSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayFireSelectSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playMeleeBayonetSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayMeleeBayonetSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playMeleePushSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayMeleePushSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playMeleeStockSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayMeleeStockSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playHeadHitSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayHeadHitSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playFleshHitSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayFleshHitSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
 
     @Redirect(method = "playKillSound", at = @At(value = "INVOKE",
-            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSounds(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
+            target = "Lcom/tacz/guns/client/resource/GunDisplayInstance;getSoundData(Ljava/lang/String;)Lcom/tacz/guns/client/resource/pojo/display/SoundData;"))
     private static SoundData redirectPlayKillSound(GunDisplayInstance instance, String name) {
         return hookGunDisplay(instance, name);
     }
@@ -194,18 +194,18 @@ public class MixinSoundPlayManager {
         var entity = taczexpands$savedEntity;
         taczexpands$savedEntity = null;
 
-        if (entity == null) return instance.getSounds(name);
+        if (entity == null) return instance.getSoundData(name);
         var item = entity.getMainHandItem();
         if (item.isEmpty() || GunExtras.INSTANCE.getUnderBarrel(item) == null || GunExtras.INSTANCE.getUsingUnderBarrel(item))
-            return instance.getSounds(name);
+            return instance.getSoundData(name);
         var displayId = GunExtras.INSTANCE.getSoundGunDisplayId(item);
-        if (displayId == null) return instance.getSounds(name);
+        if (displayId == null) return instance.getSoundData(name);
         var optional = TimelessAPI.getGunDisplay(displayId, GunExtras.INSTANCE.getGunId(item));
         if (optional.isPresent()) {
             var display = optional.get();
-            var overrideSound = display.getSounds(name);
-            return overrideSound == null ? instance.getSounds(name) : overrideSound;
+            var overrideSound = display.getSoundData(name);
+            return overrideSound == null ? instance.getSoundData(name) : overrideSound;
         }
-        return instance.getSounds(name);
+        return instance.getSoundData(name);
     }
 }

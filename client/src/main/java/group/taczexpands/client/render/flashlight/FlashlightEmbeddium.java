@@ -2,7 +2,7 @@ package group.taczexpands.client.render.flashlight;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Consumer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 

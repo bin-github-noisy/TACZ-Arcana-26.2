@@ -1,10 +1,5 @@
 package group.taczexpands.client.gui
 
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexFormat
 import com.tacz.guns.api.TimelessAPI
 import com.tacz.guns.api.item.IAmmo
 import com.tacz.guns.api.item.IAmmoBox
@@ -16,11 +11,11 @@ import com.tacz.guns.resource.pojo.data.gun.Bolt
 import group.taczexpands.client.network.NetworkManager
 import group.taczexpands.common.accessor.IAccessorGunData
 import group.taczexpands.common.network.c2s.C2SSwitchAmmo
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.renderer.GameRenderer
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.atan2
@@ -29,8 +24,8 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 
-class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal("Ammo Selection")) {
-    private val items: MutableList<Pair<ResourceLocation, CommonAmmoIndex>> = ArrayList()
+class SelectAmmoScreen(ammo: List<Identifier>) : Screen(Component.literal("Ammo Selection")) {
+    private val items: MutableList<Pair<Identifier, CommonAmmoIndex>> = ArrayList()
     private val radius = 80
 
     private var selectedIndex = -1
@@ -43,8 +38,8 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
         }
     }
 
-    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTicks: Float) {
-        super.render(graphics, mouseX, mouseY, partialTicks)
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks)
         selectedIndex = -1
 
         val centerX = width / 2
@@ -72,7 +67,7 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
             val color = if (isSelected) -0x3f000001 else 0x40FFFFFF
 
             drawSector(
-                graphics.pose(),
+                graphics,
                 centerX,
                 centerY,
                 innerRadius,
@@ -99,13 +94,13 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
             val offsetY = centerY - scaledSize / 2
             val poseStack = graphics.pose()
 
-            poseStack.pushPose()
-            poseStack.translate(centerX.toDouble(), centerY.toDouble(), 0.0)
-            poseStack.scale(itemScale, itemScale, itemScale)
+            poseStack.pushMatrix()
+            poseStack.translate(centerX.toFloat(), centerY.toFloat())
+            poseStack.scale(itemScale, itemScale)
 
 
-            graphics.renderItem(ammoItem, -8, -8)
-            poseStack.popPose()
+            graphics.item(ammoItem, -8, -8)
+            poseStack.popMatrix()
 
             val infiniteAmmo = minecraft?.player?.isCreative ?: false
             val ammoAmount = if (infiniteAmmo) {
@@ -124,10 +119,10 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
             val scale = 1.0f
 
 
-            poseStack.pushPose()
-            poseStack.translate(x.toDouble(), y + 12.0 + 8, 0.0)
-            poseStack.scale(scale, scale, 1.0f)
-            graphics.drawString(
+            poseStack.pushMatrix()
+            poseStack.translate(x.toFloat(), (y + 12.0 + 8).toFloat())
+            poseStack.scale(scale, scale)
+            graphics.text(
                 font,
                 renderText,
                 -textWidth / 2,
@@ -135,19 +130,19 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
                 (if (ammoAmount <= 0) 0xffff0000 else 0xffffffff).toInt(),
                 true
             )
-            poseStack.popPose()
+            poseStack.popMatrix()
 
             if (isSelected) {
                 val name = ammoItem.hoverName.string.replace(Regex("§[0-9a-fk-or]"), "")
                 val nameWidth = font.width(name)
-                graphics.drawString(font, name, width / 2 - nameWidth / 2, height - 48 - 8, (if (ammoAmount <= 0) 0xffff0000 else 0xffffffff).toInt(), true)
+                graphics.text(font, name, width / 2 - nameWidth / 2, height - 48 - 8, (if (ammoAmount <= 0) 0xffff0000 else 0xffffffff).toInt(), true)
             }
 
         }
 
     }
 
-    fun getCurrentAmmoId(): ResourceLocation? {
+    fun getCurrentAmmoId(): Identifier? {
         val player = minecraft?.player ?: return null
         val mainHand = player.mainHandItem
         val gunItem = ModItems.MODERN_KINETIC_GUN
@@ -166,7 +161,7 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
         return gunItem.getCurrentAmmoCount(mainHand) + if (gunItem.hasBulletInBarrel(mainHand) && index.gunData.bolt != Bolt.OPEN_BOLT) 1 else 0
     }
 
-    private fun getInventoryAmmoAmount(ammoId: ResourceLocation): Int {
+    private fun getInventoryAmmoAmount(ammoId: Identifier): Int {
         val player = minecraft?.player ?: return 0
         val inventory = player.inventory
         var amount = 0
@@ -226,12 +221,12 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
         }
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        if (button == 0) {
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        if (event.button() == 0) {
             doClose()
             return true
         }
-        return super.mouseReleased(mouseX, mouseY, button)
+        return super.mouseReleased(event)
     }
 
     override fun isPauseScreen(): Boolean {
@@ -246,41 +241,29 @@ class SelectAmmoScreen(ammo: List<ResourceLocation>) : Screen(Component.literal(
     }
 
     private fun drawSector(
-        pose: PoseStack, centerX: Int, centerY: Int,
+        graphics: GuiGraphicsExtractor, centerX: Int, centerY: Int,
         innerR: Float, outerR: Float,
         startRad: Double, endRad: Double,
         segments: Int, color: Int
     ) {
-        val tesselator = Tesselator.getInstance()
-        val buffer = tesselator.builder
+        val step = (endRad - startRad) / segments
+        val midR = (innerR + outerR) / 2.0
+        val halfWidth = (midR * step / 2.0).toFloat() + 1.0f
+        val pose = graphics.pose()
 
-        RenderSystem.enableBlend()
-        RenderSystem.defaultBlendFunc()
-        RenderSystem.setShader { GameRenderer.getPositionColorShader() }
-
-        buffer.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR)
-
-        for (i in 0..segments) {
-            val angle = startRad + (endRad - startRad) * i / segments
-            val cos = cos(angle).toFloat()
-            val sin = sin(angle).toFloat()
-
-            val x1 = centerX + outerR * cos
-            val y1 = centerY + outerR * sin
-            val x2 = centerX + innerR * cos
-            val y2 = centerY + innerR * sin
-
-            val a = (color shr 24) and 0xFF
-            val r = (color shr 16) and 0xFF
-            val g = (color shr 8) and 0xFF
-            val b = (color) and 0xFF
-
-            buffer.vertex(pose.last().pose(), x1, y1, 0f).color(r, g, b, a).endVertex()
-            buffer.vertex(pose.last().pose(), x2, y2, 0f).color(r, g, b, a).endVertex()
+        for (i in 0 until segments) {
+            val angle = startRad + step * (i + 0.5)
+            pose.pushMatrix()
+            pose.translate(centerX.toFloat(), centerY.toFloat())
+            pose.rotate((angle - Math.PI / 2).toFloat())
+            graphics.fill(
+                -halfWidth.toInt(),
+                innerR.toInt(),
+                halfWidth.toInt(),
+                outerR.toInt(),
+                color
+            )
+            pose.popMatrix()
         }
-
-        tesselator.end()
-
-        RenderSystem.disableBlend()
     }
 }

@@ -1,7 +1,5 @@
 package group.taczexpands.client.gui.paint;
 
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.math.Axis;
 import group.taczexpands.client.paint.PaintConfig;
 import group.taczexpands.client.paint.PaintParameters;
 import group.taczexpands.common.paint.PaintState;
@@ -9,15 +7,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import group.taczexpands.client.compat.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.resources.Identifier;
 
 /** Layout, drawing and input for the controller-owned paint editing session. */
 public final class PaintEditorPanel extends AbstractWidget {
@@ -283,7 +282,8 @@ public final class PaintEditorPanel extends AbstractWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+            GuiGraphics graphics = new GuiGraphics(extractor);
             var font = Minecraft.getInstance().font;
             boolean selected = !active;
             boolean hot = active && isHoveredOrFocused();
@@ -311,7 +311,8 @@ public final class PaintEditorPanel extends AbstractWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+            GuiGraphics graphics = new GuiGraphics(extractor);
             var font = Minecraft.getInstance().font;
             PaintConfig.Channel channel = recipe.channel(region);
             if (channel == null) return;
@@ -325,7 +326,7 @@ public final class PaintEditorPanel extends AbstractWidget {
             int rgb = effective.rgb();
             int s0 = x0 + 3, s1 = s0 + height - 6;
             PaintTheme.swatch(graphics, s0, y0 + 3, s1, y1 - 3, rgb);
-            ResourceLocation thumbnail =
+            Identifier thumbnail =
                     channel.texture() != null && effective.mix() > 0 ? thumbnails.get(channel.texture()) : null;
             if (thumbnail != null)
                 PaintTheme.pattern(graphics, s0 + 1, y0 + 4, s1 - 1, y1 - 4, thumbnail, rgb,
@@ -358,11 +359,12 @@ public final class PaintEditorPanel extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
         if (!controller.prepareFrame(dragging)) return;
+        GuiGraphics graphics = new GuiGraphics(extractor);
         renderChrome(graphics);
-        for (AbstractWidget control : controls) control.render(graphics, mouseX, mouseY, partialTick);
-        renderPreview(graphics, mouseX, mouseY);
+        for (AbstractWidget control : controls) control.extractRenderState(extractor, mouseX, mouseY, partialTick);
+        renderPreview(graphics, extractor, mouseX, mouseY);
     }
 
     private void renderChrome(GuiGraphics graphics) {
@@ -390,7 +392,7 @@ public final class PaintEditorPanel extends AbstractWidget {
         return x >= getX() + PAD && x < getX() + width - PAD && y >= previewY && y < previewY + previewHeight;
     }
 
-    private void renderPreview(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderPreview(GuiGraphics graphics, GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
         if (controller.preview().isEmpty()) return;
         var mc = Minecraft.getInstance();
         var font = mc.font;
@@ -412,41 +414,30 @@ public final class PaintEditorPanel extends AbstractWidget {
             hint = PaintTheme.fit(font, hint, x1 - x0 - 8);
             graphics.drawString(font, hint, x1 - 4 - font.width(hint), y1 - 11, skin.muted(), false);
         }
-        var pose = graphics.pose();
+        var pose = extractor.pose();
         graphics.enableScissor(x0, y0, x1, y1);
-        pose.pushPose();
+        pose.pushMatrix();
         try {
-            pose.translate((x0 + x1) * 0.5 - width * 0.05, y0 + previewHeight * 0.48, 150);
-            // Leave room for long muzzle attachments and vertical space below the origin for magazines.
-            float scale = Math.min((width - 16) * 0.31f, (previewHeight - 12) * 1.2f) * zoom;
-            pose.scale(scale, -scale, scale);
-            pose.mulPose(Axis.XP.rotationDegrees(pitch));
-            pose.mulPose(Axis.YP.rotationDegrees(yaw));
-            Lighting.setupForFlatItems();
-            var buffers = mc.renderBuffers().bufferSource();
-            mc.getItemRenderer()
-                    .renderStatic(
-                            controller.preview(),
-                            ItemDisplayContext.FIXED,
-                            0xf000f0,
-                            OverlayTexture.NO_OVERLAY,
-                            pose,
-                            buffers,
-                            null,
-                            0);
-            buffers.endBatch();
+            pose.translate((x0 + x1) * 0.5f, y0 + previewHeight * 0.52f);
+            // Item states render at a 16px footprint; scale them up to fill the preview box.
+            float scale = Math.min((width - 16) * 0.31f, (previewHeight - 12) * 1.2f) * zoom / 16f;
+            // Pitch is faked by squashing vertically, yaw by rotating in the GUI plane.
+            pose.scale(scale, scale * Math.max(0.25f, (float) Math.cos(Math.toRadians(pitch))));
+            pose.rotate((float) Math.toRadians(yaw));
+            graphics.renderItem(controller.preview(), -8, -8);
         } finally {
-            Lighting.setupFor3DItems();
-            pose.popPose();
+            pose.popMatrix();
             graphics.disableScissor();
         }
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (!controller.targetValid()) return false;
+        double x = event.x(), y = event.y();
+        int button = event.button();
         for (AbstractWidget control : List.copyOf(controls))
-            if (control.mouseClicked(x, y, button)) {
+            if (control.mouseClicked(event, doubleClick)) {
                 if (!controls.contains(control)) return true;
                 if (focused != null) focused.setFocused(false);
                 focused = control;
@@ -471,19 +462,19 @@ public final class PaintEditorPanel extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (rotating) {
             yaw += (float) dx * 1.5f;
             pitch = Math.max(-35, Math.min(70, pitch + (float) dy * 1.2f));
             return true;
         }
-        return dragging && focused != null && focused.mouseDragged(x, y, button, dx, dy);
+        return dragging && focused != null && focused.mouseDragged(event, dx, dy);
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double delta) {
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (controller.preview().isEmpty() || !overPreview(x, y)) return false;
-        zoom = Math.max(0.6f, Math.min(2.2f, zoom * (delta > 0 ? 1.12f : 1 / 1.12f)));
+        zoom = Math.max(0.6f, Math.min(2.2f, zoom * (scrollY > 0 ? 1.12f : 1 / 1.12f)));
         return true;
     }
 
@@ -492,13 +483,13 @@ public final class PaintEditorPanel extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
-        if (button != 0) return false;
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() != 0) return false;
         if (rotating) {
             rotating = false;
             return true;
         }
-        boolean handled = focused != null && focused.mouseReleased(x, y, button);
+        boolean handled = focused != null && focused.mouseReleased(event);
         if (dragging) {
             dragging = false;
             controller.submit();
@@ -508,7 +499,8 @@ public final class PaintEditorPanel extends AbstractWidget {
     }
 
     @Override
-    public boolean keyPressed(int key, int scan, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+        int key = event.key(), modifiers = event.modifiers();
         if (key == 258 && !controls.isEmpty()) {
             int step = (modifiers & 1) != 0 ? -1 : 1;
             int index = controls.indexOf(focused);
@@ -527,12 +519,12 @@ public final class PaintEditorPanel extends AbstractWidget {
             focused = null;
             return false;
         }
-        return focused != null && focused.keyPressed(key, scan, modifiers);
+        return focused != null && focused.keyPressed(event);
     }
 
     @Override
-    public boolean keyReleased(int key, int scan, int modifiers) {
-        return focused != null && focused.keyReleased(key, scan, modifiers);
+    public boolean keyReleased(KeyEvent event) {
+        return focused != null && focused.keyReleased(event);
     }
 
     @Override

@@ -1,12 +1,11 @@
 package group.taczexpands.client.render.surface;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.client.model.bedrock.BedrockPolygon;
 
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.LightCoordsUtil;
+import group.taczexpands.client.compat.MultiBufferSource;
 import net.minecraft.client.Minecraft;
 
 import org.joml.Vector4f;
@@ -14,7 +13,7 @@ import org.joml.Vector4f;
 /** Changes a selected face's output; TacZ still owns the complete cube/part traversal. */
 public final class FaceRenderer {
     private static final MultiBufferSource.BufferSource BUFFERS =
-            MultiBufferSource.immediate(new BufferBuilder(1024));
+            MultiBufferSource.immediate();
 
     private FaceRenderer() {}
 
@@ -51,21 +50,12 @@ public final class FaceRenderer {
         }
         // Framebuffer textures have a bottom-left origin.
         BUFFERS.getBuffer(feed.renderType())
-                .vertex(
-                        x,
-                        y,
-                        z,
-                        1,
-                        1,
-                        1,
-                        alpha,
-                        u,
-                        1 - v,
-                        overlay,
-                        LightTexture.FULL_BRIGHT,
-                        normalX,
-                        normalY,
-                        normalZ);
+                .addVertex(x, y, z)
+                .setColor(1.0f, 1.0f, 1.0f, alpha)
+                .setUv(u, 1 - v)
+                .setOverlay(overlay)
+                .setLight(LightCoordsUtil.FULL_BRIGHT)
+                .setNormal(normalX, normalY, normalZ);
         return true;
     }
 
@@ -81,8 +71,8 @@ public final class FaceRenderer {
             var position =
                     new Vector4f(vertex.pos.x / 16, vertex.pos.y / 16, vertex.pos.z / 16, 1)
                             .mul(pose.pose())
-                            .mul(RenderSystem.getModelViewMatrix())
-                            .mul(RenderSystem.getProjectionMatrix());
+                            .mul(RenderSystem.getModelViewMatrixCopy())
+                            .mul(SurfaceRenderer.currentProjection());
             if (position.w <= 0) behind++;
             if (position.x < -position.w) left++;
             if (position.x > position.w) right++;
@@ -96,7 +86,7 @@ public final class FaceRenderer {
             }
         }
         int count = polygon.vertices.length;
-        var target = Minecraft.getInstance().getMainRenderTarget();
+        var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         return behind < count && left < count && right < count && up < count && down < count
                 && (behind > 0 || (maxX - minX) * target.width / 2 >= 16
                     || (maxY - minY) * target.height / 2 >= 16);

@@ -24,7 +24,7 @@ public class MixinGunAnimationStateContext implements IAccessorGunAnimationState
     public int getPlayerScoreInt(String scoreName) {
         LocalPlayer shooter = Minecraft.getInstance().player;
 
-        if (shooter.level().isClientSide) {
+        if (shooter.level().isClientSide()) {
             var delegate = GunScriptAPICommon.INSTANCE.getGetPlayerScoreIntClientDelegate();
             if (delegate != null) {
                 return delegate.invoke(shooter, scoreName);
@@ -43,7 +43,7 @@ public class MixinGunAnimationStateContext implements IAccessorGunAnimationState
     public float getPlayerScoreFloat(String scoreName) {
         LocalPlayer shooter = Minecraft.getInstance().player;
 
-        if (shooter.level().isClientSide) {
+        if (shooter.level().isClientSide()) {
             var delegate = GunScriptAPICommon.INSTANCE.getGetPlayerScoreFloatClientDelegate();
             if (delegate != null) {
                 return delegate.invoke(shooter, scoreName);
@@ -62,7 +62,7 @@ public class MixinGunAnimationStateContext implements IAccessorGunAnimationState
     public String getPlayerScoreString(String scoreName) {
         LocalPlayer shooter = Minecraft.getInstance().player;
 
-        if (shooter.level().isClientSide) {
+        if (shooter.level().isClientSide()) {
             var delegate = GunScriptAPICommon.INSTANCE.getGetPlayerScoreStringClientDelegate();
             if (delegate != null) {
                 return delegate.invoke(shooter, scoreName);

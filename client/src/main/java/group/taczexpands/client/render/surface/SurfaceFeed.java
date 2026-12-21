@@ -2,19 +2,21 @@ package group.taczexpands.client.render.surface;
 
 import group.taczexpands.client.render.FlashlightComposition;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import group.taczexpands.client.compat.RendererCapabilities;
 import group.taczexpands.client.compat.RendererPresence;
 import group.taczexpands.client.compat.iris.IrisCompat;
 import group.taczexpands.client.compat.iris.IrisSurfacePbr;
 import group.taczexpands.common.network.v2.s2c.S2CAddHUD;
-import group.taczexpands.client.render.ShaderTextureReferences;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.resources.Identifier;
+import org.joml.Vector4f;
 import java.util.List;
 
 /** Owns one feed's immutable definition, GPU targets and update statistics; access on the render thread. */
@@ -22,7 +24,7 @@ public final class SurfaceFeed extends AbstractTexture {
     private final String id;
     private final SurfaceDefinition definition;
     private final List<S2CAddHUD> staticHud;
-    private final ResourceLocation texture;
+    private final Identifier location;
     private final RenderType renderType;
     private final RenderType shaderRenderType;
     private final long interval, phase;
@@ -42,9 +44,9 @@ public final class SurfaceFeed extends AbstractTexture {
         phase = interval * serial / count;
         lastUpdate = System.nanoTime() - interval + phase;
         staticHud = SurfaceHud.compile(definition.hud());
-        texture = new ResourceLocation("taczexpands", "surface/" + serial);
-        renderType = SurfaceMaterial.create(texture);
-        shaderRenderType = RenderType.entityCutoutNoCull(texture);
+        location = Identifier.fromNamespaceAndPath("taczexpands", "surface/" + serial);
+        renderType = SurfaceMaterial.create(location);
+        shaderRenderType = RenderTypes.entityCutout(location);
     }
 
     public String id() { return id; }
@@ -79,7 +81,7 @@ public final class SurfaceFeed extends AbstractTexture {
         return RendererPresence.OCULUS_PRESENT && IrisCompat.INSTANCE.hasShaderPackInUse()
                 ? shaderRenderType : renderType;
     }
-    ResourceLocation texture() { return texture; }
+    Identifier texture() { return location; }
     TextureTarget target() { return target; }
     TextureTarget viewTarget() { return viewTarget; }
     long seenFrame() { return seenFrame; }
@@ -95,17 +97,20 @@ public final class SurfaceFeed extends AbstractTexture {
 
     void allocate() {
         if (target != null) return;
-        target = new TextureTarget(definition.width(), definition.height(), true, Minecraft.ON_OSX);
-        target.setFilterMode(GL11.GL_LINEAR);
-        target.setClearColor(0, 0, 0, hasCamera() ? 1 : 0);
-        target.clear(Minecraft.ON_OSX);
-        Minecraft.getInstance().getTextureManager().register(texture, this);
+        target = new TextureTarget("taczexpands_surface", definition.width(), definition.height(), true, GpuFormat.RGBA8_UNORM);
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(),
+                new Vector4f(0, 0, 0, hasCamera() ? 1 : 0), target.getDepthTexture(), 1.0);
+        this.texture = target.getColorTexture();
+        this.textureView = target.getColorTextureView();
+        this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        Minecraft.getInstance().getTextureManager().register(location, this);
         if (RendererCapabilities.current().surfacePbr()) IrisSurfacePbr.track(this);
     }
 
     TextureTarget allocateView() {
         if (viewTarget == null)
-            viewTarget = new TextureTarget(definition.width(), definition.height(), true, Minecraft.ON_OSX);
+            viewTarget = new TextureTarget("taczexpands_surface_view", definition.width(), definition.height(), true,
+                    GpuFormat.RGBA8_UNORM);
         return viewTarget;
     }
 
@@ -115,14 +120,12 @@ public final class SurfaceFeed extends AbstractTexture {
     }
 
     void release() {
-        if (target != null) Minecraft.getInstance().getTextureManager().release(texture);
+        if (target != null) Minecraft.getInstance().getTextureManager().release(location);
         else close();
         seenFrame = -100;
         lastUpdate = System.nanoTime() - interval + phase;
     }
 
-    @Override public int getId() { return target == null ? -1 : target.getColorTextureId(); }
-    @Override public void load(ResourceManager resources) {}
     @Override public void close() {
         if (flashlight != null) {
             flashlight.close();
@@ -135,12 +138,11 @@ public final class SurfaceFeed extends AbstractTexture {
         if (target != null) {
             destroyTarget(target);
             target = null;
+            this.texture = null;
+            this.textureView = null;
         }
     }
     private static void destroyTarget(TextureTarget target) {
-        ShaderTextureReferences.clear(target.getColorTextureId());
-        ShaderTextureReferences.clear(target.getDepthTextureId());
         target.destroyBuffers();
     }
-    @Override public void releaseId() { close(); }
 }

@@ -5,7 +5,7 @@ import com.tacz.guns.network.message.ServerMessageSound;
 import com.tacz.guns.sound.SoundManager;
 import group.taczexpands.common.nbt.GunExtras;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = SoundManager.class, remap = false)
 public class MixinSoundManager {
     @Inject(method = "sendSoundToNearby", at = @At("HEAD"), cancellable = true)
-    private static void hookSendSoundToNearby(LivingEntity sourceEntity, int distance, ResourceLocation gunId, ResourceLocation gunDisplayId, String soundName, float volume, float pitch, CallbackInfo ci) {
+    private static void hookSendSoundToNearby(LivingEntity sourceEntity, int distance, Identifier gunId, Identifier gunDisplayId, String soundName, float volume, float pitch, CallbackInfo ci) {
         if (!(sourceEntity.level() instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -33,8 +33,9 @@ public class MixinSoundManager {
             }
         }
 
-        ServerMessageSound soundMessage = new ServerMessageSound(sourceEntity.getId(), gunId, gunDisplayId, soundName, volume, pitch, distance);
-        serverLevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(pos), false).stream()
+        ServerMessageSound soundMessage = new ServerMessageSound(sourceEntity.getId(), gunId, gunDisplayId,
+                soundName, volume, pitch, distance);
+        serverLevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(pos), false).stream()
                 .filter(p -> p.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) < distance * distance)
                 .filter(p -> p.getId() != sourceEntity.getId())
                 .forEach(p -> NetworkHandler.sendToClientPlayer(soundMessage, p));

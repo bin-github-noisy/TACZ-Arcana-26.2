@@ -2,6 +2,7 @@ package group.taczexpands.client.render.flashlight;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import group.taczexpands.client.compat.MultiBufferSource;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import group.taczexpands.client.TACZExpandsClient;
 import group.taczexpands.client.compat.RendererPresence;
@@ -15,8 +16,9 @@ import java.util.List;
 import java.util.Map;
 import group.taczexpands.client.compat.RendererPresence;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -29,8 +31,8 @@ import org.joml.Vector3f;
 /** Renders the decorative third-person lamp into the caller's entity buffer. */
 public final class FlashlightEmitterRenderer {
     private static final RenderType TYPE =
-            RenderType.entityTranslucentEmissive(
-                    new ResourceLocation("taczexpands", "textures/effect/flashlight_lamp.png"),
+            RenderTypes.entityTranslucentEmissive(
+                    Identifier.fromNamespaceAndPath("taczexpands", "textures/effect/flashlight_lamp.png"),
                     false);
 
     private record Sight(long tick, int x, int y, int z, int cx, int cy, int cz) {}
@@ -114,7 +116,7 @@ public final class FlashlightEmitterRenderer {
             PoseStack stack, Matrix4f transform, MultiBufferSource buffers, float alpha) {
         stack.pushPose();
         try {
-            stack.mulPoseMatrix(transform);
+            stack.mulPose(transform);
             draw(stack, buffers, alpha);
         } finally {
             stack.popPose();
@@ -123,7 +125,7 @@ public final class FlashlightEmitterRenderer {
 
     private static void draw(PoseStack stack, MultiBufferSource buffers, float alpha) {
         Matrix4f pose = stack.last().pose();
-        Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose);
+        Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrixCopy()).mul(pose);
         Vector3f center = view.transformPosition(new Vector3f());
         float distance = center.length();
         if (!Float.isFinite(distance) || distance < 0.02f || distance > 64) return;
@@ -150,7 +152,7 @@ public final class FlashlightEmitterRenderer {
             float size = Math.min(2.0f, 0.65f + distance * 0.09f);
             FlashlightGlareOverlay.submit(
                     center,
-                    RenderSystem.getProjectionMatrix(),
+                    Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.projectionMatrix,
                     size,
                     alpha * direct * range * 1.4f);
         }
@@ -159,8 +161,8 @@ public final class FlashlightEmitterRenderer {
     private static boolean visible(Vector3f center) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
-        var camera = mc.gameRenderer.getMainCamera();
-        Vec3 eye = camera.getPosition();
+        var camera = mc.gameRenderer.mainCamera();
+        Vec3 eye = camera.position();
         Vector3f delta = new Vector3f(-center.x, center.y, -center.z).rotate(camera.rotation());
         Vec3 source = eye.add(delta.x, delta.y, delta.z);
         if (sightLevel[0].get() != mc.level) {
@@ -185,7 +187,7 @@ public final class FlashlightEmitterRenderer {
                                 source,
                                 ClipContext.Block.COLLIDER,
                                 ClipContext.Fluid.NONE,
-                                camera.getEntity()));
+                                camera.entity()));
         boolean clear =
                 hit.getType() == HitResult.Type.MISS
                         || hit.getLocation().distanceTo(eye) + 0.015 >= source.distanceTo(eye);
@@ -202,12 +204,12 @@ public final class FlashlightEmitterRenderer {
             float u,
             float v,
             float alpha) {
-        out.vertex(stack.last().pose(), x, y, z)
-                .color(1, 0.97f, 0.9f, alpha)
-                .uv(u, v)
-                .overlayCoords(655360)
-                .uv2(15728880)
-                .normal(stack.last().normal(), 0, 0, -1)
-                .endVertex();
+        PoseStack.Pose pose = stack.last();
+        out.addVertex(pose.pose(), x, y, z)
+                .setColor(1, 0.97f, 0.9f, alpha)
+                .setUv(u, v)
+                .setOverlay(655360)
+                .setLight(15728880)
+                .setNormal(pose, 0, 0, -1);
     }
 }

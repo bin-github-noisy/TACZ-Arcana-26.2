@@ -5,7 +5,7 @@ import com.google.gson.*;
 import com.mojang.logging.LogUtils;
 import com.tacz.guns.util.ResourceScanner;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.*;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraftforge.client.event.*;
@@ -17,22 +17,22 @@ import java.util.*;
 
 public final class SurfaceResources {
     private static final Gson GSON = new Gson();
-    private static Map<ResourceLocation, JsonElement> resources = Map.of();
+    private static Map<Identifier, JsonElement> resources = Map.of();
 
     private SurfaceResources() {}
 
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(
-                new SimplePreparableReloadListener<Map<ResourceLocation, JsonElement>>() {
+                new SimplePreparableReloadListener<Map<Identifier, JsonElement>>() {
                     @Override
-                    protected Map<ResourceLocation, JsonElement> prepare(
+                    protected Map<Identifier, JsonElement> prepare(
                             ResourceManager manager, ProfilerFiller profiler) {
                         return ResourceScanner.scanDirectory(manager, "expansions/surfaces", GSON);
                     }
 
                     @Override
                     protected void apply(
-                            Map<ResourceLocation, JsonElement> files,
+                            Map<Identifier, JsonElement> files,
                             ResourceManager manager,
                             ProfilerFiller profiler) {
                         resources = new TreeMap<>(files);

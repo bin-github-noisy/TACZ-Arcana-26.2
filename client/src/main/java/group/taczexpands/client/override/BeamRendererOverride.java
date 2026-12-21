@@ -1,6 +1,5 @@
 package group.taczexpands.client.override;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tacz.guns.GunMod;
@@ -21,9 +20,9 @@ import group.taczexpands.client.config.ClientConfig;
 import group.taczexpands.client.gui.ScopeManager;
 import group.taczexpands.common.nbt.GunExtras;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.LightCoordsUtil;
+import group.taczexpands.client.compat.MultiBufferSource;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -43,7 +42,7 @@ public class BeamRendererOverride {
     public static Matrix4f lastProjectionMatrix = new Matrix4f();
     public static Matrix4f lastViewMatrix = new Matrix4f();
 
-    public static final ResourceLocation LASER_BEAM_TEXTURE = new ResourceLocation(GunMod.MOD_ID, "textures/entity/beam.png");
+    public static final Identifier LASER_BEAM_TEXTURE = Identifier.fromNamespaceAndPath(GunMod.MOD_ID, "textures/entity/beam.png");
     private static final LaserConfig DEFAULT_LASER_CONFIG = new LaserConfig();
 
     public static void renderLaserBeam(ItemStack gunItem, ItemStack renderItem, PoseStack poseStack, ItemDisplayContext transformType, @Nonnull List<BedrockPart> path, MultiBufferSource bufferSource) {
@@ -68,7 +67,7 @@ public class BeamRendererOverride {
         float maxLen = transformType.firstPerson() ? laserConfig.getLength() : laserConfig.getLengthThird();
         float width = transformType.firstPerson() ? laserConfig.getWidth() : laserConfig.getWidthThird();
 
-        VertexConsumer builder = bufferSource.getBuffer(BeamRenderer.LaserBeamRenderState.getLaserBeam());
+        VertexConsumer builder = bufferSource.getBuffer(BeamRenderer.getLaserBeam());
         poseStack.pushPose();
         {
             for (int i = 0; i < path.size(); ++i) {
@@ -94,7 +93,7 @@ public class BeamRendererOverride {
 
     private static void drawLaserDot(float z, float width, VertexConsumer builder, PoseStack.Pose last, int r, int g, int b) {
         float dotSize = width * 2.5f;
-        int light = LightTexture.pack(15, 15);
+        int light = LightCoordsUtil.pack(15, 15);
 
         drawQuad(z, dotSize, builder, last, r, g, b, 200, light);
 
@@ -103,10 +102,10 @@ public class BeamRendererOverride {
 
     private static void drawQuad(float z, float size, VertexConsumer builder, PoseStack.Pose last, int r, int g, int b, int a, int light) {
         float h = size / 2f;
-        builder.vertex(last.pose(), -h, -h, z).color(r, g, b, a).uv(0, 0).uv2(light).endVertex();
-        builder.vertex(last.pose(), -h, h, z).color(r, g, b, a).uv(0, 1).uv2(light).endVertex();
-        builder.vertex(last.pose(), h, h, z).color(r, g, b, a).uv(1, 1).uv2(light).endVertex();
-        builder.vertex(last.pose(), h, -h, z).color(r, g, b, a).uv(1, 0).uv2(light).endVertex();
+        builder.addVertex(last.pose(), -h, -h, z).setColor(r, g, b, a).setUv(0, 0).setLight(light);
+        builder.addVertex(last.pose(), -h, h, z).setColor(r, g, b, a).setUv(0, 1).setLight(light);
+        builder.addVertex(last.pose(), h, h, z).setColor(r, g, b, a).setUv(1, 1).setLight(light);
+        builder.addVertex(last.pose(), h, -h, z).setColor(r, g, b, a).setUv(1, 0).setLight(light);
     }
 
     private static Float getHitDistance(float maxDistance, PoseStack poseStack) {
@@ -114,12 +113,12 @@ public class BeamRendererOverride {
         if (mc.level == null || mc.player == null) return null;
 
         var viewMat = poseStack.last().pose();
-        var projMat = RenderSystem.getProjectionMatrix();
+        var projMat = new Matrix4f(lastProjectionMatrix);
 
         var invProjMat = new Matrix4f(lastProjectionMatrix).invert();
         var invViewMat = new Matrix4f(lastViewMatrix).invert();
 
-        var cameraPos = mc.gameRenderer.getMainCamera().getPosition();
+        var cameraPos = mc.gameRenderer.mainCamera().position();
 
         var origin4f = new Vector4f(0, 0, 0, 1);
         viewMat.transform(origin4f);
@@ -174,26 +173,26 @@ public class BeamRendererOverride {
     private static void stringVertex(float z, float width, VertexConsumer pConsumer, PoseStack.Pose pPose, int r, int g, int b, boolean fadeOut) {
         float halfWidth = width / 2;
         int endAlpha = fadeOut ? 0 : 255;
-        int light = LightTexture.pack(15, 15);
-        pConsumer.vertex(pPose.pose(), -halfWidth, -halfWidth, 0).color(r, g, b, 255).uv(0, 0).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), -halfWidth, halfWidth, 0).color(r, g, b, 255).uv(0, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), -halfWidth, halfWidth, z).color(r, g, b, endAlpha).uv(1, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), -halfWidth, -halfWidth, z).color(r, g, b, endAlpha).uv(1, 0).uv2(light).endVertex();
+        int light = LightCoordsUtil.pack(15, 15);
+        pConsumer.addVertex(pPose.pose(), -halfWidth, -halfWidth, 0).setColor(r, g, b, 255).setUv(0, 0).setLight(light);
+        pConsumer.addVertex(pPose.pose(), -halfWidth, halfWidth, 0).setColor(r, g, b, 255).setUv(0, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), -halfWidth, halfWidth, z).setColor(r, g, b, endAlpha).setUv(1, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), -halfWidth, -halfWidth, z).setColor(r, g, b, endAlpha).setUv(1, 0).setLight(light);
 
-        pConsumer.vertex(pPose.pose(), -halfWidth, halfWidth, 0).color(r, g, b, 255).uv(0, 0).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), halfWidth, halfWidth, 0).color(r, g, b, 255).uv(0, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), halfWidth, halfWidth, z).color(r, g, b, endAlpha).uv(1, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), -halfWidth, halfWidth, z).color(r, g, b, endAlpha).uv(1, 0).uv2(light).endVertex();
+        pConsumer.addVertex(pPose.pose(), -halfWidth, halfWidth, 0).setColor(r, g, b, 255).setUv(0, 0).setLight(light);
+        pConsumer.addVertex(pPose.pose(), halfWidth, halfWidth, 0).setColor(r, g, b, 255).setUv(0, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), halfWidth, halfWidth, z).setColor(r, g, b, endAlpha).setUv(1, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), -halfWidth, halfWidth, z).setColor(r, g, b, endAlpha).setUv(1, 0).setLight(light);
 
-        pConsumer.vertex(pPose.pose(), halfWidth, halfWidth, 0).color(r, g, b, 255).uv(0, 0).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), halfWidth, -halfWidth, 0).color(r, g, b, 255).uv(0, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), halfWidth, -halfWidth, z).color(r, g, b, endAlpha).uv(1, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), halfWidth, halfWidth, z).color(r, g, b, endAlpha).uv(1, 0).uv2(light).endVertex();
+        pConsumer.addVertex(pPose.pose(), halfWidth, halfWidth, 0).setColor(r, g, b, 255).setUv(0, 0).setLight(light);
+        pConsumer.addVertex(pPose.pose(), halfWidth, -halfWidth, 0).setColor(r, g, b, 255).setUv(0, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), halfWidth, -halfWidth, z).setColor(r, g, b, endAlpha).setUv(1, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), halfWidth, halfWidth, z).setColor(r, g, b, endAlpha).setUv(1, 0).setLight(light);
 
-        pConsumer.vertex(pPose.pose(), halfWidth, -halfWidth, 0).color(r, g, b, 255).uv(0, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), -halfWidth, -halfWidth, 0).color(r, g, b, 255).uv(0, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), -halfWidth, -halfWidth, z).color(r, g, b, endAlpha).uv(1, 1).uv2(light).endVertex();
-        pConsumer.vertex(pPose.pose(), halfWidth, -halfWidth, z).color(r, g, b, endAlpha).uv(1, 0).uv2(light).endVertex();
+        pConsumer.addVertex(pPose.pose(), halfWidth, -halfWidth, 0).setColor(r, g, b, 255).setUv(0, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), -halfWidth, -halfWidth, 0).setColor(r, g, b, 255).setUv(0, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), -halfWidth, -halfWidth, z).setColor(r, g, b, endAlpha).setUv(1, 1).setLight(light);
+        pConsumer.addVertex(pPose.pose(), halfWidth, -halfWidth, z).setColor(r, g, b, endAlpha).setUv(1, 0).setLight(light);
     }
 
     public static void reset() {

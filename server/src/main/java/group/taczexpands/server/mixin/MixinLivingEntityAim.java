@@ -2,8 +2,11 @@ package group.taczexpands.server.mixin;
 
 import com.tacz.guns.api.item.nbt.AttachmentItemDataAccessor;
 import com.tacz.guns.entity.shooter.LivingEntityAim;
+import com.tacz.guns.entity.shooter.ShooterDataHolder;
 import group.taczexpands.server.event.LivingEntityZoomSetEvent;
+import group.taczexpands.server.listener.PlayerListener;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.MinecraftForge;
 import org.spongepowered.asm.mixin.Final;
@@ -20,6 +23,17 @@ public class MixinLivingEntityAim {
     @Shadow
     @Final
     private LivingEntity shooter;
+
+    @Shadow
+    @Final
+    private ShooterDataHolder data;
+
+    @Inject(method = "aim", at = @At("RETURN"))
+    private void taczexpands$notifyAimState(boolean isAim, CallbackInfo ci) {
+        if (shooter instanceof ServerPlayer player) {
+            PlayerListener.INSTANCE.applyAimState(player, data.isAiming);
+        }
+    }
 
     @Unique
     private static LivingEntity taczexpands$lastShooter = null;

@@ -1,5 +1,7 @@
 package group.taczexpands.server.config.action
 
+import com.google.gson.JsonParser
+import com.mojang.serialization.JsonOps
 import group.taczexpands.server.config.SelectorData
 import group.taczexpands.server.config.action.base.Action
 import group.taczexpands.server.config.action.base.PrepareData
@@ -11,10 +13,13 @@ import group.taczexpands.server.skill.Skill
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.ComponentSerialization
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.player.Player
+import org.slf4j.LoggerFactory
 
 @Serializable
 enum class MessageType {
@@ -46,6 +51,13 @@ data class Message(
 ) : Action {
     companion object {
         val EXAMPLE = Message(MessageType.CHAT)
+
+        private val LOGGER = LoggerFactory.getLogger("TACZExpands-MeleeDebug")
+
+        private fun parseJsonText(messageString: String): Component {
+            return ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(messageString)).result()
+                .orElseThrow { IllegalArgumentException("json syntax error. $messageString") }
+        }
     }
 
     override fun prepare(skill: Skill, context: Context): PrepareData {
@@ -60,10 +72,10 @@ data class Message(
                     val components = if (!isRawJsonText) {
                         Component.literal(messageString)
                     } else {
-                        Component.Serializer.fromJsonLenient(messageString) ?: throw IllegalArgumentException("json syntax error. $messageString")
+                        parseJsonText(messageString)
                     }
 
-                    target.sendSystemMessage(components)
+                    (target as? Player)?.sendSystemMessage(components)
                 }
 
                 MessageType.ACTIONBAR -> {
@@ -73,7 +85,7 @@ data class Message(
                     val components = if (!isRawJsonText) {
                         Component.literal(messageString)
                     } else {
-                        Component.Serializer.fromJsonLenient(messageString) ?: throw IllegalArgumentException("json syntax error. $messageString")
+                        parseJsonText(messageString)
                     }
 
                     targetPlayer.sendSystemMessage(components, true)
@@ -86,7 +98,7 @@ data class Message(
                     val components = if (!isRawJsonText) {
                         Component.literal(messageString)
                     } else {
-                        Component.Serializer.fromJsonLenient(messageString) ?: throw IllegalArgumentException("json syntax error. $messageString")
+                        parseJsonText(messageString)
                     }
 
                     targetPlayer.connection.send(ClientboundSetTitlesAnimationPacket(0, 20, 0))
@@ -100,7 +112,7 @@ data class Message(
                     val components = if (!isRawJsonText) {
                         Component.literal(messageString)
                     } else {
-                        Component.Serializer.fromJsonLenient(messageString) ?: throw IllegalArgumentException("json syntax error. $messageString")
+                        parseJsonText(messageString)
                     }
 
                     targetPlayer.connection.send(ClientboundSetSubtitleTextPacket(components))

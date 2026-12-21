@@ -5,7 +5,8 @@ import group.taczexpands.server.context.Context
 import group.taczexpands.server.util.checkContains
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.entity.EquipmentSlot
 
 
 @Serializable
@@ -16,10 +17,16 @@ data class ArmorType(val slot: Int, val types: List<String>, val useRegex: Boole
     }
 
     override fun check(context: Context): Boolean {
-
-        val armors = context.self.inventory.armor
-        if (slot !in armors.indices) return false
-        val key = ForgeRegistries.ITEMS.getKey(armors[slot].item) ?: return false
+        val armorSlots = listOf(
+            EquipmentSlot.FEET,
+            EquipmentSlot.LEGS,
+            EquipmentSlot.CHEST,
+            EquipmentSlot.HEAD
+        )
+        if (slot !in armorSlots.indices) return false
+        val armorStack = context.self.getItemBySlot(armorSlots[slot])
+        if (armorStack.isEmpty) return false
+        val key = BuiltInRegistries.ITEM.getKey(armorStack.item)
         if (!types.checkContains(key.toString(), useRegex)) return false
         return true
     }

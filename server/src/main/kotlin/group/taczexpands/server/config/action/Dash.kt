@@ -18,7 +18,7 @@ import group.taczexpands.server.module.dash.DashManager.activeDashes
 import group.taczexpands.server.skill.Skill
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 
 @Serializable
@@ -88,7 +88,7 @@ data class Dash(
                 speed.toDouble(),
                 drag.toDouble(),
                 applyEnvironmentModifiers,
-                ResourceLocation(damageType),
+                Identifier.parse(damageType),
                 impactDamage,
                 selfImpactDamage
             )

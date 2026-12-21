@@ -3,10 +3,11 @@ package group.taczexpands.common.entity
 import group.taczexpands.common.TACZExpandsCommon
 import net.minecraft.core.Holder
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.Tag
+import net.minecraft.nbt.TagParser
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.damagesource.DamageType
@@ -14,14 +15,16 @@ import net.minecraft.world.entity.*
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.phys.Vec3
 
 
 class CustomDisplayEntity(type: EntityType<CustomDisplayEntity>, level: Level) : LivingEntity(type, level) {
     companion object {
-        val RENDER_DATA_ACCESSOR = SynchedEntityData.defineId<CompoundTag>(
+        val RENDER_DATA_ACCESSOR = SynchedEntityData.defineId(
             CustomDisplayEntity::class.java,
-            EntityDataSerializers.COMPOUND_TAG
+            EntityDataSerializers.STRING
         )
 
         var clientTickDelegate: ((CustomDisplayEntity) -> Unit)? = null
@@ -94,39 +97,40 @@ class CustomDisplayEntity(type: EntityType<CustomDisplayEntity>, level: Level) :
 
     }
 
-    override fun getDimensions(pPose: Pose): EntityDimensions {
-        if (renderData.contains("dimensionWidth") && renderData.contains("dimensionHeight")) {
-            return EntityDimensions.scalable(renderData.getFloat("dimensionWidth"), renderData.getFloat("dimensionHeight"))
+    override fun getDefaultDimensions(pPose: Pose): EntityDimensions {
+        val data = renderData
+        if (data.contains("dimensionWidth") && data.contains("dimensionHeight")) {
+            return EntityDimensions.scalable(data.getFloatOr("dimensionWidth", 0f), data.getFloatOr("dimensionHeight", 0f))
         }
 
-        return super.getDimensions(pPose)
+        return super.getDefaultDimensions(pPose)
     }
 
     override fun isPickable(): Boolean {
         return renderData.contains("maxHealth")
     }
 
-    override fun isInvulnerableTo(pSource: DamageSource): Boolean {
+    override fun isInvulnerableTo(level: ServerLevel, pSource: DamageSource): Boolean {
         if (isInvulnerable) return true
-        return super.isInvulnerableTo(pSource)
+        return super.isInvulnerableTo(level, pSource)
     }
 
-    override fun hurt(pSource: DamageSource, pAmount: Float): Boolean {
+    override fun hurtServer(level: ServerLevel, pSource: DamageSource, pAmount: Float): Boolean {
         if (immuneExceptPlayer && pSource.directEntity !is Player && pSource.entity !is Player) {
             return false
         }
 
         if (immuneTable == null) {
-            return super.hurt(pSource, pAmount)
+            return super.hurtServer(level, pSource, pAmount)
         }
 
         val typeHolder = pSource.typeHolder()
         if (typeHolder !is Holder.Reference<DamageType>) {
-            return super.hurt(pSource, pAmount)
+            return super.hurtServer(level, pSource, pAmount)
         }
 
         if (!immuneTable!!.contains(typeHolder.key().registry().toString())) {
-            return super.hurt(pSource, pAmount)
+            return super.hurtServer(level, pSource, pAmount)
         }
 
         return false
@@ -150,17 +154,17 @@ class CustomDisplayEntity(type: EntityType<CustomDisplayEntity>, level: Level) :
     }
 
 
-    override fun defineSynchedData() {
-        super.defineSynchedData()
-        this.entityData.define(RENDER_DATA_ACCESSOR, CompoundTag())
+    override fun defineSynchedData(entityData: SynchedEntityData.Builder) {
+        super.defineSynchedData(entityData)
+        entityData.define(RENDER_DATA_ACCESSOR, CompoundTag().toString())
     }
 
     var renderData: CompoundTag
         get() {
-            return this.entityData.get(RENDER_DATA_ACCESSOR)
+            return TagParser.parseCompoundFully(this.entityData.get(RENDER_DATA_ACCESSOR))
         }
         set(value) {
-            this.entityData.set(RENDER_DATA_ACCESSOR, value, true)
+            this.entityData.set(RENDER_DATA_ACCESSOR, value.toString(), true)
         }
 
     override fun onSyncedDataUpdated(pKey: EntityDataAccessor<*>) {
@@ -171,14 +175,12 @@ class CustomDisplayEntity(type: EntityType<CustomDisplayEntity>, level: Level) :
         }
     }
 
-    override fun readAdditionalSaveData(tag: CompoundTag) {
-        if (tag.contains("data", Tag.TAG_COMPOUND.toInt())) {
-            renderData = tag.getCompound("data")
-        }
+    override fun readAdditionalSaveData(input: ValueInput) {
+        input.read("data", CompoundTag.CODEC).ifPresent { renderData = it }
     }
 
-    override fun addAdditionalSaveData(tag: CompoundTag) {
-        tag.put("data", renderData)
+    override fun addAdditionalSaveData(output: ValueOutput) {
+        output.store("data", CompoundTag.CODEC, renderData)
     }
 
     override fun remove(reason: Entity.RemovalReason) {
@@ -202,10 +204,6 @@ class CustomDisplayEntity(type: EntityType<CustomDisplayEntity>, level: Level) :
         }
     }
 
-    override fun getArmorSlots(): Iterable<ItemStack> {
-        return emptyList()
-    }
-
     override fun getItemBySlot(pSlot: EquipmentSlot): ItemStack {
         return ItemStack.EMPTY
     }
@@ -221,15 +219,15 @@ class CustomDisplayEntity(type: EntityType<CustomDisplayEntity>, level: Level) :
         return false
     }
 
-    override fun canBeCollidedWith(): Boolean {
+    override fun canBeCollidedWith(entity: Entity?): Boolean {
         return false
     }
 
-    override fun save(pCompound: CompoundTag): Boolean {
+    override fun save(pCompound: ValueOutput): Boolean {
         return false
     }
 
-    override fun saveAsPassenger(pCompound: CompoundTag): Boolean {
+    override fun saveAsPassenger(pCompound: ValueOutput): Boolean {
         return false
     }
 

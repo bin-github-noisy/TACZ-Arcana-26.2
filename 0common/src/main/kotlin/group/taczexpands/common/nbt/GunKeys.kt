@@ -29,7 +29,7 @@ object GunKeys {
 
 
     val USING_UNDER_BARREL = BooleanKey("UsingUnderBarrel", { false }).register()
-    val EXTRA_AMMO = NullableResourceLocationKey("ExtraAmmo").register()
+    val EXTRA_AMMO = NullableIdentifierKey("ExtraAmmo").register()
 
     val RPM_MODIFIER = FloatKey("RPMModifier", { 1.0f }).registerModifier()
     val AIM_SHAKE_X_MODIFIER = FloatKey("AimShakeXModifier", { 1.0f }).registerModifier()

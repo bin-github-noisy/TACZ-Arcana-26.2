@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = PapiManager.class, remap = false)
 public class MixinPapiManager {
-    @Inject(method = "getTextShow", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getTextShow(Ljava/lang/String;Lnet/minecraft/world/item/ItemStack;)Ljava/lang/String;", at = @At("RETURN"), cancellable = true)
     private static void onGetTextShowReturn(String textKey, ItemStack stack, CallbackInfoReturnable<String> cir) {
         cir.setReturnValue(VariableManager.INSTANCE.processString(cir.getReturnValue()));
     }

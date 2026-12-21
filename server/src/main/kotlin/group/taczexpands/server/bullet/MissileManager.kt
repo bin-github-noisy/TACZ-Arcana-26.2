@@ -27,16 +27,21 @@ import group.taczexpands.server.network.NetworkManager
 import group.taczexpands.server.skill.ActionManager
 import group.taczexpands.server.util.*
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket
+import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket
+import net.minecraft.resources.Identifier
+import net.minecraft.server.level.ChunkTrackingView
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.TicketType
+import net.minecraft.world.level.ChunkPos
 import net.minecraft.tags.TagKey
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.boss.EnderDragonPart
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
 import java.util.function.Predicate
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.*
@@ -52,9 +57,88 @@ class CameraData(
 )
 
 object MissileManager {
+    const val DRONE_VIEW_DISTANCE = 16
     val INTERNAL_MISSILE_CANCEL_IDENTIFIER = "internal_missile_cancel"
     val tvGuidancePlayers = mutableMapOf<ServerPlayer, CameraData>()
     val jammingEntities = mutableMapOf<Predicate<Entity>, Pair<Double, Double>>()
+
+    private val CAMERA_CHUNK_TICKET: TicketType = TicketType(0L, TicketType.FLAG_LOADING)
+    private val cameraChunkTickets = mutableMapOf<ServerPlayer, CameraChunkTicket>()
+
+    class CameraChunkTicket(val level: ServerLevel, val chunkPos: ChunkPos, val radius: Int)
+
+    fun getCameraChunkCenter(player: ServerPlayer): ChunkPos? {
+        val cameraData = tvGuidancePlayers[player] ?: return null
+        if (!cameraData.isDrone) return null
+        val bullet = cameraData.bullet ?: return null
+        if (bullet.isRemoved || bullet.level() != player.level()) return null
+        return bullet.chunkPosition()
+    }
+
+    fun updateCameraChunkTracking(player: ServerPlayer, missile: EntityKineticBullet): Boolean {
+        val serverLevel = missile.level() as? ServerLevel ?: return false
+        val chunkPos = missile.chunkPosition()
+        val radius = maxOf(player.requestedViewDistance(), DRONE_VIEW_DISTANCE).coerceAtMost(32)
+        val previous = cameraChunkTickets[player]
+        if (previous != null && previous.level == serverLevel
+            && previous.chunkPos.x == chunkPos.x && previous.chunkPos.z == chunkPos.z
+            && previous.radius == radius
+        ) {
+            return false
+        }
+        if (previous != null) {
+            previous.level.chunkSource.removeTicketWithRadius(CAMERA_CHUNK_TICKET, previous.chunkPos, previous.radius)
+        }
+        serverLevel.chunkSource.addTicketWithRadius(CAMERA_CHUNK_TICKET, chunkPos, radius)
+        cameraChunkTickets[player] = CameraChunkTicket(serverLevel, chunkPos, radius)
+        return true
+    }
+
+    fun releaseCameraChunkTracking(player: ServerPlayer) {
+        val previous = cameraChunkTickets.remove(player) ?: return
+        previous.level.chunkSource.removeTicketWithRadius(CAMERA_CHUNK_TICKET, previous.chunkPos, previous.radius)
+        player.setChunkTrackingView(ChunkTrackingView.EMPTY)
+        restoreClientViewDistance(player)
+    }
+
+    private fun applyClientViewDistance(player: ServerPlayer) {
+        runCatching {
+            player.connection.send(ClientboundSetChunkCacheRadiusPacket(DRONE_VIEW_DISTANCE))
+        }
+    }
+
+    private fun restoreClientViewDistance(player: ServerPlayer) {
+        runCatching {
+            val serverLevel = player.level() as? ServerLevel ?: return
+            val base = (serverLevel.chunkSource.chunkMap as IAccessorChunkMap).invokeGetPlayerViewDistance(player)
+            player.connection.send(ClientboundSetChunkCacheRadiusPacket(base))
+        }
+    }
+
+    fun tickCameraChunkTracking(player: ServerPlayer) {
+        val cameraData = tvGuidancePlayers[player]
+        val bullet = cameraData?.bullet
+        val active = cameraData != null && cameraData.isDrone && bullet != null && !bullet.isRemoved
+        val serverLevel = player.level() as? ServerLevel ?: return
+        if (active) {
+            val entering = cameraChunkTickets[player] == null
+            if (entering) {
+                applyClientViewDistance(player)
+                player.setChunkTrackingView(ChunkTrackingView.EMPTY)
+            }
+            val changed = updateCameraChunkTracking(player, bullet!!)
+            if (entering || changed) {
+                val center = bullet.chunkPosition()
+                player.connection.send(ClientboundSetChunkCacheCenterPacket(center.x, center.z))
+            }
+        } else {
+            if (cameraChunkTickets[player] == null) return
+            releaseCameraChunkTracking(player)
+            val center = player.chunkPosition()
+            player.connection.send(ClientboundSetChunkCacheCenterPacket(center.x, center.z))
+        }
+        (serverLevel.chunkSource.chunkMap as IAccessorChunkMap).invokeUpdateChunkTracking(player)
+    }
 
     fun reloadJammingEntities() {
         MissileJammingRules.clearCaches()
@@ -69,12 +153,12 @@ object MissileManager {
             val sphereRadius = line[2].toDoubleOrNull() ?: continue
 
             val predicate = if (entity.startsWith("#")) {
-                val tagKey = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation(entity.removePrefix("#")))
+                val tagKey = TagKey.create(Registries.ENTITY_TYPE, Identifier.parse(entity.removePrefix("#")))
                 Predicate<Entity> {
-                    return@Predicate it.type.`is`(tagKey)
+                    return@Predicate it.type.builtInRegistryHolder().`is`(tagKey)
                 }
             } else {
-                val type = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation(entity))
+                val type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entity))
                 if (type == null) {
                     Predicate<Entity> {
                         return@Predicate false
@@ -190,9 +274,13 @@ object MissileManager {
             if (extraBulletData.missileData.guidanceType.isRemoteCamera) {
                 val cameraData = tvGuidancePlayers[player]
                 if (cameraData != null) {
-                    if (cameraData.bullet == null || !cameraData.bullet!!.isRemoved) {
+                    val activeBullet = cameraData.bullet
+                    if (activeBullet != null && !activeBullet.isRemoved) {
                         ActionManager.cancelInternalAction(player, S2CActionLockState.Action.MissileFire, INTERNAL_MISSILE_CANCEL_IDENTIFIER)
                         return
+                    }
+                    if (activeBullet != null) {
+                        tvGuidancePlayers.remove(player)
                     }
                 }
             }
@@ -404,10 +492,10 @@ object MissileManager {
     fun calculateViewVector(xRot: Float, yRot: Float): Vec3 {
         val f = xRot * (Math.PI.toFloat() / 180f)
         val f1 = -yRot * (Math.PI.toFloat() / 180f)
-        val f2 = Mth.cos(f1)
-        val f3 = Mth.sin(f1)
-        val f4 = Mth.cos(f)
-        val f5 = Mth.sin(f)
+        val f2 = Mth.cos(f1.toDouble())
+        val f3 = Mth.sin(f1.toDouble())
+        val f4 = Mth.cos(f.toDouble())
+        val f5 = Mth.sin(f.toDouble())
         return Vec3((f3 * f4).toDouble(), (-f5).toDouble(), (f2 * f4).toDouble())
     }
 
@@ -538,12 +626,7 @@ object MissileManager {
         }
 
         if (data.bulletExtraData.missileData.guidanceType.isRemoteCamera) {
-            val cameraData = tvGuidancePlayers[owner]
-            if (cameraData == null) {
-                applyPositionGuidance(missile, null, data)
-                missile.entityData.set(EntityKineticBulletShared.TV_SPEED_DATA_ACCESSOR, missile.deltaMovement.length().toFloat())
-                return true to false
-            }
+            val cameraData = tvGuidancePlayers.getOrPut(owner) { CameraData() }
 
             if (cameraData.yaw == null || cameraData.pitch == null) {
                 cameraData.bullet = missile

@@ -6,7 +6,7 @@ import group.taczexpands.server.util.checkContains
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.minecraft.world.phys.AABB
-import net.minecraftforge.registries.ForgeRegistries
+import net.minecraft.core.registries.BuiltInRegistries
 
 @Serializable
 @SerialName("EntityInRange")
@@ -24,8 +24,8 @@ data class EntityInRange(val types: List<String>? = null, val range: Float, val 
             context.self.distanceToSqr(it) <= range * range
         }
         return entities.any {
-            (types == null || types.checkContains(ForgeRegistries.ENTITY_TYPES.getKey(it.type)?.toString() ?: "",
-                useRegex)) && (tags == null || it.tags.any { it in tags })
+            (types == null || types.checkContains(BuiltInRegistries.ENTITY_TYPE.getKey(it.type)?.toString() ?: "",
+                useRegex)) && (tags == null || it.entityTags().any { tag -> tag in tags })
         }
     }
 }

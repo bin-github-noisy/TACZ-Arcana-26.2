@@ -25,7 +25,6 @@ import group.taczexpands.common.network.s2c.S2CAction
 import group.taczexpands.common.util.getFixedLookAngle
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.minecraft.client.Minecraft
-import net.minecraft.client.player.Input
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.network.NetworkEvent
@@ -169,8 +168,12 @@ object S2CActionImpl {
                         if (packet.signal == 0) {
                             IClientPlayerGunOperator.fromLocalPlayer(player).shoot()
                         } else if (NetworkManager.canSendPlayPacket()) {
-                            val timestamp = GunTime.nowMillis() - IClientPlayerGunOperator.fromLocalPlayer(player).dataHolder.clientBaseTimestamp
-                            ClientPlayNetworking.send(ClientMessagePlayerShoot(timestamp))
+                            val operator = IClientPlayerGunOperator.fromLocalPlayer(player)
+                            val data = operator.dataHolder
+                            data.clientLastShootTimestamp = data.clientShootTimestamp
+                            data.clientShootTimestamp = GunTime.nowMillis()
+                            val timestamp = data.clientShootTimestamp - data.clientBaseTimestamp
+                            ClientPlayNetworking.send(ClientMessagePlayerShoot(timestamp, operator.getChargeProgress()))
                         }
                     }
 

@@ -9,12 +9,12 @@ import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.data.attachment.AttachmentData;
 import com.tacz.guns.resource.pojo.data.gun.BulletData;
 import group.taczexpands.common.accessor.IAccessorCommonDataManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public class GunExtraAmmo {
     @SerializedName("reference")
-    private ResourceLocation reference = null;
+    private Identifier reference = null;
 
     @SerializedName("inherit")
     private boolean inherit = false;
@@ -26,7 +26,7 @@ public class GunExtraAmmo {
     private boolean triggerBaseAmmoReloadEvent = false;
 
     @SerializedName("ammo")
-    private ResourceLocation ammoId = null;
+    private Identifier ammoId = null;
 
     @SerializedName("ammo_amount")
     private int ammoAmount = 0;
@@ -63,6 +63,11 @@ public class GunExtraAmmo {
         return inherit;
     }
 
+    public boolean isReferenceHidden() {
+        GunExtraAmmo reference = getReference();
+        return reference != null && reference.hide;
+    }
+
     public boolean isOverrideGunBaseAmmo() {
         return overrideGunBaseAmmo;
     }
@@ -71,7 +76,7 @@ public class GunExtraAmmo {
         return triggerBaseAmmoReloadEvent;
     }
 
-    public ResourceLocation getAmmoId() {
+    public Identifier getAmmoId() {
         if (ammoId != null)
             return ammoId;
         return getReference().ammoId;

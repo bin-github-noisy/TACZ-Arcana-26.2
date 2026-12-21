@@ -180,7 +180,7 @@ class CustomDisplayInstance(
         val yawValue = getExpressionValue(yaw, entity.yRot)
         val pitchValue = getExpressionValue(pitch, entity.xRot)
 
-        entity.moveTo(xPos, yPos, zPos, yawValue, pitchValue)
+        entity.snapTo(xPos, yPos, zPos, yawValue, pitchValue)
 
         if(ambientSound != null && entity.tickCount % ambientSoundInterval == 0) {
             ambientSound.performAction(skill, context)

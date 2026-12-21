@@ -2,10 +2,10 @@ package group.taczexpands.common.paint;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Bounded paint payload carried by the ordered C2SRaw channel. */
-public record PaintUpdate(int slot, String gunUuid, ResourceLocation moduleId, PaintState state) {
+public record PaintUpdate(int slot, String gunUuid, Identifier moduleId, PaintState state) {
     public static final int TYPE_PAINT_UPDATE = 3;
     public static final int PROTOCOL_VERSION = 2;
     public static final int MAX_BYTES = 100000, MAX_ID_CHARS = 32767, MAX_UUID_CHARS = 64;
@@ -27,7 +27,7 @@ public record PaintUpdate(int slot, String gunUuid, ResourceLocation moduleId, P
             buffer.writeByte(PROTOCOL_VERSION);
             buffer.writeByte(slot);
             buffer.writeUtf(gunUuid, MAX_UUID_CHARS);
-            buffer.writeResourceLocation(moduleId);
+            buffer.writeIdentifier(moduleId);
             for (int q : state.values()) buffer.writeInt(q);
             byte[] bytes = new byte[buffer.readableBytes()];
             buffer.readBytes(bytes);
@@ -46,7 +46,7 @@ public record PaintUpdate(int slot, String gunUuid, ResourceLocation moduleId, P
             if (buffer.readUnsignedByte() != PROTOCOL_VERSION) return null;
             int slot = buffer.readUnsignedByte();
             String uuid = buffer.readUtf(MAX_UUID_CHARS);
-            ResourceLocation module = buffer.readResourceLocation();
+            Identifier module = buffer.readIdentifier();
             if (buffer.readableBytes() != PaintState.SIZE * Integer.BYTES) return null;
             int[] q = new int[PaintState.SIZE];
             for (int i = 0; i < q.length; i++) q[i] = buffer.readInt();

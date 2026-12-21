@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Inventory.class)
 public class MixinInventory {
-    @Inject(method = "swapPaint", at = @At("HEAD"), cancellable = true)
-    public void swapPaint(double pDirection, CallbackInfo ci) {
+    @Inject(method = "setSelectedSlot", at = @At("HEAD"), cancellable = true)
+    public void swapPaint(int slot, CallbackInfo ci) {
         if (KeyInputs.INSTANCE.getInventoryCancelTicks() > 0) {
             ci.cancel();
         }

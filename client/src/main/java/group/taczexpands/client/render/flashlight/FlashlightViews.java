@@ -47,7 +47,7 @@ public final class FlashlightViews {
     private final List<View> views = new ArrayList<>();
 
     public FlashlightViews(Camera camera, Matrix4f projection, Matrix4f view, List<SurfaceFeed> feeds) {
-        views.add(new View(camera.getPosition(), projection, view));
+        views.add(new View(camera.position(), projection, view));
         for (var source : feeds) {
             var feed = source.cameraPose();
             var rotation = new Matrix4f().rotate(Axis.ZP.rotationDegrees(feed.roll()))
@@ -60,7 +60,8 @@ public final class FlashlightViews {
 
     public boolean affects(FlashlightData light) {
         for (var view : views) {
-            if (view.intersects(light.getCamera().getPosition(), light.getCamera().getLookVector(),
+            if (view.intersects(light.getCamera().position(),
+                    new Vector3f(light.getCamera().forwardVector()),
                     light.getRange(), light.getAngle())) {
                 return true;
             }

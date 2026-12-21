@@ -1,10 +1,5 @@
 package group.taczexpands.common.nbt
 
-import com.tacz.guns.resource.CommonAssetsManager
-import com.tacz.guns.resource.index.CommonAttachmentIndex
-import com.tacz.guns.resource.network.CommonNetworkCache
-import group.taczexpands.common.data.GunExtraAmmo
-import group.taczexpands.common.mixin.accessor.IAccessorCommonAssetsManager
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.item.ItemStack
 
@@ -13,32 +8,33 @@ object AttachmentExtras {
 
     val IS_GENERATED = "IsGenerated"
 
-    fun getOrCreateRootTag(attachment: ItemStack): CompoundTag {
-        val nbt = attachment.orCreateTag
-        if (!nbt.contains(ROOT)) {
-            val root = CompoundTag()
-            nbt.put(ROOT, root)
-            return root
+    private val ROOT_KEY = NullableCompoundTagKey(ROOT)
+    private val IS_GENERATED_KEY = BooleanKey(IS_GENERATED, { false })
+
+    fun updateRootTag(attachment: ItemStack, block: (CompoundTag) -> Unit) {
+        attachment.updateCustomTag { itemTag ->
+            val root = itemTag.getOrSet(ROOT_KEY) { CompoundTag() }!!
+            block(root)
+            if (root.isEmpty) itemTag.unset(ROOT_KEY)
         }
-        return nbt.getCompound(ROOT)!!
+    }
+
+    fun getOrCreateRootTag(attachment: ItemStack): CompoundTag {
+        var root: CompoundTag? = null
+        updateRootTag(attachment) { root = it }
+        return root ?: CompoundTag()
     }
 
     fun getRootTag(attachment: ItemStack): CompoundTag? {
-        val nbt = attachment.orCreateTag
-        if (!nbt.contains(ROOT)) {
-            return null
-        }
-        return nbt.getCompound(ROOT)
+        return attachment.customTag().getOrDefault(ROOT_KEY)
     }
 
     fun getIsGenerated(attachment: ItemStack): Boolean {
         val tag = getRootTag(attachment) ?: return false
-        if (!tag.contains(IS_GENERATED)) return false
-        return tag.getBoolean(IS_GENERATED)
+        return tag.getOrDefault(IS_GENERATED_KEY)
     }
 
     fun setIsGenerated(attachment: ItemStack, value: Boolean) {
-        val tag = getOrCreateRootTag(attachment)
-        tag.putBoolean(IS_GENERATED, value)
+        updateRootTag(attachment) { it.set(IS_GENERATED_KEY, value) }
     }
 }

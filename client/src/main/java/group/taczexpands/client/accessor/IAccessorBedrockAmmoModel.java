@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.api.client.animation.AnimationListenerSupplier;
 import com.tacz.guns.client.model.BedrockAmmoModel;
 import com.tacz.guns.entity.EntityKineticBullet;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
 

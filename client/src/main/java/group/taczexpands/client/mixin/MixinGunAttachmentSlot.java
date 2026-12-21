@@ -1,11 +1,11 @@
 package group.taczexpands.client.mixin;
 
-import com.tacz.guns.GunMod;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.tacz.guns.client.gui.GunRefitScreen;
 import com.tacz.guns.client.gui.components.refit.GunAttachmentSlot;
 import group.taczexpands.common.TACZExpandsCommon;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,14 +14,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(value = GunAttachmentSlot.class, remap = false)
 public class MixinGunAttachmentSlot {
     @Unique
-    private static final ResourceLocation taczexpands$module_icon = new ResourceLocation(TACZExpandsCommon.MODID, "textures/gui/module.png");
+    private static final Identifier taczexpands$module_icon = Identifier.fromNamespaceAndPath(TACZExpandsCommon.MODID, "textures/gui/module.png");
 
-    @Redirect(method = "renderWidget", remap = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIFFIIII)V", remap = true))
-    public void taczexpands$renderWidget$redirectBlit(GuiGraphics instance, ResourceLocation pAtlasLocation, int pX, int pY, int pWidth, int pHeight, float pUOffset, float pVOffset, int pUWidth, int pVHeight, int pTextureWidth, int pTextureHeight) {
-        if (GunRefitScreen.ICONS_TEXTURE.equals(pAtlasLocation) && pUOffset < 0.0f) {
-            instance.blit(taczexpands$module_icon, pX, pY, pWidth, pHeight, 0.0f, pVOffset, pUWidth, pVHeight, 32, 32);
+    @Redirect(method = "extractContents", remap = false, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIII)V"))
+    public void taczexpands$extractContents$redirectBlit(GuiGraphicsExtractor instance, RenderPipeline pipeline, Identifier pAtlasLocation, int pX, int pY, float pU, float pV, int pWidth, int pHeight, int pTextureWidth, int pTextureHeight, int pUOffset, int pVOffset) {
+        if (GunRefitScreen.ICONS_TEXTURE.equals(pAtlasLocation) && pU < 0) {
+            instance.blit(pipeline, taczexpands$module_icon, pX, pY, 0f, pV, pWidth, pHeight, 32, 32, pUOffset, pVOffset);
             return;
         }
-        instance.blit(pAtlasLocation, pX, pY, pWidth, pHeight, pUOffset, pVOffset, pUWidth, pVHeight, pTextureWidth, pTextureHeight);
+        instance.blit(pipeline, pAtlasLocation, pX, pY, pU, pV, pWidth, pHeight, pTextureWidth, pTextureHeight, pUOffset, pVOffset);
     }
 }

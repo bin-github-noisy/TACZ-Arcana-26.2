@@ -174,7 +174,7 @@ object Variables {
                 val bullet = context.bullet ?: throw Exception("context type wrong. ")
                 val blockPos = context.blockPos ?: throw Exception("context type wrong. ")
 
-                return bullet.level().getBlockState(blockPos).blockHolder.unwrapKey().getOrNull()?.toString() ?: "unknown"
+                return bullet.level().getBlockState(blockPos).typeHolder().unwrapKey().getOrNull()?.toString() ?: "unknown"
             }
         }
 
@@ -721,7 +721,7 @@ object Variables {
             override fun get(context: Context, target: Entity?): String {
                 val result = target!!.taczPick(ServerConfig.rayTraceDistance.get().toDouble(), 1.0f, false)
                 return if (result.type == HitResult.Type.BLOCK && result is BlockHitResult) {
-                    target.level().getBlockState(result.blockPos).blockHolder.unwrapKey().orElse(null)?.location()?.toString() ?: "none"
+                    target.level().getBlockState(result.blockPos).typeHolder().unwrapKey().orElse(null)?.identifier()?.toString() ?: "none"
                 } else "none"
             }
         }

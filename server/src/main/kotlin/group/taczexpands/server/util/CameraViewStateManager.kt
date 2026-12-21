@@ -24,7 +24,7 @@ object CameraViewStateManager {
         val playerState = PlayerListener.getPlayerStates(player)
         val previous = playerState.clientViewState
         if (previous != null && packet.sequence <= previous.clientSequence) return
-        val serverTick = player.server.tickCount.toLong()
+        val serverTick = player.level().server.tickCount.toLong()
         if (previous?.lastServerTick == serverTick) return
         val level = player.level() as ServerLevel
         when (packet.source) {
@@ -70,7 +70,7 @@ object CameraViewStateManager {
             playerState.cameraPathSession = null
             return null
         }
-        val serverTick = player.server.tickCount.toLong()
+        val serverTick = player.level().server.tickCount.toLong()
         val session = CameraPathSession(nextCameraPathSessionId.incrementAndGet(), player.level().dimension(), points, segmentDurationMillis, serverTick + MAX_PATH_START_DELAY_TICKS)
         playerState.cameraPathSession = session
         return session
@@ -100,7 +100,7 @@ object CameraViewStateManager {
     internal fun resolve(player: ServerPlayer): CameraView {
         val playerState = PlayerListener.getPlayerStates(player)
         val state = playerState.clientViewState
-        val serverTick = player.server.tickCount.toLong()
+        val serverTick = player.level().server.tickCount.toLong()
         if (state != null && serverTick - state.lastServerTick in 0..MAX_STATE_AGE_TICKS) {
             when (state.source) {
                 C2SViewState.Source.PLAYER -> Unit

@@ -4,7 +4,8 @@ import cn.sh1rocu.simplebedrockmodel.api.event.ViewportEvent as SbmViewportEvent
 import cn.sh1rocu.tacz.api.event.InputEvent as TaczInputEvent
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+import net.minecraft.client.Minecraft
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent
 import net.minecraftforge.client.event.InputEvent
 import net.minecraftforge.client.event.RenderLevelStageEvent
@@ -44,21 +45,23 @@ object ClientFabricEventBridge {
             post(ViewportEvent.ComputeCameraAngles(event))
         })
 
-        WorldRenderEvents.START.register(WorldRenderEvents.Start {
+        LevelRenderEvents.START_MAIN.register(LevelRenderEvents.StartMain {
             post(TickEvent.RenderTickEvent(TickEvent.Phase.START))
         })
 
-        WorldRenderEvents.END.register(WorldRenderEvents.End {
+        LevelRenderEvents.END_MAIN.register(LevelRenderEvents.EndMain {
             post(TickEvent.RenderTickEvent(TickEvent.Phase.END))
         })
 
-        WorldRenderEvents.AFTER_ENTITIES.register(WorldRenderEvents.AfterEntities { context ->
+        LevelRenderEvents.AFTER_SOLID_FEATURES.register(LevelRenderEvents.AfterSolidFeatures { context ->
+            val mc = Minecraft.getInstance()
             post(
                 RenderLevelStageEvent(
                     RenderLevelStageEvent.Stage.AFTER_ENTITIES,
-                    context.tickDelta(),
-                    context.camera(),
-                    context.matrixStack()
+                    mc.deltaTracker.getGameTimeDeltaPartialTick(false),
+                    mc.gameRenderer.mainCamera(),
+                    context.poseStack(),
+                    context.submitNodeCollector()
                 )
             )
         })

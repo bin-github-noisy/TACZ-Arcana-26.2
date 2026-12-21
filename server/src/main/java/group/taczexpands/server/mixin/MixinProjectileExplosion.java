@@ -27,8 +27,8 @@ public class MixinProjectileExplosion {
     @Final
     private float power;
 
-    @Redirect(method = "explode", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z", remap = true), remap = true)
-    public boolean onHurtEntity(Entity instance, DamageSource damageSource, float v) {
+    @Redirect(method = "explode", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)V", remap = true), remap = true)
+    public void onHurtEntity(Entity instance, DamageSource damageSource, float v) {
         var isBulletExplosion = false;
         EntityHurtByGunEvent.Pre innerEvent = null;
         if (this.exploder instanceof EntityKineticBullet bullet) {
@@ -41,17 +41,17 @@ public class MixinProjectileExplosion {
             innerEvent = new EntityHurtByGunEvent.Pre(bullet, instance, owner, bullet.getGunId(), bullet.getGunDisplayId(), v, null, false, 1.0f, LogicalSide.SERVER);
             var eventResult = MinecraftForge.EVENT_BUS.post(new BulletExplosionHurtEvent(innerEvent));
             if (eventResult) {
-                return false;
+                return;
             }
             extraData.addHitEntity(innerEvent, true);
             v = innerEvent.getBaseAmount();
         }
-        boolean hurtResult = instance.hurt(damageSource, v);
+        boolean aliveBefore = instance.isAlive();
+        instance.hurt(damageSource, v);
+        boolean hurtResult = aliveBefore && !instance.isAlive();
 
-        if (isBulletExplosion && hurtResult && !instance.isAlive()) {
+        if (isBulletExplosion && hurtResult) {
             MinecraftForge.EVENT_BUS.post(new BulletExplosionKillEvent(innerEvent));
         }
-
-        return hurtResult;
     }
 }

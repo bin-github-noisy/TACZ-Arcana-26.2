@@ -22,11 +22,14 @@ import group.taczexpands.server.util.CameraTraceEvaluation
 import group.taczexpands.server.util.CameraTraceEvaluationScope
 import group.taczexpands.server.util.infer
 import net.minecraft.commands.arguments.NbtPathArgument
+import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.util.ProblemReporter
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.level.storage.TagValueOutput
 import net.minecraft.world.scores.criteria.ObjectiveCriteria
 import net.minecraftforge.server.ServerLifecycleHooks
 import java.util.*
@@ -137,11 +140,16 @@ object ExpressionHelper {
                 } else if (variable.startsWith("Var_")) {
                     val entity = target ?: context.self
                     val objectiveName = "tacz_${variable.removePrefix("Var_")}"
-                    if (!scoreboard.hasObjective(objectiveName)) {
-                        scoreboard.addObjective(objectiveName, ObjectiveCriteria.DUMMY, Component.literal(objectiveName), ObjectiveCriteria.DUMMY.defaultRenderType)
-                    }
-                    val objective = scoreboard.getOrCreateObjective(objectiveName)
-                    val score = scoreboard.getOrCreatePlayerScore(entity.scoreboardName, objective).score
+                    val objective = scoreboard.getObjective(objectiveName)
+                        ?: scoreboard.addObjective(
+                            objectiveName,
+                            ObjectiveCriteria.DUMMY,
+                            Component.literal(objectiveName),
+                            ObjectiveCriteria.DUMMY.defaultRenderType,
+                            false,
+                            null
+                        )
+                    val score = scoreboard.getOrCreatePlayerScore(entity, objective).get()
                     expression.with(variable, score)
                 } else {
                     val result = if (variable.startsWith("PAPI_")) {
@@ -318,7 +326,7 @@ object GetMainHandNBTFunction : AbstractFunction() {
 
         val mainHandItem = target.mainHandItem
 
-        val rootTag = mainHandItem.orCreateTag
+        val rootTag = mainHandItem.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: CompoundTag()
         val nbtPath = NbtPathArgument.nbtPath().parse(StringReader(path.stringValue))
         val sources = try {
             nbtPath.get(rootTag)
@@ -344,7 +352,9 @@ object GetSelfNBTFunction : AbstractFunction() {
 
         val target = getTarget(expression, TargetType.entries.first { it.typeName.equals(targetType.stringValue, ignoreCase = true) })
 
-        val rootTag = target.saveWithoutId(CompoundTag())
+        val output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, target.level().registryAccess())
+        target.saveWithoutId(output)
+        val rootTag = output.buildResult()
 
         val nbtPath = NbtPathArgument.nbtPath().parse(StringReader(path.stringValue))
         val sources = try {

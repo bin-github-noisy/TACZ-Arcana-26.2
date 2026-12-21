@@ -1,11 +1,11 @@
 package net.minecraftforge.client.gui.overlay
 
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.resources.Identifier
 
 interface IGuiOverlay {
-    fun render(gui: ForgeGui, guiGraphics: GuiGraphics, partialTick: Float, screenWidth: Int, screenHeight: Int)
+    fun render(gui: ForgeGui, guiGraphics: GuiGraphicsExtractor, partialTick: Float, screenWidth: Int, screenHeight: Int)
 }
 
 class ForgeGui(val minecraft: Minecraft) {
@@ -14,22 +14,11 @@ class ForgeGui(val minecraft: Minecraft) {
     }
 
     fun setupOverlayRenderState(blend: Boolean, depthTest: Boolean) {
-        if (blend) {
-            com.mojang.blaze3d.systems.RenderSystem.enableBlend()
-            com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc()
-        } else {
-            com.mojang.blaze3d.systems.RenderSystem.disableBlend()
-        }
-        if (depthTest) {
-            com.mojang.blaze3d.systems.RenderSystem.enableDepthTest()
-        } else {
-            com.mojang.blaze3d.systems.RenderSystem.disableDepthTest()
-        }
     }
 }
 
 class VanillaGuiOverlay private constructor(private val name: String) {
-    fun id(): ResourceLocation = ResourceLocation("minecraft", name)
+    fun id(): Identifier = Identifier.fromNamespaceAndPath("minecraft", name)
 
     companion object {
         val HELMET = VanillaGuiOverlay("helmet")

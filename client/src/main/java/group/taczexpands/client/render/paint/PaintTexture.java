@@ -2,16 +2,18 @@ package group.taczexpands.client.render.paint;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import group.taczexpands.client.paint.PaintPbr;
 import net.minecraft.client.renderer.texture.*;
 import net.minecraft.client.Minecraft;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.resources.Identifier;
 import java.util.concurrent.Executor;
 
-/** Stable material identity backed by a private resident that owns its GL texture name. */
+/** Stable material identity backed by a private resident that owns its GPU texture. */
 final class PaintTexture extends AbstractTexture {
     static final Executor COMPOSITOR = Executors.newFixedThreadPool(2, task -> {
         Thread thread = new Thread(task, "Arcana Paint Composer");
@@ -23,6 +25,8 @@ final class PaintTexture extends AbstractTexture {
     private boolean closed;
     private boolean dirty = true;
     private boolean preparePbr;
+    private boolean blur;
+    private boolean mipmap;
     private CompletableFuture<Prepared> preparation;
     private long touched = -1;
     private long bytes;
@@ -31,9 +35,14 @@ final class PaintTexture extends AbstractTexture {
         this.input = input;
     }
 
-    @Override public int getId() {
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (closed) return MissingTextureAtlasSprite.getTexture().getId();
+    private void sync() {
+        RenderSystem.assertOnRenderThread();
+        if (closed) {
+            AbstractTexture missing = Minecraft.getInstance().getTextureManager()
+                    .getTexture(MissingTextureAtlasSprite.getLocation());
+            bindTo(missing);
+            return;
+        }
         touched = PaintBudget.frame();
         if (preparation == null && (dirty || resident == null)) {
             PaintInput next = input;
@@ -43,12 +52,34 @@ final class PaintTexture extends AbstractTexture {
             dirty = false;
         }
         installPrepared();
-        return resident == null ? Minecraft.getInstance().getTextureManager().getTexture(input.surface().original()).getId()
-                : resident.getId();
+        AbstractTexture source = resident != null ? resident
+                : Minecraft.getInstance().getTextureManager().getTexture(input.surface().original());
+        bindTo(source);
+    }
+
+    private void bindTo(AbstractTexture source) {
+        this.texture = source.getTexture();
+        this.textureView = source.getTextureView();
+        this.sampler = source.getSampler();
+    }
+
+    @Override public GpuTexture getTexture() {
+        sync();
+        return super.getTexture();
+    }
+
+    @Override public GpuTextureView getTextureView() {
+        sync();
+        return super.getTextureView();
+    }
+
+    @Override public GpuSampler getSampler() {
+        sync();
+        return super.getSampler();
     }
 
     void installPrepared() {
-        RenderSystem.assertOnRenderThreadOrInit();
+        RenderSystem.assertOnRenderThread();
         if (!closed && preparation != null && preparation.isDone()) {
             Prepared pixels = preparation.join();
             preparation = null;
@@ -79,8 +110,11 @@ final class PaintTexture extends AbstractTexture {
         boolean complete = false;
         try {
             int[] index = {0};
-            // NativeImage's whole-image buffer operation avoids per-pixel coordinate checks.
-            pixels.applyToAllPixels(ignored -> PaintResources.swapRedBlue(result[index[0]++]));
+            for (int y = 0; y < pixels.getHeight(); y++) {
+                for (int x = 0; x < pixels.getWidth(); x++) {
+                    pixels.setPixelABGR(x, y, PaintResources.swapRedBlue(result[index[0]++]));
+                }
+            }
             complete = true;
             return pixels;
         } finally {
@@ -158,29 +192,22 @@ final class PaintTexture extends AbstractTexture {
         bytes = 0;
     }
 
-    @Override public void releaseId() {
-        if (RenderSystem.isOnRenderThreadOrInit()) releaseResident();
-        else RenderSystem.recordRenderCall(this::releaseResident);
+    void releaseId() {
+        if (RenderSystem.isOnRenderThread()) releaseResident();
+        else RenderSystem.queueFencedTask(this::releaseResident);
     }
 
-    @Override public void setFilter(boolean blur, boolean mipmap) {
+    void setFilter(boolean blur, boolean mipmap) {
         this.blur = blur;
         this.mipmap = mipmap;
         if (resident != null) resident.setFilter(blur, mipmap);
     }
 
-    @Override public void load(ResourceManager manager) {
-        // Prepared before publication.
-    }
-
-    @Override public void reset(TextureManager manager, ResourceManager resources, ResourceLocation id, Executor executor) {
-        // Resource publication creates the next generation; this callback releases the old resident.
-        if (!closed) releaseId();
-    }
-
     @Override public void close() {
         if (closed) return;
         closed = true;
+        texture = null;
+        textureView = null;
         releaseId();
         input = null;
     }
