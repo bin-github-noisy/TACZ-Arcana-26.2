@@ -20,7 +20,7 @@
     "MixinMob",
     "MixinModernKineticGunItem",
     "MixinModernKineticGunScriptAPI",
-    "MixinProjectileExplosion",
+    "MixinServerExplosion",
     "MixinServerEntity",
     "MixinServerGamePacketListenerImpl",
     "MixinServerTickEvent",

@@ -82,7 +82,8 @@ public abstract class MixinBedrockAttachmentModel extends BedrockAnimatedModel {
             Identifier texture, int light, int overlay, CallbackInfo ci) {
         if (taczexpands$flashlightPaths == null) return;
         if (currentGunItem == null || attachmentItem == null) return;
-        MultiBufferSource bufferSource = MultiBufferSource.immediate();
+        MultiBufferSource.BufferSource bufferSource = MultiBufferSource.activeOrNull();
+        if (bufferSource == null) bufferSource = new MultiBufferSource.BufferSource(collector);
         Flashlight.INSTANCE.renderHand(currentGunItem, attachmentItem, matrixStack, transformType, taczexpands$flashlightPaths);
         FlashlightEmitterRenderer.render(currentGunItem, matrixStack, transformType, taczexpands$flashlightPaths, bufferSource, 1.0f);
         FlashlightLodRenderer.mark(currentGunItem, attachmentItem);
@@ -93,7 +94,9 @@ public abstract class MixinBedrockAttachmentModel extends BedrockAnimatedModel {
             List<BedrockPart> path, SubmitNodeCollector collector, Operation<Void> original) {
         if (ClientConfig.INSTANCE.getEnableAdvancedBeamRendering().get()
                 && this.currentGunItem != null && this.attachmentItem != null) {
-            BeamRendererOverride.renderLaserBeam(this.currentGunItem, this.attachmentItem, poseStack, context, path, MultiBufferSource.immediate());
+            MultiBufferSource.BufferSource buffers = MultiBufferSource.activeOrNull();
+            if (buffers == null) buffers = new MultiBufferSource.BufferSource(collector);
+            BeamRendererOverride.renderLaserBeam(this.currentGunItem, this.attachmentItem, poseStack, context, path, buffers);
         } else {
             original.call(item, poseStack, context, path, collector);
         }

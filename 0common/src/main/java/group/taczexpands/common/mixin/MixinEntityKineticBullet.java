@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -141,7 +142,7 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/entity/EntityKineticBullet;onBulletTick()V", shift = At.Shift.AFTER, remap = false), cancellable = true)
     public void onPreTick(CallbackInfo ci) {
         if (this.level().isClientSide()) {
-            InterpolationHandler interpolation = this.getInterpolation();
+            InterpolationHandler interpolation = this.taczexpands$getInterpolation();
             if (interpolation != null && interpolation.hasActiveInterpolation()) {
                 interpolation.interpolate();
             }
@@ -235,10 +236,10 @@ public abstract class MixinEntityKineticBullet extends Projectile implements IAc
     @Unique
     private InterpolationHandler taczexpands$interpolation;
 
-    @Override
-    public InterpolationHandler getInterpolation() {
+    @Unique
+    private InterpolationHandler taczexpands$getInterpolation() {
         if (taczexpands$interpolation == null) {
-            taczexpands$interpolation = new InterpolationHandler((Entity) (Object) this);
+            taczexpands$interpolation = LinearInterpolationHandler.create((Entity) (Object) this);
         }
         return taczexpands$interpolation;
     }

@@ -32,8 +32,7 @@ import org.joml.Vector3f;
 public final class FlashlightEmitterRenderer {
     private static final RenderType TYPE =
             RenderTypes.entityTranslucentEmissive(
-                    Identifier.fromNamespaceAndPath("taczexpands", "textures/effect/flashlight_lamp.png"),
-                    false);
+                    Identifier.fromNamespaceAndPath("taczexpands", "textures/effect/flashlight_lamp.png"));
 
     private record Sight(long tick, int x, int y, int z, int cx, int cy, int cz) {}
 

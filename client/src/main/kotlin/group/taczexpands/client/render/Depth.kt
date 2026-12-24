@@ -49,8 +49,8 @@ object Depth {
         flashlight.updateCamera(partialTick)
         val poseStack = PoseStack()
 
-        poseStack.mulPose(Axis.XP.rotationDegrees(camera.xRot()))
-        poseStack.mulPose(Axis.YP.rotationDegrees(camera.yRot() + 180.0f))
+        poseStack.rotate(Axis.XP.rotationDegrees(camera.xRot()))
+        poseStack.rotate(Axis.YP.rotationDegrees(camera.yRot() + 180.0f))
 
         camera.captureFrustum()
 

@@ -51,7 +51,7 @@ import net.minecraft.tags.DamageTypeTags
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.AxeItem
+import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.phys.Vec3
 import net.minecraftforge.event.TickEvent
@@ -360,7 +360,7 @@ object PlayerListener {
 
         if (isBlocked && !event.source.`is`(DamageTypeTags.IS_PROJECTILE)) {
             val attacker = event.source.directEntity as? LivingEntity ?: return
-            val isAxe = attacker.mainHandItem.item is AxeItem
+            val isAxe = attacker.mainHandItem.`is`(ItemTags.AXES)
             if (isAxe) {
                 GunShieldManager.attackedByAxe(entity)
             }

@@ -3,6 +3,7 @@ package group.taczexpands.client.mixin;
 import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IGun;
 
@@ -24,7 +25,6 @@ import group.taczexpands.client.util.RenderHelper;
 import group.taczexpands.client.util.TrueDarknessHelper;
 
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -33,10 +33,10 @@ import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
 
-import org.joml.Matrix4fc;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -62,23 +62,23 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
     @Unique private boolean taczexpands$handShaderHook;
 
     @Shadow
-    public abstract void renderLevel(DeltaTracker deltaTracker);
+    public abstract void renderLevel();
 
     @Inject(
             method = "renderLevel",
             at = @At(
                 value = "INVOKE",
-                target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;FLorg/joml/Matrix4fc;)V",
+                target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V",
                 shift = At.Shift.AFTER),
             require = 0)
-    public void afterRenderLevel(DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void afterRenderLevel(CallbackInfo ci) {
         Flashlight.INSTANCE.onRenderLevel(
-                deltaTracker.getGameTimeDeltaPartialTick(false), new PoseStack());
+                this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false), new PoseStack());
     }
 
     @Inject(method = "renderItemInHand", at = @At(value = "HEAD"), cancellable = true, require = 0)
     public void taczexpands$skipHandRender(
-            CameraRenderState cameraState, float partialTick, Matrix4fc projection,
+            CameraRenderState cameraState, PlayerRenderState playerState, GpuTextureView texture,
             CallbackInfo ci) {
         if (!this.taczexpands$renderHand)
             ci.cancel();
@@ -86,7 +86,7 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
 
     @Inject(method = "renderItemInHand", at = @At(value = "HEAD"), require = 0)
     public void onPreRenderItemInHand(
-            CameraRenderState cameraState, float partialTick, Matrix4fc projection,
+            CameraRenderState cameraState, PlayerRenderState playerState, GpuTextureView texture,
             CallbackInfo ci) {
         taczexpands$deferredHand = CompatHelper.INSTANCE.hasIris()
                 && minecraft.player != null
@@ -100,7 +100,7 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
 
     @Inject(method = "renderItemInHand", at = @At(value = "RETURN"), require = 0)
     public void onPostRenderItemInHand(
-            CameraRenderState cameraState, float partialTick, Matrix4fc projection,
+            CameraRenderState cameraState, PlayerRenderState playerState, GpuTextureView texture,
             CallbackInfo ci) {
         if (taczexpands$deferredHand) {
             IrisCompat.INSTANCE.restoreHookUsingShaderPack(taczexpands$handShaderHook);
@@ -110,10 +110,9 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
 
     // Accelerated hand layers can capture another lens after TacZ's in-world composition.
     @Inject(method = "render", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V",
+            target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel()V",
             shift = At.Shift.AFTER), require = 0)
-    private void taczexpands$finishScopeLenses(DeltaTracker deltaTracker, boolean renderLevelFlag,
-            CallbackInfo ci) {
+    private void taczexpands$finishScopeLenses(CallbackInfo ci) {
         ScopeLensComposition.finish();
     }
 
@@ -121,11 +120,10 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
             method = "render",
             at = @At(
                 value = "INVOKE",
-                target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V"),
+                target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel()V"),
             require = 0)
-    public void beforeRenderLevel(
-            DeltaTracker deltaTracker, boolean renderLevelFlag, CallbackInfo ci) {
-        float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
+    public void beforeRenderLevel(CallbackInfo ci) {
+        float partialTicks = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         SurfaceEngine.render(partialTicks, Util.getNanos());
         if (!ScopeVisibility.gate((boolean) TACZExpandsClient.Companion.isAdvancedRendering())) {
             this.taczexpands$entityOutlineEnabled = true;
@@ -172,8 +170,8 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
         boolean previousLayout = lightweight && IrisCompat.INSTANCE.beginLightweightLayout();
         boolean previousShaderHook = lightweight && IrisCompat.INSTANCE.setHookUsingShaderPack();
         try {
-            this.renderLevel(deltaTracker);
-            this.minecraft.levelRenderer.doEntityOutline();
+            this.renderLevel();
+            this.minecraft.levelRenderer.blitEntityOutline();
         } finally {
             if (lightweight) {
                 IrisCompat.INSTANCE.restoreHookUsingShaderPack(previousShaderHook);
@@ -208,11 +206,11 @@ public abstract class MixinGameRenderer implements IAccessorGameRenderer {
             method = "render",
             at = @At(
                 value = "INVOKE",
-                target = "Lnet/minecraft/client/renderer/LevelRenderer;doEntityOutline()V"),
+                target = "Lnet/minecraft/client/renderer/LevelRenderer;blitEntityOutline()V"),
             require = 0)
     public void taczexpands$redirectDoEntityOutline(LevelRenderer levelRenderer) {
         if (this.taczexpands$entityOutlineEnabled) {
-            levelRenderer.doEntityOutline();
+            levelRenderer.blitEntityOutline();
         }
     }
 

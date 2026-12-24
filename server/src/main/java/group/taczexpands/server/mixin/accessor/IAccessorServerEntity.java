@@ -1,6 +1,7 @@
 package group.taczexpands.server.mixin.accessor;
 
 import net.minecraft.server.level.ServerEntity;
+import net.minecraft.world.entity.UpdateInterval;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -9,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface IAccessorServerEntity {
     @Accessor
     @Mutable
-    void setUpdateInterval(int updateInterval);
+    void setUpdateInterval(UpdateInterval updateInterval);
 }

@@ -12,7 +12,9 @@ object NetworkManager {
     }
 
     fun sendToServer(packet: Any): Boolean {
-        if (!canSendPlayPacket()) return false
+        if (!canSendPlayPacket()) {
+            return false
+        }
         NetworkCommon.CHANNEL.sendToServer(packet)
         return true
     }

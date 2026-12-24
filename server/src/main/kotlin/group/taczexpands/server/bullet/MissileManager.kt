@@ -38,6 +38,7 @@ import net.minecraft.world.level.ChunkPos
 import net.minecraft.tags.TagKey
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.UpdateInterval
 import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
@@ -608,7 +609,7 @@ object MissileManager {
 
             val serverLevel = missile.level() as? ServerLevel ?: return false to false
             val trackedEntity = (serverLevel.chunkSource.chunkMap as IAccessorChunkMap).entityMap.get(missile.id) as? IAccessorTrackedEntity
-            (trackedEntity?.serverEntity as? IAccessorServerEntity)?.setUpdateInterval(1)
+            (trackedEntity?.serverEntity as? IAccessorServerEntity)?.setUpdateInterval(UpdateInterval.periodic(1))
         }
 
 

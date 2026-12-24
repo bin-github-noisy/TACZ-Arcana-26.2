@@ -572,7 +572,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
                             if (resistance.getParticleOnPenetrate()) {
                                 level.levelEvent(2001, blockPos, Block.getId((BlockState)blockState));
                             }
-                            this.taczexpands$walkedBlocks.add(new BlockPos((Vec3i)blockPos));
+                            this.taczexpands$walkedBlocks.add(blockPos.immutable());
                             super.onHitBlock(blockHitResult);
                             Level patt43175$temp = this.level();
                             if (patt43175$temp instanceof ServerLevel) {
@@ -582,7 +582,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
                                 BlockPos pos = result.getBlockPos();
                                 Vec3 hitVec = result.getLocation();
                                 if (bulletExtraHolder.renderPenetrationBulletHole) {
-                                    BulletHoleOption bulletHoleOption = new BulletHoleOption(result.getDirection(), new BlockPos((Vec3i)blockPos), this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString());
+                                    BulletHoleOption bulletHoleOption = new BulletHoleOption(result.getDirection(), blockPos.immutable(), this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString());
                                     serverLevel.sendParticles((ParticleOptions)bulletHoleOption, hitVec.x, hitVec.y, hitVec.z, 1, 0.0, 0.0, 0.0, 0.0);
                                 }
                                 if (this.igniteBlock) {
@@ -590,7 +590,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
                                 }
                                 if (!stopped && bulletExtraHolder.renderPenetrationBulletHole && (reverseBlockHitResult = IAccessorBlockRayTrace.getBlockHitResult((Level)level, (ClipContext)new ClipContext(rayTraceContext.getTo(), rayTraceContext.getFrom(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, (Entity)this), (BlockPos)blockPos, (BlockState)blockState)) != null && reverseBlockHitResult.getType() != HitResult.Type.MISS) {
                                     Vec3 reverseHitVec = reverseBlockHitResult.getLocation();
-                                    BulletHoleOption reverseBulletHoleOption = new BulletHoleOption(reverseBlockHitResult.getDirection(), new BlockPos((Vec3i)blockPos), this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString());
+                                    BulletHoleOption reverseBulletHoleOption = new BulletHoleOption(reverseBlockHitResult.getDirection(), blockPos.immutable(), this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString());
                                     serverLevel.sendParticles((ParticleOptions)reverseBulletHoleOption, reverseHitVec.x, reverseHitVec.y, reverseHitVec.z, 1, 0.0, 0.0, 0.0, 0.0);
                                 }
                                 if (this.igniteBlock && ((Boolean)AmmoConfig.IGNITE_BLOCK.get()).booleanValue()) {
@@ -618,7 +618,7 @@ public abstract class MixinEntityKineticBullet extends Projectile
                             if (isBroken.booleanValue()) {
                                 level.levelEvent(2001, blockPos, Block.getId((BlockState)blockState));
                                 level.destroyBlock(blockPos, false, this.getOwner());
-                                this.taczexpands$walkedBlocks.add(new BlockPos((Vec3i)blockPos));
+                                this.taczexpands$walkedBlocks.add(blockPos.immutable());
                                 this.taczexpands$penetration = (int)(remainingPenetration.floatValue() * (float)resistance.getResistance());
                                 return this.taczexpands$tryDeflection(blockHitResult, resistance) ? blockHitResult : null;
                             }
@@ -695,12 +695,12 @@ public abstract class MixinEntityKineticBullet extends Projectile
         }
         this.setDeltaMovement(reflectDir.scale(this.getDeltaMovement().length() * (double)bulletExtraHolder.deflectionSpeedFactor));
         this.taczexpands$damageFactor *= bulletExtraHolder.deflectionDamageFactor;
-        this.taczexpands$walkedBlocks.add(new BlockPos((Vec3i)blockHitResult.getBlockPos()));
+        this.taczexpands$walkedBlocks.add(blockHitResult.getBlockPos().immutable());
         ++this.taczexpands$deflectionTimes;
         this.taczexpands$deflectionTick = true;
         if (bulletExtraHolder.renderDeflectionBulletHole && (level = this.level()) instanceof ServerLevel) {
             ServerLevel serverLevel = (ServerLevel)level;
-            BulletHoleOption bulletHoleOption = new BulletHoleOption(blockHitResult.getDirection(), new BlockPos((Vec3i)blockHitResult.getBlockPos()), this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString());
+            BulletHoleOption bulletHoleOption = new BulletHoleOption(blockHitResult.getDirection(), blockHitResult.getBlockPos().immutable(), this.ammoId.toString(), this.gunId.toString(), this.gunDisplayId.toString());
             Vec3 hitVec = blockHitResult.getLocation();
             serverLevel.sendParticles((ParticleOptions)bulletHoleOption, hitVec.x, hitVec.y, hitVec.z, 1, 0.0, 0.0, 0.0, 0.0);
         }

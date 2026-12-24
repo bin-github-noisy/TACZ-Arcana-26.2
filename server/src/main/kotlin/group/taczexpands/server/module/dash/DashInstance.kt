@@ -75,7 +75,7 @@ class DashInstance(
         }
 
         if (!applyEnvironment) {
-            player.hurtMarked = true
+            player.markHurt()
         }
     }
 

@@ -1,11 +1,11 @@
 package group.taczexpands.client.util
 
-import com.mojang.blaze3d.PrimitiveTopology
 import com.mojang.blaze3d.ProjectionType
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.textures.FilterMode
 import com.mojang.blaze3d.vertex.*
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
+import com.mojang.renderpearl.api.textures.FilterMode
 import group.taczexpands.client.compat.LegacyRenderSystem
 import com.tacz.guns.client.model.FunctionalBedrockPart
 import com.tacz.guns.client.model.bedrock.BedrockModel
@@ -95,15 +95,15 @@ object RenderHelper {
             { "taczexpands_scope_blit" },
             outputView,
             Optional.empty<Vector4fc>(),
-            if (output.useDepth) output.getDepthTextureView() else null,
+            if (output.hasDepth()) output.getDepthTextureView() else null,
             OptionalDouble.empty()
         )
         try {
             RenderSystem.bindDefaultUniforms(pass)
             pass.setUniform("DynamicTransforms", transforms)
-            pass.setPipeline(RenderPipelines.GUI_TEXTURED)
+            pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.GUI_TEXTURED))
             pass.setVertexBuffer(0, info.vertexBuffer().slice())
-            pass.bindTexture("Sampler0", sourceView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))
+            pass.setUniform("Sampler0", sourceView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))
             pass.setIndexBuffer(info.indexBuffer(), info.indexType())
             pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0)
         } finally {
@@ -113,14 +113,12 @@ object RenderHelper {
     }
 
     fun doEntityOutline(levelRenderer: LevelRenderer) {
-        val target = levelRenderer.entityOutlineTarget() ?: return
-        val window = Minecraft.getInstance().window
         val shouldEnableStencil = TACZExpandsClient.isAdvancedRendering() && !TACZExpandsClient.patchMainTargetDraw
         if (shouldEnableStencil) {
             LegacyRenderSystem.stencilFunc(GL11.GL_EQUAL, 0, 0xff)
             LegacyRenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP)
         }
-        _blitToScreen(window.width, window.height, false, target)
+        levelRenderer.blitEntityOutline()
         if (shouldEnableStencil) {
             LegacyRenderSystem.stencilFunc(GL11.GL_ALWAYS, 0, 0xff)
         }

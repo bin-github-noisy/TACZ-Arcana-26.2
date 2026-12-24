@@ -1,3 +1,4 @@
+
 plugins {
     id "java"
     id "idea"
@@ -8,9 +9,9 @@ plugins {
 
 group = "group.taczexpands"
 version = readVersion()
-ext.tacz_dependency = files("${rootDir}/libs/tacz-refabricated-26.2-1.2.0.jar")
+ext.tacz_dependency = files("${rootDir}/libs/tacz-refabricated-26.3-1.2.0.jar")
 ext.taczMinimumVersion = "1.2.0"
-ext.forgeconfigapiport_dependency = "maven.modrinth:ohNO6lps:rSd3GiG8"
+ext.forgeconfigapiport_dependency = "maven.modrinth:ohNO6lps:JpKvrr9J"
 ext.playeranimationlibrary_dependency = "maven.modrinth:ha1mEyJS:akwsPdPB"
 
 configurations {

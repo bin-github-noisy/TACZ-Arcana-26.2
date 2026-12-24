@@ -7,7 +7,6 @@
   "mixins": [
     "MixinAbstractGunItem",
     "MixinAmmoBoxItem",
-    "MixinAmmoBoxItemDataAccessor",
     "MixinAmmoIndexPOJO",
     "MixinAmmoItem",
     "MixinAmmoItemDataAccessor",
@@ -34,7 +33,6 @@
     "MixinModCreativeTabs",
     "MixinModernKineticGunItem",
     "MixinModernKineticGunScriptAPI",
-    "MixinRecipeManagerLegacyRecipes",
     "MixinSoundManager",
     "MixinSlotAdapterHelper",
     "accessor.IAccessorAttachmentIndexPOJO",

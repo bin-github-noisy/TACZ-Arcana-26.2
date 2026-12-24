@@ -73,7 +73,9 @@ public class MixinGunItemRendererWrapper {
                                            SubmitNodeCollector collector, RenderType type, Identifier texture, int light, int overlay, Operation<Void> original) {
         RenderType selected = taczexpands$renderType(model, stack, type, true);
         boolean previousDraw = SurfaceBoneAnchor.beginDraw(stack, context, true);
-        try { original.call(model, pose, stack, context, collector, selected, texture, light, overlay); }
+        try {
+            MultiBufferSource.withCollector(collector, () -> original.call(model, pose, stack, context, collector, selected, texture, light, overlay));
+        }
         finally { SurfaceBoneAnchor.endDraw(previousDraw); }
     }
     @WrapOperation(method = "lambda$renderByItem$0", at = @At(value = "INVOKE", target = "Lcom/tacz/guns/client/model/BedrockGunModel;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/resources/Identifier;II)V", remap = true))
@@ -83,7 +85,7 @@ public class MixinGunItemRendererWrapper {
         RenderType selected = taczexpands$renderType(model, stack, type, RenderDistance.inRenderHighPolyModelDistance(pose));
         boolean previousDraw = SurfaceBoneAnchor.beginDraw(stack, context, false);
         try {
-            original.call(model, pose, stack, context, collector, selected, texture, light, overlay);
+            MultiBufferSource.withCollector(collector, () -> original.call(model, pose, stack, context, collector, selected, texture, light, overlay));
             FlashlightLodRenderer.finish(flashlight, pose, new MultiBufferSource.BufferSource(collector), 1.0f);
         } catch (Throwable error) {
             FlashlightLodRenderer.abort(flashlight);

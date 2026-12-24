@@ -2,10 +2,10 @@ package group.taczexpands.client.render.surface;
 
 import group.taczexpands.client.render.FlashlightComposition;
 
-import com.mojang.blaze3d.GpuFormat;
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import group.taczexpands.client.compat.RendererCapabilities;
 import group.taczexpands.client.compat.RendererPresence;
 import group.taczexpands.client.compat.iris.IrisCompat;
@@ -97,7 +97,7 @@ public final class SurfaceFeed extends AbstractTexture {
 
     void allocate() {
         if (target != null) return;
-        target = new TextureTarget("taczexpands_surface", definition.width(), definition.height(), true, GpuFormat.RGBA8_UNORM);
+        target = new TextureTarget("taczexpands_surface", definition.width(), definition.height(), GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(),
                 new Vector4f(0, 0, 0, hasCamera() ? 1 : 0), target.getDepthTexture(), 1.0);
         this.texture = target.getColorTexture();
@@ -109,8 +109,8 @@ public final class SurfaceFeed extends AbstractTexture {
 
     TextureTarget allocateView() {
         if (viewTarget == null)
-            viewTarget = new TextureTarget("taczexpands_surface_view", definition.width(), definition.height(), true,
-                    GpuFormat.RGBA8_UNORM);
+            viewTarget = new TextureTarget("taczexpands_surface_view", definition.width(), definition.height(),
+                    GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
         return viewTarget;
     }
 

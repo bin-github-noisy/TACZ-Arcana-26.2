@@ -12,9 +12,6 @@ import org.joml.Vector4f;
 
 /** Changes a selected face's output; TacZ still owns the complete cube/part traversal. */
 public final class FaceRenderer {
-    private static final MultiBufferSource.BufferSource BUFFERS =
-            MultiBufferSource.immediate();
-
     private FaceRenderer() {}
 
     /** Returns true for a replaced submission, or false to delegate to the caller. */
@@ -33,6 +30,8 @@ public final class FaceRenderer {
             float normalY,
             float normalZ) {
         if (face == null || SurfaceRenderer.secondaryPass()) return false;
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.activeOrNull();
+        if (buffers == null) return false;
         SurfaceFeed feed = SurfaceEngine.feed(face.feed);
         if (feed == null) return false;
         if (!SurfaceBoneAnchor.displays(feed)) return false;
@@ -49,7 +48,7 @@ public final class FaceRenderer {
             v = 1 - previousU;
         }
         // Framebuffer textures have a bottom-left origin.
-        BUFFERS.getBuffer(feed.renderType())
+        buffers.getBuffer(feed.renderType())
                 .addVertex(x, y, z)
                 .setColor(1.0f, 1.0f, 1.0f, alpha)
                 .setUv(u, 1 - v)
@@ -60,7 +59,8 @@ public final class FaceRenderer {
     }
 
     public static void flush() {
-        BUFFERS.endBatch();
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.activeOrNull();
+        if (buffers != null) buffers.endBatch();
     }
 
     private static boolean visible(BedrockPolygon polygon, PoseStack.Pose pose) {

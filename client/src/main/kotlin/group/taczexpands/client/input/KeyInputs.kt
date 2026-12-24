@@ -29,64 +29,63 @@ import net.minecraftforge.client.event.InputEvent
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent
 import net.minecraftforge.event.TickEvent
 import group.taczexpands.common.eventbus.SubscribeEvent
-import org.lwjgl.glfw.GLFW
 
 object KeyInputs {
     private val GUN_CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("taczexpands", "gun"))
 
     val SwitchAmmoKey = KeyMapping(
         "key.taczexpands.switch_ammo.desc",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_V,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_V,
         GUN_CATEGORY
     )
 
     val SwitchUnderBarrelKey = KeyMapping(
         "key.taczexpands.switch_under_barrel.desc",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_I,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_I,
         GUN_CATEGORY
     )
 
     val Action1Key = KeyMapping(
         "key.taczexpands.action_1.desc",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_KP_1,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_NUMPAD1,
         GUN_CATEGORY
     )
 
     val Action2Key = KeyMapping(
         "key.taczexpands.action_2.desc",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_KP_2,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_NUMPAD2,
         GUN_CATEGORY
     )
 
     val Action3Key = KeyMapping(
         "key.taczexpands.action_3.desc",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_KP_3,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_NUMPAD3,
         GUN_CATEGORY
     )
 
     val Action4Key = KeyMapping(
         "key.taczexpands.action_4.desc",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_KP_4,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_NUMPAD4,
         GUN_CATEGORY
     )
 
     val ToggleLaserKey = KeyMapping(
         "key.taczexpands.toggle_laser.desc",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_KP_5,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_NUMPAD5,
         GUN_CATEGORY
     )
 
     val ToggleFlashlightKey = KeyMapping(
         "key.taczexpands.toggle_flashlight.desc",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_KP_6,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_NUMPAD6,
         GUN_CATEGORY
     )
 
@@ -113,7 +112,7 @@ object KeyInputs {
     @SubscribeEvent
     fun onKeyPress(event: InputEvent.Key) {
         if (isInGame()) {
-            if (event.action == GLFW.GLFW_PRESS) {
+            if (event.action == InputConstants.PRESS) {
                 if (matches(SwitchAmmoKey, event)) {
                     val player = Minecraft.getInstance().player ?: return
                     val mainHand = player.mainHandItem
@@ -151,11 +150,11 @@ object KeyInputs {
                 return
             }
         }
-        if (event.action == GLFW.GLFW_RELEASE) {
+        if (event.action == InputConstants.RELEASE) {
             if (matches(SwitchAmmoKey, event)) {
                 val currentScreen = Minecraft.getInstance().gui.screen()
                 if (currentScreen is SelectAmmoScreen) {
-                    currentScreen.doClose()
+                    currentScreen.onClose()
                 }
             }
         }

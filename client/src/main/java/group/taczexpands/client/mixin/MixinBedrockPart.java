@@ -48,7 +48,7 @@ public class MixinBedrockPart {
     private VertexConsumer taczexpands$trackingConsumer(VertexConsumer original) {
         return name != null && name.startsWith("util_track_")
                 ? ScopeLensComposition.trackingConsumer(original,
-                        MultiBufferSource.immediate()) : original;
+                        MultiBufferSource.activeOrNull()) : original;
     }
 
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", at = @At("HEAD"), cancellable = true, remap = true)

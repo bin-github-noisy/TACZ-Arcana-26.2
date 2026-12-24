@@ -71,7 +71,7 @@ class CustomDisplayInstance(
                 putDouble("maxHealth", maxHealth)
                 entity.getAttribute(Attributes.MAX_HEALTH)?.baseValue = maxHealth
                 entity.health = maxHealth.toFloat()
-                entity.isInvulnerable = false
+                entity.isPermanentlyInvulnerable = false
             }
         }
     }

@@ -221,7 +221,7 @@ data class Parameter(
 
                 "DeltaSpeed" -> {
                     val value = getNumberValue(context, target, data).toDouble()
-                    target.hurtMarked = true
+                    target.markHurt()
                     target.deltaMovement = target.deltaMovement.normalize().scale(value)
                     if (target is ServerPlayer) {
                         NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.SetVelocity, velocity = target.deltaMovement), target)

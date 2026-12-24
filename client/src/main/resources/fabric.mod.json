@@ -28,8 +28,8 @@
     "fabric-api": "*",
     "fabric-language-kotlin": "*",
     "java": ">=25",
-    "minecraft": "~26.2",
-    "forgeconfigapiport": ">=26.2.1",
+    "minecraft": "~26.3",
+    "forgeconfigapiport": ">=26.3.1",
     "tacz": ">=1.2.0"
   }
 }

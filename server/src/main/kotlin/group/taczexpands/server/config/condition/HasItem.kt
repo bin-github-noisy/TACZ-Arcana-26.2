@@ -36,7 +36,7 @@ data class HasItem(val items: List<ItemData>) : Condition {
             val count =
                 inventory.clearOrCountMatchingItems({
                     it.`is`(stack.item) && data.all { data -> data.nbt.all { nbt -> nbt.checkItemStack(context, it) } }
-                }, 0, context.self.inventoryMenu.craftSlots)
+                }, true, 0, context.self.inventoryMenu.craftSlots)
             if (stack.count > count) return false
         }
         return true
@@ -63,7 +63,7 @@ data class ConsumeItem(val items: List<ItemData>) : Condition {
             val count =
                 inventory.clearOrCountMatchingItems({
                     it.`is`(stack.item)
-                }, 0, context.self.inventoryMenu.craftSlots)
+                }, true, 0, context.self.inventoryMenu.craftSlots)
             if (stack.count > count) return false
         }
 
@@ -72,6 +72,7 @@ data class ConsumeItem(val items: List<ItemData>) : Condition {
                 {
                     it.`is`(stack.item) && data.all { data -> data.nbt.all { nbt -> nbt.checkItemStack(context, it) } }
                 },
+                false,
                 stack.count,
                 context.self.inventoryMenu.craftSlots
             )

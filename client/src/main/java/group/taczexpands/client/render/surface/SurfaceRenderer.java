@@ -1,11 +1,11 @@
 package group.taczexpands.client.render.surface;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
 import group.taczexpands.client.accessor.IAccessorGameRenderer;
 import group.taczexpands.client.accessor.IAccessorLevelRenderer;
@@ -125,7 +125,7 @@ public final class SurfaceRenderer {
         RenderSystem.getDevice()
                 .createCommandEncoder()
                 .clearColorAndDepthTextures(
-                        color, new Vector4f(0, 0, 0, alpha), target.useDepth ? target.getDepthTexture() : null, 0.0);
+                        color, new Vector4f(0, 0, 0, alpha), target.hasDepth() ? target.getDepthTexture() : null, 0.0);
     }
 
     static void update(SurfaceFeed feed, float partialTick, long nanos, Set<String> feedIds) {
@@ -178,7 +178,8 @@ public final class SurfaceRenderer {
             cameraState = new CameraRenderState();
             levelState.cameraRenderState = cameraState;
         }
-        camera.extractRenderState(cameraState, partialTick);
+        camera.extractRenderState(cameraState, mc.getDeltaTracker());
+        cameraState.cameraEntityPartialTicks = partialTick;
         cameraState.initialized = true;
         cameraState.projectionMatrix = new Matrix4f(projection);
         Matrix4f viewRotation = camera.getViewRotationMatrix(new Matrix4f());
@@ -205,12 +206,11 @@ public final class SurfaceRenderer {
         try {
             levelRenderer.render(
                     GraphicsResourceAllocator.UNPOOLED,
-                    mc.getDeltaTracker(),
                     false,
                     cameraState,
-                    projection,
                     fogSlice,
                     new Vector4f(0.0f, 0.0f, 0.0f, 1.0f),
+                    false,
                     false);
             if (Flashlight.INSTANCE.hasPreparedLights()) {
                 var light = feed.flashlight();

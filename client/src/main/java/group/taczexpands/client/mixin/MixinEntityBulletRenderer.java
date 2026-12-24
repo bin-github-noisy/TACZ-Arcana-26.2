@@ -64,8 +64,8 @@ public abstract class MixinEntityBulletRenderer {
 
             if (ammoEntityModel != null && textureLocation != null) {
                 poseStack.pushPose();
-                poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, bullet.yRotO, bullet.getYRot()) - 180.0F));
-                poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partialTicks, bullet.xRotO, bullet.getXRot())));
+                poseStack.rotate(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, bullet.yRotO, bullet.getYRot()) - 180.0F));
+                poseStack.rotate(Axis.XP.rotationDegrees(Mth.lerp(partialTicks, bullet.xRotO, bullet.getXRot())));
                 poseStack.translate(0, 1.5, 0);
                 poseStack.scale(-1, -1, 1);
 
@@ -87,8 +87,8 @@ public abstract class MixinEntityBulletRenderer {
         }));
     }
 
-    @Inject(method = "shouldRender(Lcom/tacz/guns/entity/EntityKineticBullet;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z", at = @At("RETURN"), cancellable = true, remap = true)
-    private void postShouldRender(EntityKineticBullet bullet, Frustum camera, double pCamX, double pCamY, double pCamZ, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "shouldRender(Lcom/tacz/guns/entity/EntityKineticBullet;Lnet/minecraft/client/renderer/culling/Frustum;DDDF)Z", at = @At("RETURN"), cancellable = true, remap = true)
+    private void postShouldRender(EntityKineticBullet bullet, Frustum camera, double pCamX, double pCamY, double pCamZ, float partialTick, CallbackInfoReturnable<Boolean> cir) {
         var result = cir.getReturnValue();
         if (!result && ((IAccessorBullet) bullet).taczexpands$isHook() && bullet.getOwner() == Minecraft.getInstance().player) {
             cir.setReturnValue(true);

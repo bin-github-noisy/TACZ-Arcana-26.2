@@ -3,7 +3,8 @@ package group.taczexpands.server.mixin;
 import cn.sh1rocu.tacz.api.LogicalSide;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.entity.EntityKineticBullet;
-import com.tacz.guns.util.block.ProjectileExplosion;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ServerExplosion;
 import group.taczexpands.server.entity.BulletExtraData;
 import group.taczexpands.server.event.BulletExplosionHurtEvent;
 import group.taczexpands.server.event.BulletExplosionKillEvent;
@@ -11,27 +12,21 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.MinecraftForge;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(value = ProjectileExplosion.class, remap = false, priority = 500)
-public class MixinProjectileExplosion {
+@Mixin(value = ServerExplosion.class, priority = 500)
+public abstract class MixinServerExplosion {
     @Shadow
-    @Final
-    private Entity exploder;
+    public abstract Entity getDirectSourceEntity();
 
-    @Shadow
-    @Final
-    private float power;
-
-    @Redirect(method = "explode", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)V", remap = true), remap = true)
-    public void onHurtEntity(Entity instance, DamageSource damageSource, float v) {
+    @Redirect(method = "hurtEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+    public boolean onHurtEntity(Entity instance, ServerLevel level, DamageSource damageSource, float v) {
         var isBulletExplosion = false;
         EntityHurtByGunEvent.Pre innerEvent = null;
-        if (this.exploder instanceof EntityKineticBullet bullet) {
+        if (this.getDirectSourceEntity() instanceof EntityKineticBullet bullet) {
             isBulletExplosion = true;
             var extraData = BulletExtraData.Companion.get(bullet);
             LivingEntity owner = null;
@@ -41,17 +36,18 @@ public class MixinProjectileExplosion {
             innerEvent = new EntityHurtByGunEvent.Pre(bullet, instance, owner, bullet.getGunId(), bullet.getGunDisplayId(), v, null, false, 1.0f, LogicalSide.SERVER);
             var eventResult = MinecraftForge.EVENT_BUS.post(new BulletExplosionHurtEvent(innerEvent));
             if (eventResult) {
-                return;
+                return false;
             }
             extraData.addHitEntity(innerEvent, true);
             v = innerEvent.getBaseAmount();
         }
         boolean aliveBefore = instance.isAlive();
-        instance.hurt(damageSource, v);
+        boolean result = instance.hurtServer(level, damageSource, v);
         boolean hurtResult = aliveBefore && !instance.isAlive();
 
         if (isBulletExplosion && hurtResult) {
             MinecraftForge.EVENT_BUS.post(new BulletExplosionKillEvent(innerEvent));
         }
+        return result;
     }
 }

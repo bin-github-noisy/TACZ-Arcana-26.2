@@ -30,6 +30,7 @@ import group.taczexpands.server.skill.SkillManager
 import group.taczexpands.server.skill.TriggerType
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.util.Prediction
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
 import cn.sh1rocu.tacz.util.itemhandler.ItemHandlerHelper
@@ -144,7 +145,7 @@ object GunManager {
             inventory.setItem(attachmentSlotIndex, if (shouldReturnOldAttachment) oldAttachmentItem else ItemStack.EMPTY)
         } else if (shouldReturnOldAttachment) {
             if (!inventory.add(oldAttachmentItem)) {
-                player.drop(oldAttachmentItem, true)
+                player.drop(oldAttachmentItem, true, Prediction.SERVER_ONLY)
             }
         }
 
@@ -226,7 +227,7 @@ object GunManager {
 
         if (!isEphemeralAttachment(attachmentItem)) {
             if (!inventory.add(attachmentItem)) {
-                player.drop(attachmentItem, true)
+                player.drop(attachmentItem, true, Prediction.SERVER_ONLY)
             }
         }
 

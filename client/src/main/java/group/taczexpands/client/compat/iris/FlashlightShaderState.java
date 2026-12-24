@@ -1,7 +1,7 @@
 package group.taczexpands.client.compat.iris;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import group.taczexpands.client.override.BeamRendererOverride;
 import org.joml.Matrix4f;

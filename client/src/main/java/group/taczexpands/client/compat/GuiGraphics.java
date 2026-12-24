@@ -147,7 +147,7 @@ public class GuiGraphics {
     }
 
     public void renderTooltipInternal(Font font, List<ClientTooltipComponent> lines, int x, int y, Identifier style) {
-        this.withPose(() -> this.delegate.tooltip(font, lines, x, y, DefaultTooltipPositioner.INSTANCE, style));
+        this.withPose(() -> this.delegate.tooltip(font, lines, x, y, DefaultTooltipPositioner.INSTANCE, style, false));
     }
 
     public Minecraft minecraft() {

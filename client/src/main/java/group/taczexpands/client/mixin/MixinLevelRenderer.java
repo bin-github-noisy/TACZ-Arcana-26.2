@@ -1,6 +1,7 @@
 package group.taczexpands.client.mixin;
 
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -15,18 +16,17 @@ import group.taczexpands.client.render.flashlight.FlashlightDepthState;
 import group.taczexpands.client.render.surface.SurfaceRenderer;
 import group.taczexpands.client.util.RenderHelper;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.extract.LevelExtractor;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.fog.FogRenderer;
-import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.world.level.material.FogType;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -61,16 +61,17 @@ public abstract class MixinLevelRenderer implements IAccessorLevelRenderer {
     private boolean taczexpands$captureFrustum;
 
     @Inject(method = "render", at = @At("HEAD"))
-    public void onRender(GraphicsResourceAllocator resourceAllocator, DeltaTracker deltaTracker,
-            boolean renderBlockOutline, CameraRenderState cameraState, Matrix4fc projectionMatrix,
-            GpuBufferSlice fogBuffer, Vector4f clearColor, boolean renderSky, CallbackInfo ci) {
+    public void onRender(GraphicsResourceAllocator resourceAllocator, boolean renderBlockOutline,
+            CameraRenderState cameraState, GpuBufferSlice fogBuffer, Vector4f clearColor,
+            boolean renderSky, boolean renderClouds, CallbackInfo ci) {
         Matrix4f view = new Matrix4f(cameraState.viewRotationMatrix);
         view.translate(-(float) cameraState.pos.x, -(float) cameraState.pos.y, -(float) cameraState.pos.z);
+        Matrix4f projection = new Matrix4f(cameraState.projectionMatrix);
         if (TACZExpandsClient.Companion.getPatchMainTargetDraw()) {
-            ScopeManager.INSTANCE.setLastProjectionMatrix(new Matrix4f(projectionMatrix));
+            ScopeManager.INSTANCE.setLastProjectionMatrix(new Matrix4f(projection));
             ScopeManager.INSTANCE.setLastViewMatrix(new Matrix4f(view));
         }
-        BeamRendererOverride.lastProjectionMatrix = new Matrix4f(projectionMatrix);
+        BeamRendererOverride.lastProjectionMatrix = new Matrix4f(projection);
         BeamRendererOverride.lastViewMatrix = view;
     }
 
@@ -88,10 +89,10 @@ public abstract class MixinLevelRenderer implements IAccessorLevelRenderer {
         RenderHelper.INSTANCE.doEntityOutline((LevelRenderer) (Object) this);
     }
 
-    @Inject(method = "getTransparencyChain", at = @At("HEAD"), cancellable = true)
-    private void taczexpands$skipTransparencyChain(CallbackInfoReturnable<PostChain> cir) {
+    @Inject(method = "executeClassicTransparency", at = @At("HEAD"), cancellable = true, require = 0)
+    private void taczexpands$skipTransparencyChain(ChunkSectionsToRender sections, FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, CallbackInfo ci) {
         if (SurfaceRenderer.isRendering() || Depth.INSTANCE.getDepthRendering()) {
-            cir.setReturnValue(null);
+            ci.cancel();
         }
     }
 
@@ -157,7 +158,8 @@ public abstract class MixinLevelRenderer implements IAccessorLevelRenderer {
         }
 
         CameraRenderState cameraState = new CameraRenderState();
-        camera.extractRenderState(cameraState, partialTick);
+        camera.extractRenderState(cameraState, mc.getDeltaTracker());
+        cameraState.cameraEntityPartialTicks = partialTick;
         cameraState.initialized = true;
         cameraState.projectionMatrix = new Matrix4f(projection);
         cameraState.viewRotationMatrix = camera.getViewRotationMatrix(new Matrix4f());
@@ -175,8 +177,8 @@ public abstract class MixinLevelRenderer implements IAccessorLevelRenderer {
             extractor.extract(mc.getDeltaTracker(), camera, partialTick);
             FogRenderer fog = ((IAccessorGameRenderer) mc.gameRenderer).taczexpands$getFogRenderer();
             GpuBufferSlice fogSlice = fog.getBuffer(FogRenderer.FogMode.NONE);
-            self.render(GraphicsResourceAllocator.UNPOOLED, mc.getDeltaTracker(), false, cameraState,
-                    cameraState.projectionMatrix, fogSlice, new Vector4f(0.0f, 0.0f, 0.0f, 1.0f), false);
+            self.render(GraphicsResourceAllocator.UNPOOLED, false, cameraState,
+                    fogSlice, new Vector4f(0.0f, 0.0f, 0.0f, 1.0f), false, false);
         } finally {
             this.taczexpands$mainTargetOverride = previousTarget;
         }

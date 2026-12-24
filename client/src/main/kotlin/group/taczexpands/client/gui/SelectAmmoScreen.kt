@@ -29,6 +29,8 @@ class SelectAmmoScreen(ammo: List<Identifier>) : Screen(Component.literal("Ammo 
     private val radius = 80
 
     private var selectedIndex = -1
+    private var closing = false
+    private var mousePressedInScreen = false
 
     init {
         ammo.forEach {
@@ -40,7 +42,7 @@ class SelectAmmoScreen(ammo: List<Identifier>) : Screen(Component.literal("Ammo 
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks)
-        selectedIndex = -1
+        selectedIndex = hitTest(mouseX, mouseY)
 
         val centerX = width / 2
         val centerY = height / 2
@@ -56,13 +58,7 @@ class SelectAmmoScreen(ammo: List<Identifier>) : Screen(Component.literal("Ammo 
             val startAngle = angleStep * i - Math.PI / 2 - angleStep / 2
             val endAngle = startAngle + angleStep
 
-            val isSelected = isMouseOverSlot(
-                mouseX, mouseY, centerX, centerY,
-                innerRadius, outerRadius, startAngle, endAngle
-            )
-            if (isSelected) {
-                selectedIndex = i
-            }
+            val isSelected = i == selectedIndex
 
             val color = if (isSelected) -0x3f000001 else 0x40FFFFFF
 
@@ -221,8 +217,40 @@ class SelectAmmoScreen(ammo: List<Identifier>) : Screen(Component.literal("Ammo 
         }
     }
 
+    private fun hitTest(mouseX: Int, mouseY: Int): Int {
+        if (items.isEmpty()) return -1
+        val centerX = width / 2
+        val centerY = height / 2
+        val innerRadius = (radius - 32).toFloat()
+        val outerRadius = (radius + 32).toFloat()
+        val angleStep = 2 * Math.PI / items.size
+        for (i in items.indices) {
+            val startAngle = angleStep * i - Math.PI / 2 - angleStep / 2
+            val endAngle = startAngle + angleStep
+            if (isMouseOverSlot(mouseX, mouseY, centerX, centerY, innerRadius, outerRadius, startAngle, endAngle)) {
+                return i
+            }
+        }
+        return -1
+    }
+
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        mousePressedInScreen = true
+        val hit = hitTest(event.x().toInt(), event.y().toInt())
+        if (hit >= 0) {
+            selectedIndex = hit
+            doClose()
+            return true
+        }
+        return super.mouseClicked(event, doubleClick)
+    }
+
     override fun mouseReleased(event: MouseButtonEvent): Boolean {
-        if (event.button() == 0) {
+        val wasPressedInScreen = mousePressedInScreen
+        mousePressedInScreen = false
+        val hit = hitTest(event.x().toInt(), event.y().toInt())
+        if (wasPressedInScreen && hit >= 0) {
+            selectedIndex = hit
             doClose()
             return true
         }
@@ -234,7 +262,9 @@ class SelectAmmoScreen(ammo: List<Identifier>) : Screen(Component.literal("Ammo 
     }
 
     fun doClose() {
-        if (selectedIndex >= 0)
+        if (closing) return
+        closing = true
+        if (selectedIndex >= 0 && selectedIndex < items.size)
             NetworkManager.sendToServer(C2SSwitchAmmo(items[selectedIndex].first))
 
         onClose()

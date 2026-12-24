@@ -68,8 +68,8 @@ class DynamicSoundInstance(
         this.volume = computeVolume()
     }
 
-    override fun resolve(manager: SoundManager): WeighedSoundEvents? {
-        val events = super.resolve(manager)
+    override fun getOrResolve(manager: SoundManager): WeighedSoundEvents? {
+        val events = super.getOrResolve(manager)
         val template = super.getSound()
         if (events != null && template != null) {
             val taczSound = TaczSound(soundName, TACZ_SOUND_LISTER.idToFile(soundName), template)

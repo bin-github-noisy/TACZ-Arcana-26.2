@@ -16,7 +16,6 @@ import group.taczexpands.common.nbt.GunExtras
 import group.taczexpands.common.network.c2s.C2SSwitchAmmo
 import group.taczexpands.common.network.s2c.S2CAction
 import group.taczexpands.server.config.ServerConfig
-import group.taczexpands.server.TACZExpandsServer
 import group.taczexpands.server.context.Context
 import group.taczexpands.server.context.AmmoChangeRequestContext
 import group.taczexpands.server.network.NetworkManager
@@ -54,7 +53,9 @@ object C2SSwitchAmmoImpl {
     fun setAmmoType(player: ServerPlayer, ammoType: Identifier, bypassAmmoCondition: Boolean = false) {
         val mainHand = player.mainHandItem
         val gunItem = ModItems.MODERN_KINETIC_GUN
-        if (mainHand.item != gunItem) return
+        if (mainHand.item != gunItem) {
+            return
+        }
         val gunId = gunItem.getGunId(mainHand)
 
         if (!bypassAmmoCondition && IGunOperator.fromLivingEntity(player).synReloadState.stateType.isReloading) {
@@ -117,6 +118,8 @@ object C2SSwitchAmmoImpl {
                     NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.RefreshCache), player)
                     NetworkManager.sendToPlayer(S2CAction(S2CAction.Action.Reload), player)
                     SkillManager.trigger(TriggerType.ON_SWITCH_AMMO, Context(player))
+                } else {
+                    return@ifPresent
                 }
             }
         }

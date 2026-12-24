@@ -42,7 +42,7 @@ class CustomDisplayEntity(type: EntityType<CustomDisplayEntity>, level: Level) :
     init {
         noPhysics = true
         isNoGravity = true
-        isInvulnerable = true
+        isPermanentlyInvulnerable = true
     }
 
     var immuneTable: List<String>? = null

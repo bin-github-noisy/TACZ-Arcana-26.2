@@ -2,9 +2,9 @@ package group.taczexpands.client.render.paint;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import group.taczexpands.client.paint.PaintPbr;
 import net.minecraft.client.renderer.texture.*;
 import net.minecraft.client.Minecraft;

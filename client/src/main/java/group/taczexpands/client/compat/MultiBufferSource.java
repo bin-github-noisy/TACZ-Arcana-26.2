@@ -20,6 +20,10 @@ public interface MultiBufferSource {
         return Objects.requireNonNull(ACTIVE.get(), "Tacz buffer requested outside a render submission");
     }
 
+    static BufferSource activeOrNull() {
+        return ACTIVE.get();
+    }
+
     static SubmitNodeCollector currentCollector() {
         return Objects.requireNonNull(ACTIVE.get(), "Tacz collector requested outside a render submission").collector;
     }
@@ -128,6 +132,15 @@ public interface MultiBufferSource {
         }
 
         @Override
+        public VertexConsumer setUv3(float u, float v) {
+            Vertex vertex = this.requireCurrent();
+            vertex.uv3u = u;
+            vertex.uv3v = v;
+            vertex.hasUv3 = true;
+            return this;
+        }
+
+        @Override
         public VertexConsumer setNormal(float x, float y, float z) {
             Vertex vertex = this.requireCurrent();
             vertex.normalX = x;
@@ -172,6 +185,9 @@ public interface MultiBufferSource {
                 if (vertex.hasUv2) {
                     target.setUv2(vertex.uv2u, vertex.uv2v);
                 }
+                if (vertex.hasUv3) {
+                    target.setUv3(vertex.uv3u, vertex.uv3v);
+                }
                 if (vertex.hasNormal) {
                     target.setNormal(vertex.normalX, vertex.normalY, vertex.normalZ);
                 }
@@ -192,6 +208,8 @@ public interface MultiBufferSource {
             private int uv1v;
             private int uv2u;
             private int uv2v;
+            private float uv3u;
+            private float uv3v;
             private float normalX;
             private float normalY;
             private float normalZ;
@@ -200,6 +218,7 @@ public interface MultiBufferSource {
             private boolean hasUv;
             private boolean hasUv1;
             private boolean hasUv2;
+            private boolean hasUv3;
             private boolean hasNormal;
             private boolean hasLineWidth;
 

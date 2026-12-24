@@ -51,8 +51,8 @@ class CustomDisplayEntityRenderer(context: EntityRendererProvider.Context) :
         val instance = state.instance ?: return
         instance.controller?.update()
         poseStack.pushPose()
-        poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 180.0f))
-        poseStack.mulPose(Axis.XP.rotationDegrees(state.xRot))
+        poseStack.rotate(Axis.YP.rotationDegrees(state.yRot - 180.0f))
+        poseStack.rotate(Axis.XP.rotationDegrees(state.xRot))
         poseStack.translate(0.0, 1.5, 0.0)
         poseStack.scale(-1f, -1f, 1f)
         MultiBufferSource.withCollector(collector, Runnable {
